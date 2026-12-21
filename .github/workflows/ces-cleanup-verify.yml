@@ -7,6 +7,9 @@ on:
       - 'news/**'
       - 'css/site-polish.css'
       - 'js/news.js'
+      - 'js/event-calendar.js'
+      - 'js/main.js'
+      - 'tests/event-calendar.test.cjs'
       - 'scripts/refresh_robotics_news.py'
       - 'tests/test_news.py'
       - Dockerfile
@@ -29,6 +32,8 @@ jobs:
           python3 tests/test_research_pages.py
           python3 tests/test_news.py
           node --check js/news.js
+          node --check js/main.js
+          node --test tests/event-calendar.test.cjs
       - name: Nginx build and routes
         run: |
           docker build -t lv-ces-verify .
@@ -48,6 +53,29 @@ jobs:
           set -e
           if [ "$code" -eq 2 ]; then echo "::warning::No eligible live publisher items; preserve the current edition."; elif [ "$code" -ne 0 ]; then exit "$code"; fi
           # Test the committed edition, not the unreviewed publisher candidate.
+      - name: Read-only Meetup calendar availability
+        run: |
+          mkdir -p meetup-health
+          python3 - <<'PYCODE'
+          import json, urllib.request
+          from pathlib import Path
+          url="https://www.meetup.com/las-vegas-robotics-meetup/events/ical/"
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          try:
+              with urllib.request.build_opener(NoRedirect).open(urllib.request.Request(url,headers={"User-Agent":"LV-Robotics-Calendar-Health/1.0"}),timeout=10) as resp:
+                  data=resp.read(2_000_001)
+              if len(data)>2_000_000: raise ValueError("response too large")
+              calendar=data.decode("utf-8-sig")
+              if not calendar.strip().startswith("BEGIN:VCALENDAR") or not calendar.strip().endswith("END:VCALENDAR"):
+                  raise ValueError("not an iCalendar payload")
+              report={"status":"valid_calendar","events":calendar.count("BEGIN:VEVENT")}
+          except Exception as exc:
+              report={"status":"unavailable_or_invalid","error_type":type(exc).__name__,"http_status":getattr(exc,"code",None)}
+              print("::warning::Meetup calendar could not be verified. Do not enable automatic sync.")
+          Path("meetup-health/status.json").write_text(json.dumps(report,indent=2)+"\n")
+          print(json.dumps(report))
+          PYCODE
       - name: Install Chromium
         run: |
           python3 -m pip install playwright==1.51.0
@@ -79,6 +107,17 @@ jobs:
                           menu.click()
                           assert page.locator(".lv-mobile-menu nav").get_by_text("News",exact=True).is_visible()
                           menu.click()
+                      if name=="home":
+                          archive=page.locator("#past-events .past-event-card")
+                          assert archive.count()>=3
+                          assert page.locator("#past-events").get_by_text("Building Humanoids").is_visible()
+                          assert page.locator("#past-events").get_by_text("From Prototype to Production Robot").is_visible()
+                          assert page.locator("#events").get_by_text("Foundational Models").count()==0
+                          assert page.locator("#past-events a[href$='/317541729/']").count()==1
+                          assert page.locator("#past-events a[href$='/316886110/']").count()==1
+                          page.locator("#past-events").scroll_into_view_if_needed()
+                          page.screenshot(path=f"ces-screenshots/events-{width}.png",animations="disabled")
+                          page.evaluate("window.scrollTo(0,0)")
                       if name=="news":
                           page.wait_for_function("!document.getElementById('feed-status').textContent.includes('Checking')")
                           assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
@@ -110,6 +149,7 @@ jobs:
           path: |
             ces-screenshots/
             news-preview/
+            meetup-health/
           retention-days: 7
           if-no-files-found: warn
       - name: Cleanup
