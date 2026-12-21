@@ -6,6 +6,7 @@ on:
       - 'research/**'
       - 'news/**'
       - 'css/site-polish.css'
+      - 'css/home-editorial.css'
       - 'js/news.js'
       - 'js/event-calendar.js'
       - 'js/main.js'
@@ -43,7 +44,7 @@ jobs:
           base=http://127.0.0.1:8080
           test "$(curl -s -o /dev/null -w '%{http_code}' "$base/news")" = 301
           test "$(curl -s -o /dev/null -w '%{http_code}' "$base/news/missing")" = 404
-          for path in / /about.html /community.html /contact.html /sponsorship.html /membership.html /robots.html /vision.html /research/ /news/ /news/feed.json /css/site-polish.css /js/news.js; do curl -fsS "$base$path" >/dev/null; done
+          for path in / /about.html /community.html /contact.html /sponsorship.html /membership.html /robots.html /vision.html /research/ /news/ /news/feed.json /css/site-polish.css /css/home-editorial.css /images/community-1.jpg /js/news.js; do curl -fsS "$base$path" >/dev/null; done
           curl -fsS "$base/news/" | grep -F 'Robotics <span'
       - name: Bounded publisher smoke test
         run: |
@@ -108,6 +109,15 @@ jobs:
                           assert page.locator(".lv-mobile-menu nav").get_by_text("News",exact=True).is_visible()
                           menu.click()
                       if name=="home":
+                          assert page.locator(".lv-home-hero h1").is_visible()
+                          assert page.locator(".lv-home-image img").evaluate("el => el.complete && el.naturalWidth > 0")
+                          assert page.locator(".lv-home-actions a[href='membership.html']").is_visible()
+                          assert page.locator(".lv-home-research-grid a").count()==3
+                          assert page.locator(".lv-home-discovery a[href='news/']").count()==1
+                          for section in [".lv-home-hero", ".stats-band", "#events", "#past-events", ".lv-home-library"]:
+                              assert page.locator(section).evaluate("el => el.scrollWidth <= el.clientWidth+1"), (width,section)
+                          page.locator(".lv-home-library").scroll_into_view_if_needed()
+                          page.screenshot(path=f"ces-screenshots/research-home-{width}.png",animations="disabled")
                           archive=page.locator("#past-events .past-event-card")
                           assert archive.count()>=3
                           assert page.locator("#past-events").get_by_text("Building Humanoids").is_visible()

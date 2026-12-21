@@ -19,13 +19,14 @@
     <link rel="icon" type="image/png" href="images/lv-robotics-icon-2026.png?v=2">
     <link rel="apple-touch-icon" href="images/lv-robotics-icon-2026.png?v=2">
     <meta name="theme-color" content="#050807">
-    <link rel="preload" as="image" href="images/hero/robot-vegas.jpg">
+    <link rel="preload" as="image" href="images/community-1.jpg">
     <link rel="stylesheet" href="css/styles.css?v=72">
     <link rel="stylesheet" href="css/research.css?v=1">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/site-polish.css?v=1">
+    <link rel="stylesheet" href="css/home-editorial.css?v=1">
 </head>
-<body class="lv-public-page">
+<body class="lv-public-page lv-editorial-home">
 <header class="lv-public-header"><a class="lv-skip" href="#main-content">Skip to content</a><div class="lv-public-nav"><a class="lv-public-brand" href="index.html"><img src="images/lv-robotics-mark.png?v=1" width="38" height="38" alt=""><span>LV Robotics</span></a><nav class="lv-desktop-links" aria-label="Main navigation"><a href="index.html" aria-current="page">Home</a><a href="index.html#events">Events</a><a href="community.html">Community</a><a href="research/">Research</a><a href="news/">News</a><a href="robots.html">Robot Intelligence</a><a href="vision.html">Vision 2040</a><a href="sponsorship.html">Partnerships</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav><a href="membership.html" class="lv-join">Join</a><details class="lv-mobile-menu"><summary>Menu</summary><nav aria-label="Mobile navigation"><a href="index.html" aria-current="page">Home</a><a href="index.html#events">Events</a><a href="community.html">Community</a><a href="research/">Research</a><a href="news/">News</a><a href="robots.html">Robot Intelligence</a><a href="vision.html">Vision 2040</a><a href="sponsorship.html">Partnerships</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav></details></div></header>
     <!-- Hamburger Menu Button -->
     <button class="hamburger-menu" id="hamburgerMenu" aria-label="Menu">
@@ -45,24 +46,22 @@
     <div class="menu-overlay" id="menuOverlay"></div>
 
     <!-- Hero Section -->
-    <section id="home" class="hero"><span id="main-content" tabindex="-1"></span>
-        <div class="hero-bg-carousel" id="heroCarousel"></div>
-        <div class="hero-carousel-dots" id="heroDots"></div>
-        <div class="hero-bg-caption" id="heroCaption"></div>
-        <a href="#events" class="hero-scroll-cue" aria-label="Scroll to events"><i class="fas fa-chevron-down"></i></a>
-        <div class="hero-content">
-            <div class="hero-header">
-                <img src="images/lv-robotics-mark.png?v=1" alt="LV Robotics Logo" class="hero-logo">
-                <span class="hero-brand-tag">Las Vegas Robotics</span>
-            </div>
-            <div class="hero-copy-surface">
-                <h1 class="hero-main-title">Building the Future of <span class="highlight">Robotics</span> in Las Vegas</h1>
-                <p class="hero-subtext">Connecting builders, founders, engineers, and creators to advance physical intelligence and automation across Southern Nevada.</p>
-                <div class="hero-actions">
-                    <a href="membership.html" class="btn btn-primary btn-hero-cta">Join Community <i class="fas fa-arrow-right"></i></a>
-                    <a href="#events" class="btn btn-secondary btn-hero-cta">View Events <i class="far fa-calendar-alt"></i></a>
+    <section id="home" class="lv-home-hero" aria-labelledby="lv-home-title">
+        <div class="container lv-home-hero-grid" id="main-content" tabindex="-1">
+            <div class="lv-home-copy">
+                <p class="lv-home-location">Las Vegas, Nevada</p>
+                <h1 id="lv-home-title">Building the future of <span>robotics.</span></h1>
+                <p class="lv-home-lead">A community of engineers, founders, students and creators advancing robotics and Physical AI in Southern Nevada.</p>
+                <div class="lv-home-actions">
+                    <a class="lv-home-button lv-home-button-primary" href="membership.html">Join our community <span aria-hidden="true">→</span></a>
+                    <a class="lv-home-button" href="#events">Explore events <span aria-hidden="true">→</span></a>
                 </div>
+                <p class="lv-home-member-link">Already a member? <a href="community.html">Visit the community</a>.</p>
             </div>
+            <figure class="lv-home-image">
+                <img src="images/community-1.jpg" width="1894" height="1536" alt="A community participant alongside a humanoid robot" fetchpriority="high">
+                <figcaption>People and robots, together in Las Vegas.</figcaption>
+            </figure>
         </div>
     </section>
 
@@ -90,41 +89,17 @@
         </div>
     </section>
 
-    <!-- Robot Banner -->
-    <section class="robot-banner">
-        <img src="images/robot-matrix-banner.png" alt="Robot running through a stream of data">
-        <div class="robot-banner-content">
-            <h2>Where Code Meets <span class="highlight">Machine</span></h2>
-            <p>From AI and autonomous systems to hands-on builds, LV Robotics is where Las Vegas's makers turn ideas into intelligent machines.</p>
-        </div>
-    </section>
 
-    <!-- Vision Vegas 2040 Teaser -->
-    <section class="vision-teaser">
-        <div class="container">
-            <span class="vv-eyebrow">Vision Vegas 2040</span>
-            <h2>The Robot Activation &amp; Demo <span class="highlight">Capital of the World</span></h2>
-            <p>Las Vegas brings the robotics industry together at CES and MINExpo. Vision Vegas 2040 builds the missing infrastructure through three compounding pillars: Education, Ecosystem, and Services.</p>
-            <p class="lv-target-label">Proposed 2040 goals, not current outcomes</p><div class="vision-teaser-stats">
-                <div><span class="num">250K</span><span class="label">High-Tech Jobs</span></div>
-                <div><span class="num">200+</span><span class="label">Robot Startups</span></div>
-                <div><span class="num">$100M</span><span class="label">Alley Fund</span></div>
-                
-            </div>
-            <a href="vision.html" class="inline-link homepage-link">Explore the Vision <i class="fas fa-arrow-right"></i></a>
-        </div>
-    </section>
 
-    <!-- Research Library -->
-    <section class="research-home" aria-labelledby="research-home-title">
-        <div class="container"><div><h2 id="research-home-title">LV Robotics <span class="highlight">Research</span></h2><p>Explore automation demand, humanoid engineering maturity and matching robots to real work, drawing on ReadyForRobots research.</p></div><a class="research-read" href="research/">Explore research <span aria-hidden="true">→</span></a></div>
-    </section>
 
-    <!-- Robotics news --><section class="lv-news-teaser"><div class="container"><div><p class="lv-kicker">Industry news</p><h2>What's happening in robotics</h2><p>Follow recent developments in robotics, automation and Physical AI from independent publishers and research institutions.</p></div><a class="lv-join" href="news/">Read the news</a></div></section>
+
+
+
+
     <!-- Events Calendar -->
     <section id="events" class="events-section">
         <div class="container">
-            <h2 class="section-title">Upcoming <span class="highlight">Events</span></h2>
+            <h2 class="section-title">Upcoming events</h2>
             <p class="section-intro">Connect with Las Vegas robotics builders at talks, demos, and workshops.</p>
             <div class="events-grid">
                 <div class="events-empty">
@@ -139,7 +114,7 @@
     <!-- Past Events / Meetups -->
     <section id="past-events" class="past-events-section">
         <div class="container">
-            <h2 class="section-title">Past <span class="highlight">Meetups</span></h2>
+            <h2 class="section-title">Recent meetups</h2>
             <p class="past-events-subtitle">A look back at the talks, demos, and gatherings that bring the Las Vegas robotics community together.</p>
             <div class="past-events-grid">
                 <a class="past-event-card" href="https://www.meetup.com/las-vegas-robotics-meetup/events/317541729/">
@@ -162,37 +137,57 @@
         </div>
     </section>
 
+    <section class="lv-home-library" aria-labelledby="research-home-title">
+        <div class="container">
+            <div class="lv-home-section-head">
+                <div><p class="lv-home-location">Research &amp; education</p><h2 id="research-home-title">Ideas that move robots into the real world</h2>
+                <p>Research notes and evaluation methods developed from ReadyForRobots research.</p></div>
+                <a class="lv-home-text-link" href="research/">View research library <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="lv-home-research-grid">
+                <a href="research/automation-intent/"><p>Automation demand</p><h3>Reading the Automation Demand Signals</h3><span>Read research →</span></a>
+                <a href="research/humanoid-readiness/"><p>Humanoid intelligence</p><h3>Beyond the Humanoid Demonstration</h3><span>Read research →</span></a>
+                <a href="research/robot-task-matching/"><p>Deployment readiness</p><h3>Matching Robots to Real Work</h3><span>Read research →</span></a>
+            </div>
+            <div class="lv-home-discovery">
+                <a href="news/"><div><h3>Robotics news</h3><p>Industry developments in automation, robotics and Physical AI.</p></div><span aria-hidden="true">→</span></a>
+                <a href="robots.html"><div><h3>Robot Intelligence</h3><p>Explore robots and real-world applications.</p></div><span aria-hidden="true">→</span></a>
+            </div>
+        </div>
+    </section>
+
     <!-- Photo Showcase / Community -->
     <section class="photo-showcase">
         <div class="container">
-            <h2 class="section-title">Our <span class="highlight">Community</span></h2>
+            <h2 class="section-title">Meet our community</h2>
             <p class="section-intro">A local scene built through repeat gatherings, working sessions, and real conversations between students, founders, and engineers.</p>
             <div class="editorial-strip">
                 <figure class="editorial-frame editorial-frame-feature">
-                    <img src="images/community-1.jpg" alt="Robotics workshop in Las Vegas" class="community-photo">
+                    <img src="images/community-1.jpg" alt="Robotics workshop in Las Vegas" class="community-photo" loading="lazy">
                     <figcaption>
                         <span class="editorial-kicker">Workshops</span>
-                        <h3>Hands-on sessions with practical momentum</h3>
+                        <h3>Hands-on workshops</h3>
                         <p>Small-group builds, demos, and problem-solving sessions that turn interest into skills.</p>
                     </figcaption>
                 </figure>
                 <figure class="editorial-frame">
-                    <img src="images/community-2.jpg" alt="LV Robotics members collaborating" class="community-photo">
+                    <img src="images/community-2.jpg" alt="LV Robotics members collaborating" class="community-photo" loading="lazy">
                     <figcaption>
                         <span class="editorial-kicker">Collaboration</span>
-                        <h3>Builders meeting builders</h3>
+                        <h3>Meet fellow builders</h3>
                         <p>Founders, educators, and operators cross paths often enough to create real follow-through.</p>
                     </figcaption>
                 </figure>
                 <figure class="editorial-frame">
-                    <img src="images/community-3.jpg" alt="LV Robotics competition and demo energy" class="community-photo">
+                    <img src="images/community-3.jpg" alt="LV Robotics competition and demo energy" class="community-photo" loading="lazy">
                     <figcaption>
                         <span class="editorial-kicker">Demos</span>
-                        <h3>Public moments that create local gravity</h3>
+                        <h3>Live demos and challenges</h3>
                         <p>Show-and-tell nights, challenge formats, and live robotics experiences that make the community visible.</p>
                     </figcaption>
                 </figure>
             </div>
+            <a class="lv-home-text-link lv-home-community-link" href="community.html">Explore the community <span aria-hidden="true">→</span></a>
         </div>
     </section>
 
@@ -224,6 +219,29 @@
         </div>
     </section>
 
+    <!-- Vision Vegas 2040 Teaser -->
+    <section class="vision-teaser">
+        <div class="container">
+            <span class="vv-eyebrow">Vision Vegas 2040</span>
+            <h2>The Robot Activation &amp; Demo <span class="highlight">Capital of the World</span></h2>
+            <p>Las Vegas brings the robotics industry together at CES and MINExpo. Vision Vegas 2040 builds the missing infrastructure through three compounding pillars: Education, Ecosystem, and Services.</p>
+            <p class="lv-target-label">Proposed 2040 goals, not current outcomes</p><div class="vision-teaser-stats">
+                <div><span class="num">250K</span><span class="label">High-Tech Jobs</span></div>
+                <div><span class="num">200+</span><span class="label">Robot Startups</span></div>
+                <div><span class="num">$100M</span><span class="label">Alley Fund</span></div>
+                
+            </div>
+            <a href="vision.html" class="inline-link homepage-link">Explore the Vision <i class="fas fa-arrow-right"></i></a>
+        </div>
+    </section>
+    <!-- Robot Banner -->
+    <section class="robot-banner">
+        <img src="images/robot-matrix-banner.png" alt="Robot running through a stream of data">
+        <div class="robot-banner-content">
+            <h2>Where Code Meets <span class="highlight">Machine</span></h2>
+            <p>From AI and autonomous systems to hands-on builds, LV Robotics is where Las Vegas's makers turn ideas into intelligent machines.</p>
+        </div>
+    </section>
     <!-- Hack-a-thon Section -->
     <section id="hackathon" class="hackathon-section">
         <div class="container">
