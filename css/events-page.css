@@ -1,0 +1,26 @@
+/* Dedicated event directory, sharing the editorial homepage design system. */
+.lv-events-hero { background:#101d16; padding:clamp(32px,5vw,64px) 0; border-bottom:1px solid var(--home-line); }
+.lv-events-intro { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); align-items:center; gap:32px; }
+.lv-events-intro h1 { color:var(--home-ink); font-size:clamp(2.5rem,5vw,4.5rem); letter-spacing:-.05em; line-height:1.06; margin:0 0 20px; }
+.lv-events-intro h1 span { color:var(--home-accent); }
+.lv-events-intro p:not(.lv-home-location) { color:var(--home-muted); max-width:54ch; font-size:1.05rem; margin:0 0 24px; }
+.lv-events-photo { margin:0; border:1px solid var(--home-line); border-radius:12px; overflow:hidden; background:#14231a; }
+.lv-events-photo img { width:100%; height:auto; aspect-ratio:1.65; display:block; object-fit:cover; }
+.lv-event-filters { display:flex; gap:12px; align-items:end; margin-bottom:15px; background:var(--home-surface); border:1px solid var(--home-line); padding:16px; border-radius:8px; }
+.lv-event-filters[hidden] { display:none; }
+.lv-event-filters label { display:grid; gap:5px; font-size:.9rem; font-weight:700; min-width:0; }
+.lv-event-filters label:first-child { flex:1; }
+.lv-event-filters input,.lv-event-filters select,.lv-event-filters button { color:var(--home-ink); background:#0b130f; border:1px solid #6a8874; border-radius:6px; padding:10px; font:inherit; min-height:45px; min-width:0; width:100%; }
+.lv-event-filters button { width:auto; color:var(--home-accent); cursor:pointer; font-weight:700; }
+.lv-event-filters :is(input,select,button):focus-visible { outline:2px solid #f5b73d; outline-offset:3px; }
+.lv-event-note { color:var(--home-muted); font-size:.9rem; margin:0 0 14px; }
+.lv-events-page .past-events-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.lv-events-page .past-event-attendees { display:none; }
+.lv-events-page .event-date { min-width:58px; }
+.lv-event-involve { padding:36px 0; border-top:1px solid var(--home-line); }
+.lv-event-involve h2 { font-size:1.75rem; margin-bottom:8px; }
+.lv-event-involve p { color:var(--home-muted); margin-bottom:12px; }
+.lv-events-footer { padding-block:24px!important; display:flex; flex-wrap:wrap; gap:16px; color:var(--home-muted); border-top:1px solid var(--home-line); font-size:.9rem; }
+.lv-events-footer a { color:var(--home-accent); }
+@media(max-width:800px){ .lv-events-intro {grid-template-columns:minmax(0,1fr);gap:24px;} .lv-events-page .past-events-grid {grid-template-columns:minmax(0,1fr);} }
+@media(max-width:560px){ .lv-event-filters {flex-direction:column;align-items:stretch;} .lv-event-filters button {width:100%;} }

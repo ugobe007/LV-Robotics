@@ -53,6 +53,13 @@
     const past=events.filter(e=>eventDate(e)<now).sort((a,b)=>eventDate(b)-eventDate(a));
     return {upcoming,past};
   }
+  function filterPast(events, query='', year='') {
+    const words=query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    return events.filter(e=>{
+      const text=[e.title,e.location_name,e.short_description].filter(Boolean).join(' ').toLowerCase();
+      return (!year || dateText(e,{year:'numeric'})===year) && words.every(word=>text.includes(word));
+    });
+  }
   function detailsUrl(e) {
     const id=meetupId(e);
     if(id) return GROUP+id+'/';
@@ -107,7 +114,8 @@
     const past=document.querySelector('#past-events .past-events-grid');
     if(!upcoming || !past) return;
     const split=partition(mergeEvents(rows));
-    upcoming.replaceChildren(...split.upcoming.slice(0,3).map(upcomingCard));
+    const fullPage=!!document.getElementById('event-filters');
+    upcoming.replaceChildren(...split.upcoming.slice(0,fullPage?12:3).map(upcomingCard));
     if(!split.upcoming.length){
       const empty=element('div','events-empty');
       empty.append(element('h3','',live?'New events coming soon':'Check Meetup for upcoming events'),
@@ -115,16 +123,44 @@
         link(GROUP,'btn btn-primary','View Meetup calendar'));
       upcoming.append(empty);
     }
-    past.replaceChildren(...split.past.slice(0,24).map(pastCard));
+    if(fullPage) {
+      const filter=document.getElementById('event-filters');
+      const search=document.getElementById('event-search');
+      const year=document.getElementById('event-year');
+      const results=document.getElementById('event-results');
+      const previousYear=year.value;
+      const years=[...new Set(split.past.map(e=>dateText(e,{year:'numeric'})))].sort().reverse();
+      year.replaceChildren(element('option','','All years'));
+      year.firstChild.value='';
+      for(const value of years) { const option=element('option','',value);option.value=value;year.append(option); }
+      year.value=years.includes(previousYear)?previousYear:'';
+      function apply() {
+        const found=filterPast(split.past,search.value,year.value);
+        past.replaceChildren(...found.map(pastCard));
+        if(!found.length) past.append(element('p','lv-event-note','No past events match these filters.'));
+        results.textContent=found.length+' of '+split.past.length+' available past events';
+      }
+      search.oninput=apply;year.onchange=apply;
+      document.getElementById('event-reset').onclick=()=>{search.value='';year.value='';apply();search.focus();};
+      filter.hidden=false;apply();
+    } else past.replaceChildren(...split.past.slice(0,24).map(pastCard));
     const note=document.getElementById('event-calendar-status');
     if(note) note.textContent=live?'Event listings from our website and verified Meetup archive.':'Showing verified Meetup archive; live listings may be unavailable.';
   }
   let active;
-  function refresh(getClient) {
+  function refreshRows(loadRows) {
     if(active)return active;
     render([],false);
     active=(async()=>{
       try{
+        const result=await loadRows();
+        if(result) render(result.rows,result.complete);
+      } catch(err) { console.warn('Live event calendar unavailable; verified archive retained.',err); }
+    })();
+    return active;
+  }
+  function refresh(getClient) {
+    return refreshRows(async()=>{
         const client=await getClient();
         if(!client)return;
         const now=new Date().toISOString();
@@ -133,14 +169,10 @@
           client.from('events').select('*').in('status',['published','completed']).lt('start_date',now).order('start_date',{ascending:false}).limit(100)
         ]);
         const good=queries.filter(r=>r.status==='fulfilled' && !r.value.error && Array.isArray(r.value.data));
-        render(good.flatMap(r=>r.value.data),good.length===2);
-      } catch (err) {
-        console.warn('Live event calendar unavailable; verified archive retained.',err);
-      }
-    })();
-    return active;
+        return {rows:good.flatMap(r=>r.value.data),complete:good.length===2};
+    });
   }
-  const api={archive,meetupId,mergeEvents,partition,detailsUrl,refresh};
+  const api={archive,meetupId,mergeEvents,partition,filterPast,detailsUrl,refresh,refreshRows};
   if(typeof module!=='undefined' && module.exports)module.exports=api;
   else root.LVEventCalendar=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

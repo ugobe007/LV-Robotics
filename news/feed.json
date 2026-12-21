@@ -33,14 +33,6 @@
       "topic": "Robotics industry"
     },
     {
-      "id": "7a76077e391f5d92cd58",
-      "title": "From waste to walls: Growing buildings out of seaweed",
-      "url": "https://news.mit.edu/2026/waste-walls-growing-buildings-out-seaweed-1217",
-      "source": "MIT News",
-      "published_at": "2026-12-17T05:00:00Z",
-      "topic": "Research"
-    },
-    {
       "id": "c38f46698018d3173031",
       "title": "Ping-Pong Robot Is a Breakthrough for Humanoids",
       "url": "https://spectrum.ieee.org/ping-pong-humanoid-robot",
@@ -63,14 +55,6 @@
       "source": "IEEE Spectrum",
       "published_at": "2026-12-11T17:30:02Z",
       "topic": "Robotics industry"
-    },
-    {
-      "id": "dbed6396cfc101638a5d",
-      "title": "No GPS? No problem.",
-      "url": "https://news.mit.edu/2026/no-gps-no-problem-1210",
-      "source": "MIT News",
-      "published_at": "2026-12-10T05:00:00Z",
-      "topic": "Research"
     }
   ]
 }

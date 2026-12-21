@@ -7,6 +7,8 @@ on:
       - 'news/**'
       - 'css/site-polish.css'
       - 'css/home-editorial.css'
+      - 'css/events-page.css'
+      - 'js/events-page.js'
       - 'js/news.js'
       - 'js/event-calendar.js'
       - 'js/main.js'
@@ -33,6 +35,8 @@ jobs:
           python3 tests/test_research_pages.py
           python3 tests/test_news.py
           node --check js/news.js
+          node --check js/events-page.js
+          node --check js/event-calendar.js
           node --check js/main.js
           node --test tests/event-calendar.test.cjs
       - name: Nginx build and routes
@@ -44,7 +48,7 @@ jobs:
           base=http://127.0.0.1:8080
           test "$(curl -s -o /dev/null -w '%{http_code}' "$base/news")" = 301
           test "$(curl -s -o /dev/null -w '%{http_code}' "$base/news/missing")" = 404
-          for path in / /about.html /community.html /contact.html /sponsorship.html /membership.html /robots.html /vision.html /research/ /news/ /news/feed.json /css/site-polish.css /css/home-editorial.css /images/community-1.jpg /js/news.js; do curl -fsS "$base$path" >/dev/null; done
+          for path in / /about.html /community.html /contact.html /sponsorship.html /membership.html /robots.html /vision.html /research/ /news/ /news/feed.json /css/site-polish.css /css/home-editorial.css /css/events-page.css /events.html /js/events-page.js /images/community-1.jpg /js/news.js; do curl -fsS "$base$path" >/dev/null; done
           curl -fsS "$base/news/" | grep -F 'Robotics <span'
       - name: Bounded publisher smoke test
         run: |
@@ -92,7 +96,7 @@ jobs:
           with sync_playwright() as p:
               browser=p.chromium.launch()
               for width,height in [(1280,900),(390,844),(320,800)]:
-                  for name,path in [("home","/"),("sponsorship","/sponsorship.html"),("news","/news/")]:
+                  for name,path in [("home","/"),("sponsorship","/sponsorship.html"),("news","/news/"),("directory","/events.html")]:
                       page=browser.new_page(viewport={"width":width,"height":height},reduced_motion="reduce")
                       # No production backends, analytics, auth, or external calls from the test browser.
                       page.route("**/*",lambda route: route.continue_() if route.request.url.startswith(origin+"/") and not route.request.url.startswith(origin+"/rfr-api/") else route.abort())
@@ -128,6 +132,21 @@ jobs:
                           page.locator("#past-events").scroll_into_view_if_needed()
                           page.screenshot(path=f"ces-screenshots/events-{width}.png",animations="disabled")
                           page.evaluate("window.scrollTo(0,0)")
+                      if name=="directory":
+                          assert page.locator("#past-events .past-event-card").count()>=3
+                          assert page.locator("#past-events a[href$='/317541729/']").count()==1
+                          assert page.locator("#event-filters").is_visible()
+                          assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+                          page.locator("#event-search").fill("production robot")
+                          assert page.locator("#past-events .past-event-card").count()==1
+                          page.locator("#event-reset").click()
+                          assert page.locator("#past-events .past-event-card").count()>=3
+                          page.locator("#event-year").select_option("2026")
+                          assert page.locator("#past-events .past-event-card").count()>=3
+                          page.locator("#event-search").fill("no matching fixture")
+                          assert page.get_by_text("No past events match these filters.").is_visible()
+                          page.locator("#event-reset").click()
+                          page.evaluate("window.scrollTo(0,0)")
                       if name=="news":
                           page.wait_for_function("!document.getElementById('feed-status').textContent.includes('Checking')")
                           assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
@@ -137,7 +156,7 @@ jobs:
                       if name=="sponsorship":
                           assert page.locator(".stat-card").last.evaluate("el => el.getBoundingClientRect().right <= innerWidth+1")
                       page.evaluate("document.activeElement.blur()")
-                      page.screenshot(path=f"ces-screenshots/{name}-{width}.png",full_page=(name=="news"),animations="disabled")
+                      page.screenshot(path=f"ces-screenshots/{name}-{width}.png",full_page=(name in ["news","directory"]),animations="disabled")
                       print(f"PASS {name} {width}")
                       page.close()
               # Deterministic populated view test: synthetic data never reaches site or candidate artifact.
@@ -146,8 +165,36 @@ jobs:
               page.route("**/news/feed.json",lambda route: route.fulfill(json=fixture))
               page.goto(origin+"/news/")
               assert page.get_by_text("Fixture: robot learning").is_visible()
+              page.locator("#news-source").select_option("Test publisher")
+              assert page.get_by_text("Fixture: robot learning").is_visible()
+              page.locator("#news-sort").select_option("oldest")
               page.locator("#news-topic").select_option("Humanoids")
               assert "No headlines match" in page.locator("#news-list").inner_text()
+              page.close()
+              # Exercise the dedicated public calendar with synthetic GET-only REST responses.
+              from datetime import datetime, timedelta, timezone
+              from urllib.parse import urlparse, parse_qs
+              page=browser.new_page(viewport={"width":390,"height":844})
+              seen=[]
+              def calendar_route(route):
+                  request=route.request
+                  if request.method=="OPTIONS":
+                      route.fulfill(status=204,headers={"access-control-allow-origin":"*","access-control-allow-headers":"apikey, authorization","access-control-allow-methods":"GET, OPTIONS"}); return
+                  assert request.method=="GET"
+                  query=parse_qs(urlparse(request.url).query)
+                  assert query["select"]==["*"]
+                  seen.append(query)
+                  future=(datetime.now(timezone.utc)+timedelta(days=7)).isoformat()
+                  if query["status"]==["eq.published"]:
+                      route.fulfill(json=[{"title":"Fixture: future robot demo","slug":"fixture","start_date":future,"status":"published","location_name":"Fixture venue"}],headers={"access-control-allow-origin":"*","access-control-allow-headers":"apikey, authorization","access-control-allow-methods":"GET, OPTIONS"})
+                  else:
+                      route.fulfill(json=[],headers={"access-control-allow-origin":"*"})
+              page.route("**/*",lambda route: route.continue_() if route.request.url.startswith(origin+"/") else route.abort())
+              page.route("https://ubanpswucfkdvixityoe.supabase.co/rest/v1/events?*",calendar_route)
+              page.goto(origin+"/events.html")
+              page.get_by_text("Fixture: future robot demo").wait_for(state="visible",timeout=10000)
+              assert len(seen)==2
+              assert page.locator("#past-events .past-event-card").count()>=3
               page.close()
               browser.close()
           PY
