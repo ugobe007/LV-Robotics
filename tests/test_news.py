@@ -1,0 +1,56 @@
+import datetime as dt
+import importlib.util
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parents[1]
+spec=importlib.util.spec_from_file_location("news",ROOT/"scripts/refresh_robotics_news.py")
+m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+now=dt.datetime(2026,12,21,tzinfo=dt.timezone.utc)
+source=m.SOURCES[0]
+class NewsTests(unittest.TestCase):
+    def test_rss_metadata_only_date_and_domain(self):
+        feed=b'''<rss><channel>
+        <item><title>Humanoid robot &amp; factory</title><link>https://www.therobotreport.com/story/?utm_source=x</link><pubDate>Sun, 20 Dec 2026 12:00:00 GMT</pubDate><description>DO NOT COPY</description></item>
+        <item><title>bad publisher</title><link>https://example.com/evil</link><pubDate>Sun, 20 Dec 2026 12:00:00 GMT</pubDate></item>
+        <item><title>expired story</title><link>https://www.therobotreport.com/old</link><pubDate>Sun, 1 Nov 2026 12:00:00 GMT</pubDate></item>
+        <item><title>future story</title><link>https://www.therobotreport.com/future</link><pubDate>Sun, 27 Dec 2026 12:00:00 GMT</pubDate></item></channel></rss>'''
+        records=m.parse_feed(feed,source,now);self.assertEqual(len(records),1)
+        self.assertEqual(records[0]["url"],"https://www.therobotreport.com/story/")
+        self.assertEqual(records[0]["topic"],"Humanoids")
+        self.assertNotIn("DO NOT COPY",json.dumps(records))
+        self.assertEqual(len(m.dedupe(records+records)),1)
+    def test_atom_and_safe_urls(self):
+        feed=b'<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Robot learning</title><link href="https://www.therobotreport.com/robotics"/><published>2026-12-20T12:00:00Z</published></entry></feed>'
+        self.assertEqual(m.parse_feed(feed,source,now)[0]["topic"],"Physical AI")
+        self.assertIsNone(m.canonical("https://www.therobotreport.com.evil.test/a",source[2]))
+        self.assertIsNone(m.canonical("https://evil@www.therobotreport.com/a",source[2]))
+        with self.assertRaises(ValueError):m.parse_feed(b'<!DOCTYPE rss><rss/>',source,now)
+    def test_weekly_drafts(self):
+        a={"title":"A very long headline "*16,"source":source[0],"url":"https://www.therobotreport.com/story","published_at":"2026-12-20T12:00:00Z"}
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d);m.drafts({"articles":[a]},p,now)
+            self.assertIn("EDITORIAL DRAFT",(p/"newsletter-draft.md").read_text())
+            self.assertIn("DRAFT",(p/"linkedin-draft.txt").read_text())
+            x=json.loads((p/"x-drafts.json").read_text());self.assertEqual(x["status"],"review_required")
+            self.assertLessEqual(len(x["posts"][0].rsplit(" ",1)[0])+24,280)
+    def test_public_nav_and_routing(self):
+        for f in ["index.html","about.html","contact.html","community.html","sponsorship.html","membership.html","robots.html","vision.html","event.html","hackathon.html"]:
+            content=(ROOT/f).read_text()
+            self.assertIn('href="news/"',content,f)
+            self.assertIn('href="research/"',content,f)
+            self.assertNotIn("555-0123",content,f)
+            self.assertNotIn("admin.html",content,f)
+        self.assertIn("COPY news/",(ROOT/"Dockerfile").read_text())
+        self.assertIn("location ^~ /news/",(ROOT/"nginx.conf").read_text())
+        self.assertIn("feed.json",(ROOT/"js/news.js").read_text())
+    def test_preserve_on_failure(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)
+            with patch.object(m,"download",side_effect=ValueError("failure")):
+                self.assertEqual(m.collect(ROOT/"news/feed.json",p),2)
+            self.assertFalse((p/"feed.json").exists())
+if __name__=="__main__": unittest.main()

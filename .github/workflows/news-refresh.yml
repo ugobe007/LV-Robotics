@@ -1,0 +1,91 @@
+name: Daily robotics news review
+on:
+  schedule:
+    - cron: '15 15 * * *'
+  workflow_dispatch:
+    inputs:
+      weekly:
+        description: Generate weekly newsletter and social drafts as well
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: lv-robotics-news-refresh
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      candidate: ${{ steps.refresh.outputs.candidate }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Collect candidate edition
+        id: refresh
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          WEEKLY_REQUEST: ${{ inputs.weekly }}
+        run: |
+          weekly=()
+          if [ "$(date -u +%u)" = 1 ] || { [ "$EVENT_NAME" = workflow_dispatch ] && [ "$WEEKLY_REQUEST" = true ]; }; then weekly=(--weekly); fi
+          set +e
+          python3 scripts/refresh_robotics_news.py --output news-preview "${weekly[@]}"
+          rc=$?
+          set -e
+          if [ "$rc" -eq 2 ]; then
+            echo "candidate=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::No fresh eligible publisher headlines. Existing published feed preserved."
+          elif [ "$rc" -eq 0 ]; then
+            echo "candidate=true" >> "$GITHUB_OUTPUT"
+          else
+            exit "$rc"
+          fi
+      - name: Save editorial review package
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-news-review
+          path: news-preview/
+          retention-days: 14
+          if-no-files-found: warn
+  propose:
+    # Website publishing is a separate review/maturity step. Only a candidate branch may be written.
+    needs: collect
+    if: needs.collect.outputs.candidate == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: daily-news-review
+          path: news-preview
+      - name: Open one review PR at a time
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          existing="$(gh pr list --state open --search 'in:title "Daily robotics news edition"' --json number --jq 'length')"
+          if [ "$existing" -gt 0 ]; then
+            echo "Existing editorial PR pending; today's candidate is available as an artifact."
+            exit 0
+          fi
+          # One PR per review; no main writes, no deployments, no email or social integrations.
+          branch="news/edition-$(date -u +%Y%m%d)-${GITHUB_RUN_ID}"
+          git switch -c "$branch"
+          cp news-preview/feed.json news/feed.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add news/feed.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh robotics news edition for editorial review"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" --title "Daily robotics news edition $(date -u +%Y-%m-%d)" --body "Publisher metadata only. Review the original links and source health in the workflow artifact. No deployment, newsletter send or social post has been performed."
