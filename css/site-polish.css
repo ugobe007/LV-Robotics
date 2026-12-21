@@ -61,3 +61,5 @@ body.lv-public-page {opacity:1!important;}
 @media(prefers-reduced-motion:reduce){
   .lv-public-page .hero-content,.lv-public-page .hero-buttons{animation:none!important;}
 }
+.lv-public-page .hero-bg-caption:empty {display:none;}
+@media(max-width:560px){.lv-public-page .sponsorship-hero .hero-bg-caption{display:none;}}

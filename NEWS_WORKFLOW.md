@@ -12,7 +12,7 @@ Daily collection runs at 15:15 UTC (7:15 AM Pacific standard time, 8:15 AM Pacif
 On Mondays (and manually via workflow dispatch), the pipeline writes a seven-day newsletter draft, a LinkedIn draft and X draft posts. Each contains original-publisher headlines and links only. Editors verify source articles, add original analysis in their own words, confirm consent and distribution channels, and approve the content before manually sending or posting. Do not send empty editions. No newsletter credentials or social tokens are requested or stored. No automated public posting or sending occurs.
 
 ## Initial launch
-Review the candidate and screenshots on the CES cleanup PR; the first published feed can be committed into that PR after source validation. The placeholder snapshot is deliberately empty until a verified collection succeeds. The site must be separately deployed for a reviewed snapshot to go live.
+Review the candidate and screenshots on the CES cleanup PR; the first published feed can be committed into that PR after source validation. The first candidate contains six selected publisher-linked headlines from the successful December 21, 2026 collector run; review before publication. The site must be separately deployed for a reviewed snapshot to go live.
 
 ## Manual local preview
 `python3 scripts/refresh_robotics_news.py --weekly --output news-preview`
