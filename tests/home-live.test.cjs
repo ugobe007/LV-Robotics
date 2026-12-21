@@ -1,0 +1,20 @@
+const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');
+const {photos,nextIndex,eligibleHeadlines}=require('../js/home-live.js');
+test('exactly five distinct existing local gallery images, captions, and wraparound',()=>{
+ assert.equal(photos.length,5);assert.equal(new Set(photos.map(p=>p.src)).size,5);
+ for(const p of photos){assert.ok(fs.existsSync(path.join(__dirname,'..',p.src)),p.src);assert.ok(p.alt&&p.caption);}
+ assert.equal(nextIndex(4,1),0);assert.equal(nextIndex(0,-1),4);
+});
+test('preview selects three newest approved-publisher headlines, rejecting unsafe domains and invalid dates',()=>{
+ const now=Date.parse('2026-12-21T12:00:00Z');
+ const row=(day,title,url)=>({title,source:'IEEE Spectrum',url,published_at:'2026-12-'+day+'T12:00:00Z'});
+ const articles=[row('18','older','https://spectrum.ieee.org/older'),row('20','newer','https://spectrum.ieee.org/newer'),row('19','middle','https://spectrum.ieee.org/middle'),row('17','lowest','https://spectrum.ieee.org/lowest'),row('21','unsafe','https://spectrum.ieee.org.evil.test/a'),row('22','future','https://spectrum.ieee.org/future'),row('20','duplicate','https://spectrum.ieee.org/newer'),null,{...row('21','invalid date','https://spectrum.ieee.org/invalid'),published_at:'invalid'}];
+ assert.deepEqual(eligibleHeadlines({schema:1,articles},now).map(x=>x.title),['newer','middle','older']);
+ assert.deepEqual(eligibleHeadlines({schema:2,articles},now),[]);
+ assert.deepEqual(eligibleHeadlines(null,now),[]);
+});
+test('no-JS homepage exposes a first photo, a news archive link, and no fake headlines',()=>{
+ const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+ assert.match(html,/src="images\/community-1.jpg"/);assert.match(html,/id="home-news-list" class="lv-headline-grid"><\/div>/);
+ assert.match(html,/href="news\/"[^>]*>All robotics news/);
+});

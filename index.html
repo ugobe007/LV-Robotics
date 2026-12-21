@@ -25,6 +25,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/site-polish.css?v=1">
     <link rel="stylesheet" href="css/home-editorial.css?v=1">
+    <link rel="stylesheet" href="css/home-live.css?v=1">
 </head>
 <body class="lv-public-page lv-editorial-home">
 <header class="lv-public-header"><a class="lv-skip" href="#main-content">Skip to content</a><div class="lv-public-nav"><a class="lv-public-brand" href="index.html"><img src="images/lv-robotics-mark.png?v=1" width="38" height="38" alt=""><span>LV Robotics</span></a><nav class="lv-desktop-links" aria-label="Main navigation"><a href="index.html" aria-current="page">Home</a><a href="events.html">Events</a><a href="community.html">Community</a><a href="research/">Research</a><a href="news/">News</a><a href="robots.html">Robot Intelligence</a><a href="vision.html">Vision 2040</a><a href="sponsorship.html">Partnerships</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav><a href="membership.html" class="lv-join">Join</a><details class="lv-mobile-menu"><summary>Menu</summary><nav aria-label="Mobile navigation"><a href="index.html" aria-current="page">Home</a><a href="events.html">Events</a><a href="community.html">Community</a><a href="research/">Research</a><a href="news/">News</a><a href="robots.html">Robot Intelligence</a><a href="vision.html">Vision 2040</a><a href="sponsorship.html">Partnerships</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav></details></div></header>
@@ -58,10 +59,29 @@
                 </div>
                 <p class="lv-home-member-link">Already a member? <a href="community.html">Visit the community</a>.</p>
             </div>
-            <figure class="lv-home-image">
+            <figure class="lv-home-image lv-home-carousel" aria-label="Robotics photo gallery">
                 <img src="images/community-1.jpg" width="1894" height="1536" alt="A community participant alongside a humanoid robot" fetchpriority="high">
-                <figcaption>People and robots, together in Las Vegas.</figcaption>
+                <figcaption>
+                    <span id="hero-photo-caption">People and robots, together in Las Vegas.</span>
+                    <div class="lv-photo-controls" id="hero-photo-controls" hidden>
+                        <span class="lv-photo-count" id="hero-photo-count" aria-label="Photo 1 of 5">1 / 5</span>
+                        <button type="button" id="hero-photo-prev" aria-label="Previous photo">←</button>
+                        <button type="button" id="hero-photo-toggle" aria-label="Pause slideshow">Pause</button>
+                        <button type="button" id="hero-photo-next" aria-label="Next photo">→</button>
+                    </div>
+                    <span class="lv-home-sr" id="hero-photo-announcement" role="status"></span>
+                </figcaption>
             </figure>
+        </div>
+    </section>
+
+    <section class="lv-home-headlines" aria-labelledby="home-headlines-title">
+        <div class="container">
+            <div class="lv-headlines-header">
+                <div><h2 id="home-headlines-title">Latest robotics headlines</h2><p id="home-news-status" role="status">Reviewed news edition · <a href="news/">Browse the news archive</a></p></div>
+                <a class="lv-home-text-link" href="news/">All robotics news <span aria-hidden="true">→</span></a>
+            </div>
+            <div id="home-news-list" class="lv-headline-grid"></div>
         </div>
     </section>
 
@@ -618,6 +638,7 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js" defer></script>
+    <script src="js/home-live.js?v=1" defer></script>
     <script src="js/event-calendar.js?v=2" defer></script>
     <script src="js/main.js?v=41" defer></script>
 </body>

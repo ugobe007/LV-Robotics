@@ -3,6 +3,11 @@ on:
   pull_request:
     paths:
       - '*.html'
+      - 'css/home-live.css'
+      - 'js/home-live.js'
+      - 'tests/home-live.test.cjs'
+      - 'images/hero/**'
+      - 'images/community-1.jpg'
       - 'research/**'
       - 'news/**'
       - 'css/site-polish.css'
@@ -33,6 +38,8 @@ jobs:
       - name: Static regression
         run: |
           python3 tests/test_research_pages.py
+          node --check js/home-live.js
+          node --test tests/home-live.test.cjs
           python3 tests/test_news.py
           node --check js/news.js
           node --check js/events-page.js
@@ -85,6 +92,65 @@ jobs:
         run: |
           python3 -m pip install playwright==1.51.0
           python3 -m playwright install --with-deps chromium
+      - name: Homepage photo and news interaction
+        run: |
+          mkdir -p ces-screenshots
+          python3 - <<'PY'
+          from playwright.sync_api import sync_playwright
+          origin="http://127.0.0.1:8080"
+          with sync_playwright() as p:
+              browser=p.chromium.launch()
+              def block_external(route):
+                  route.continue_() if route.request.url.startswith(origin+"/") and not route.request.url.startswith(origin+"/rfr-api/") else route.abort()
+              for width,height in [(1280,900),(390,844),(320,800)]:
+                  page=browser.new_page(viewport={"width":width,"height":height},reduced_motion="reduce")
+                  page.route("**/*",block_external)
+                  page.goto(origin+"/",wait_until="load")
+                  page.locator("#hero-photo-controls").wait_for(state="visible")
+                  page.locator(".lv-headline-card").first.wait_for(state="visible")
+                  assert 1<=page.locator(".lv-headline-card").count()<=3
+                  assert page.locator("#hero-photo-toggle").inner_text()=="Play"
+                  assert page.locator("#hero-photo-count").inner_text()=="1 / 5"
+                  for count in [2,3,4,5,1]:
+                      page.locator("#hero-photo-next").click()
+                      page.wait_for_function("n => document.getElementById('hero-photo-count').textContent===n+' / 5'",arg=count)
+                      assert page.locator(".lv-home-carousel img").evaluate("el=>el.complete && el.naturalWidth>0")
+                  page.locator("#hero-photo-prev").click()
+                  page.wait_for_function("document.getElementById('hero-photo-count').textContent==='5 / 5'")
+                  page.locator("#hero-photo-next").click()
+                  page.wait_for_function("document.getElementById('hero-photo-count').textContent==='1 / 5'")
+                  assert page.locator("#hero-photo-toggle").inner_text()=="Play"
+                  for section in [".lv-home-hero",".lv-home-headlines"]:
+                      assert page.locator(section).evaluate("el=>el.scrollWidth<=el.clientWidth+1")
+                  page.evaluate("document.activeElement.blur();window.scrollTo(0,0)")
+                  page.screenshot(path=f"ces-screenshots/hero-live-{width}.png",animations="disabled")
+                  page.locator(".lv-home-headlines").scroll_into_view_if_needed()
+                  page.screenshot(path=f"ces-screenshots/headlines-{width}.png",animations="disabled")
+                  page.close()
+              # Test auto advance in normal-motion mode without waiting seven seconds.
+              page=browser.new_page(viewport={"width":1280,"height":900},reduced_motion="no-preference")
+              page.route("**/*",block_external)
+              page.clock.install()
+              page.goto(origin+"/",wait_until="load")
+              assert page.locator("#hero-photo-toggle").inner_text()=="Pause"
+              page.clock.fast_forward(7100)
+              page.wait_for_function("document.getElementById('hero-photo-count').textContent==='2 / 5'")
+              page.locator("#hero-photo-next").click()
+              page.wait_for_function("document.getElementById('hero-photo-count').textContent==='3 / 5'")
+              assert page.locator("#hero-photo-toggle").inner_text()=="Play"
+              page.clock.fast_forward(15000)
+              assert page.locator("#hero-photo-count").inner_text()=="3 / 5"
+              page.close()
+              page=browser.new_page(viewport={"width":390,"height":844})
+              page.route("**/*",block_external)
+              page.route("**/news/feed.json",lambda route:route.fulfill(status=503,body="unavailable"))
+              page.goto(origin+"/")
+              page.get_by_text("News preview unavailable. Visit the news archive.").wait_for()
+              assert page.locator(".lv-headline-card").count()==0
+              assert page.get_by_role("link",name="All robotics news").is_visible()
+              page.close()
+              browser.close()
+          PY
       - name: Browser checks and visual evidence
         run: |
           mkdir -p ces-screenshots
