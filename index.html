@@ -127,9 +127,10 @@
             <h2 class="section-title">Upcoming <span class="highlight">Events</span></h2>
             <p class="section-intro">Connect with Las Vegas robotics builders at talks, demos, and workshops.</p>
             <div class="events-grid">
-                <div class="events-loading">
-                    <i class="fas fa-circle-notch fa-spin"></i>
-                    <p>Loading upcoming events…</p>
+                <div class="events-empty">
+                    <h3>Check Meetup for upcoming events</h3>
+                    <p>Visit our official calendar for the latest listings and RSVPs.</p>
+                    <a href="https://www.meetup.com/las-vegas-robotics-meetup/events/" class="btn btn-primary">View Meetup calendar</a>
                 </div>
             </div>
         </div>
@@ -141,11 +142,20 @@
             <h2 class="section-title">Past <span class="highlight">Meetups</span></h2>
             <p class="past-events-subtitle">A look back at the talks, demos, and gatherings that bring the Las Vegas robotics community together.</p>
             <div class="past-events-grid">
-                <div class="events-loading">
-                    <i class="fas fa-circle-notch fa-spin"></i>
-                    <p>Loading past meetups…</p>
-                </div>
+                <a class="past-event-card" href="https://www.meetup.com/las-vegas-robotics-meetup/events/317541729/">
+                    <div class="past-event-date"><span class="m">Dec 10</span><span class="y">2026</span></div>
+                    <div class="past-event-body"><h3>Building Humanoids</h3><p class="past-event-meta">Pololu Corporation · Las Vegas</p></div>
+                </a>
+                <a class="past-event-card" href="https://www.meetup.com/las-vegas-robotics-meetup/events/316886110/">
+                    <div class="past-event-date"><span class="m">Oct 22</span><span class="y">2026</span></div>
+                    <div class="past-event-body"><h3>From Prototype to Production Robot</h3><p class="past-event-meta">2200 Via Inspirada · Henderson</p></div>
+                </a>
+                <a class="past-event-card" href="https://www.meetup.com/las-vegas-robotics-meetup/events/316423143/">
+                    <div class="past-event-date"><span class="m">Sep 17</span><span class="y">2026</span></div>
+                    <div class="past-event-body"><h3>Foundational Models</h3><p class="past-event-meta">Pololu Robotics and Electronics · Las Vegas</p></div>
+                </a>
             </div>
+            <p id="event-calendar-status" role="status">Showing verified Meetup archive; live listings may be unavailable.</p>
             <div class="past-events-cta">
                 <a href="https://www.meetup.com/las-vegas-robotics-meetup/events/" target="_blank" rel="noopener" class="btn btn-secondary"><i class="fab fa-meetup"></i> View All on Meetup</a>
             </div>
@@ -589,7 +599,8 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js" defer></script>
-    <script src="js/main.js?v=40" defer></script>
+    <script src="js/event-calendar.js?v=1" defer></script>
+    <script src="js/main.js?v=41" defer></script>
 </body>
 </html>
 

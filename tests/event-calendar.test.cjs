@@ -1,0 +1,38 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const c=require('../js/event-calendar.js');
+const now=Date.parse('2026-12-21T12:00:00-08:00');
+test('verified archive is present newest first regardless of backend',()=>{
+ const split=c.partition(c.mergeEvents([]),now);
+ assert.deepEqual(split.past.map(e=>e.meetup_event_id),['317541729','316886110','316423143']);
+ assert.equal(split.upcoming.length,0);
+ for(const e of split.past) assert.equal(c.detailsUrl(e),'https://www.meetup.com/las-vegas-robotics-meetup/events/'+e.meetup_event_id+'/');
+});
+test('same Meetup ID and manual title/date duplicate do not duplicate cards',()=>{
+ const e=c.archive[0];
+ const rows=c.mergeEvents([{...e,registration_url:e.registration_url+'?eventOrigin=group_events_list'}, {...e,meetup_event_id:null,registration_url:null,slug:'manual',location_name:'Pololu'}]);
+ assert.equal(rows.length,3);
+ assert.equal(c.detailsUrl(rows.find(r=>r.title===e.title)),e.registration_url);
+});
+test('database events include future and completed but not draft/cancelled/invalid',()=>{
+ const base={title:'January meeting',slug:'jan',start_date:'2027-01-08T17:30:00-08:00',status:'published'};
+ const rows=c.mergeEvents([base,{...base,start_date:'2026-10-01T17:00:00-07:00',title:'Completed',status:'completed'}, {...base,title:'Draft',status:'draft'},{...base,title:'Cancelled',status:'cancelled'},{...base,title:'Invalid',start_date:'invalid'}]);
+ const split=c.partition(rows,now);
+ assert.deepEqual(split.upcoming.map(e=>e.title),['January meeting']);
+ assert.equal(split.past.length,4);
+});
+test('only canonical group links are trusted; local detail slug encoded',()=>{
+ assert.equal(c.meetupId({registration_url:'https://www.meetup.com.evil.test/las-vegas-robotics-meetup/events/123/'}),'');
+ assert.equal(c.meetupId({registration_url:'https://www.meetup.com/other-group/events/123/'}),'');
+ assert.equal(c.detailsUrl({slug:'x?bad=<script>',registration_url:'javascript:alert(1)'}),'event.html?slug=x%3Fbad%3D%3Cscript%3E');
+});
+test('no-js HTML has all verified links and no visitor-triggered sync',()=>{
+ const root=path.join(__dirname,'..');
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ const main=fs.readFileSync(path.join(root,'js/main.js'),'utf8');
+ for(const e of c.archive){assert.ok(html.includes(c.detailsUrl(e)));assert.ok(html.includes(e.title));}
+ assert.match(html,/event-calendar\.js\?v=1/);
+ assert.doesNotMatch(main,/functions\/v1\/meetup-sync/);
+});
