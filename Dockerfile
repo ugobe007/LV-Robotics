@@ -17,6 +17,7 @@ COPY about.html /usr/share/nginx/html/
 COPY partner-companies.html /usr/share/nginx/html/
 COPY partner-community.html /usr/share/nginx/html/
 COPY partner-educators.html /usr/share/nginx/html/
+COPY news/ /usr/share/nginx/html/news/
 COPY research/ /usr/share/nginx/html/research/
 COPY css/ /usr/share/nginx/html/css/
 COPY js/ /usr/share/nginx/html/js/
@@ -35,3 +36,4 @@ EXPOSE 8080
 
 # Start nginx
 CMD ["nginx", "-g", "daemon off;"]
+

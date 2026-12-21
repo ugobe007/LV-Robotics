@@ -10,8 +10,10 @@
     <meta name="theme-color" content="#050807">
     <link rel="stylesheet" href="css/styles.css?v=72">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/site-polish.css?v=1">
 </head>
-<body>
+<body class="lv-public-page">
+<header class="lv-public-header"><a class="lv-skip" href="#main-content">Skip to content</a><div class="lv-public-nav"><a class="lv-public-brand" href="index.html"><img src="images/lv-robotics-mark.png?v=1" width="38" height="38" alt=""><span>LV Robotics</span></a><nav class="lv-desktop-links" aria-label="Main navigation"><a href="index.html">Home</a><a href="index.html#events">Events</a><a href="community.html">Community</a><a href="research/">Research</a><a href="news/">News</a><a href="robots.html">Robot Intelligence</a><a href="vision.html">Vision 2040</a><a href="sponsorship.html">Partnerships</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav><a href="membership.html" class="lv-join">Join</a><details class="lv-mobile-menu"><summary>Menu</summary><nav aria-label="Mobile navigation"><a href="index.html">Home</a><a href="index.html#events">Events</a><a href="community.html">Community</a><a href="research/">Research</a><a href="news/">News</a><a href="robots.html">Robot Intelligence</a><a href="vision.html">Vision 2040</a><a href="sponsorship.html">Partnerships</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav></details></div></header>
     <!-- Hamburger Menu Button -->
     <button class="hamburger-menu" id="hamburgerMenu" aria-label="Menu">
         <span></span>
@@ -25,24 +27,12 @@
             <h3>Menu</h3>
             <button class="close-menu" id="closeMenu">&times;</button>
         </div>
-        <ul class="slide-menu-items">
-            <li><a href="index.html#home" class="menu-link">Home</a></li>
-            <li><a href="vision.html" class="menu-link">Vision Vegas 2040</a></li>
-            <li><a href="robots.html" class="menu-link">Robot Intelligence</a></li>
-            <li><a href="index.html#events" class="menu-link">View Events</a></li>
-            <li><a href="hackathon.html" class="menu-link">Hack-a-thon</a></li>
-            <li><a href="index.html#workshops" class="menu-link">Workshops</a></li>
-            <li><a href="index.html#competitions" class="menu-link">Competitions</a></li>
-            <li><a href="index.html#founders" class="menu-link">Founders</a></li>
-            <li><a href="community.html" class="menu-link">Community</a></li>
-            <li><a href="sponsorship.html" class="menu-link">Sponsorship</a></li>
-            <li><a href="contact.html" class="menu-link">Contact</a></li>
-        </ul>
+        <ul class="slide-menu-items"><li><a href="index.html" class="menu-link">Home</a></li><li><a href="index.html#events" class="menu-link">Events</a></li><li><a href="community.html" class="menu-link">Community</a></li><li><a href="research/" class="menu-link">Research</a></li><li><a href="news/" class="menu-link">News</a></li><li><a href="robots.html" class="menu-link">Robot Intelligence</a></li><li><a href="vision.html" class="menu-link">Vision 2040</a></li><li><a href="sponsorship.html" class="menu-link">Partnerships</a></li><li><a href="about.html" class="menu-link">About</a></li><li><a href="contact.html" class="menu-link">Contact</a></li></ul>
     </nav>
     <div class="menu-overlay" id="menuOverlay"></div>
 
     <!-- Hero Section -->
-    <section class="sponsorship-hero">
+    <section class="sponsorship-hero"><span id="main-content" tabindex="-1"></span>
         <div class="hero-bg-carousel" id="heroCarousel"></div>
         <div class="hero-bg-caption" id="heroCaption"></div>
         <div class="container">
@@ -52,7 +42,7 @@
             </div>
             <p class="page-subtitle" style="color: #b8c7c0; font-size: 1.3rem;">Innovate. Collaborate. Build the Future of Robotics in Las Vegas</p>
             <div style="text-align: center;">
-                <span class="hk-next-event"><i class="fas fa-calendar-alt"></i> Next Event: Spring 2026</span>
+                <span class="hk-next-event"><i class="fas fa-calendar-alt"></i> Next event date to be announced</span>
             </div>
         </div>
     </section>
@@ -317,7 +307,7 @@
                 </div>
                 <div class="hk-faq-item">
                     <h3>When is the next hack-a-thon?</h3>
-                    <p>Our next event is planned for Spring 2026. Sign up for our newsletter or follow us on social media to get notified when registration opens!</p>
+                    <p>The next date has not been announced. Check our events page for confirmed details.</p>
                 </div>
                 <div class="hk-faq-item">
                     <h3>How are high school students supervised?</h3>
@@ -331,7 +321,7 @@
     <section class="vv-cta" style="padding: 6rem 1.5rem; text-align: center;">
         <h2 style="color: white; font-family: var(--font-display); font-size: clamp(2rem, 4vw, 2.8rem); margin-bottom: 1rem;">Ready to <span class="highlight">Innovate?</span></h2>
         <p style="color: #d7f0e0; font-size: 1.2rem; margin-bottom: 2rem; max-width: 700px; margin-left: auto; margin-right: auto;">
-            Stay tuned for registration details for our Spring 2026 hack-a-thon. Be the first to know when spots open up!
+            Check our events page for the next confirmed hack-a-thon and registration details.
         </p>
         <div class="hack-cta-buttons">
             <a href="membership.html" class="btn btn-primary">Join LV Robotics</a>
@@ -375,3 +365,4 @@
     <script src="js/main.js?v=40" defer></script>
 </body>
 </html>
+

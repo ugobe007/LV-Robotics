@@ -1,0 +1,20 @@
+# LV Robotics editorial pipeline
+
+## Daily collection
+The independent collector uses four publisher RSS sources (The Robot Report, IEEE Spectrum, MIT News and CMU Robotics Institute). It has no dependency on ReadyForRobots production, Supabase, credentials, AI inference or paid feeds. Each source has a 10-second request timeout and 2 MB cap. Redirects and published links must remain on configured publisher hosts. Only headlines, source, date, canonical URL, topic and a deterministic ID are retained. No copyrighted article content, images, summaries or full text are stored. Items older than 14 days are excluded; exact normalized title and URL duplicates are suppressed. Source health is retained separately. Failure or no eligible fresh items leaves the prior edition intact.
+
+The news page serves the reviewed snapshot from nginx and makes its date and stale state explicit. Visitors can filter by topic or search headlines. A candidate is NOT published merely because collection ran.
+
+## Review and publishing
+Daily collection runs at 15:15 UTC (7:15 AM Pacific standard time, 8:15 AM Pacific daylight time) after this workflow is merged to the default branch. It writes a candidate and source-health report as an Actions artifact. A separate least-scope job opens one review PR at a time containing only the static feed. If an editorial PR is already open, the newer candidate remains available in the daily artifact. This requires GitHub's repository setting allowing Actions to create pull requests; if disabled, the artifact can be reviewed and committed manually, without granting broader permissions. The existing Fly.io deployment procedure remains unchanged. An editor reviews the feed PR and separately approves merge/deployment. Never treat a feed refresh as a deployment.
+
+## Weekly edition
+On Mondays (and manually via workflow dispatch), the pipeline writes a seven-day newsletter draft, a LinkedIn draft and X draft posts. Each contains original-publisher headlines and links only. Editors verify source articles, add original analysis in their own words, confirm consent and distribution channels, and approve the content before manually sending or posting. Do not send empty editions. No newsletter credentials or social tokens are requested or stored. No automated public posting or sending occurs.
+
+## Initial launch
+Review the candidate and screenshots on the CES cleanup PR; the first published feed can be committed into that PR after source validation. The placeholder snapshot is deliberately empty until a verified collection succeeds. The site must be separately deployed for a reviewed snapshot to go live.
+
+## Manual local preview
+`python3 scripts/refresh_robotics_news.py --weekly --output news-preview`
+
+The script intentionally uses only public RSS and the Python standard library; test fixtures are synthetic and not public records. Run `python3 tests/test_news.py` and `python3 tests/test_research_pages.py`.

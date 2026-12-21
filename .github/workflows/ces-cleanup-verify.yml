@@ -1,0 +1,113 @@
+name: CES site and news verification
+on:
+  pull_request:
+    paths:
+      - '*.html'
+      - 'research/**'
+      - 'news/**'
+      - 'css/site-polish.css'
+      - 'js/news.js'
+      - 'scripts/refresh_robotics_news.py'
+      - 'tests/test_news.py'
+      - Dockerfile
+      - nginx.conf
+      - '.github/workflows/ces-cleanup-verify.yml'
+      - '.github/workflows/news-refresh.yml'
+permissions:
+  contents: read
+concurrency:
+  group: ces-cleanup-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Static regression
+        run: |
+          python3 tests/test_research_pages.py
+          python3 tests/test_news.py
+          node --check js/news.js
+      - name: Nginx build and routes
+        run: |
+          docker build -t lv-ces-verify .
+          docker run -d --name lv-ces-verify -p 127.0.0.1:8080:8080 lv-ces-verify
+          docker exec lv-ces-verify nginx -t
+          for i in $(seq 1 15); do curl -fsS http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
+          base=http://127.0.0.1:8080
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$base/news")" = 301
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$base/news/missing")" = 404
+          for path in / /about.html /community.html /contact.html /sponsorship.html /membership.html /robots.html /vision.html /research/ /news/ /news/feed.json /css/site-polish.css /js/news.js; do curl -fsS "$base$path" >/dev/null; done
+          curl -fsS "$base/news/" | grep -F 'Robotics <span'
+      - name: Bounded publisher smoke test
+        run: |
+          set +e
+          python3 scripts/refresh_robotics_news.py --weekly --output news-preview
+          code=$?
+          set -e
+          if [ "$code" -eq 2 ]; then echo "::warning::No eligible live publisher items; preserve the current edition."; elif [ "$code" -ne 0 ]; then exit "$code"; fi
+          if [ -f news-preview/feed.json ]; then docker cp news-preview/feed.json lv-ces-verify:/usr/share/nginx/html/news/feed.json; fi
+      - name: Install Chromium
+        run: |
+          python3 -m pip install playwright==1.51.0
+          python3 -m playwright install --with-deps chromium
+      - name: Browser checks and visual evidence
+        run: |
+          mkdir -p ces-screenshots
+          python3 - <<'PY'
+          import json
+          from playwright.sync_api import sync_playwright
+          from pathlib import Path
+          origin="http://127.0.0.1:8080"
+          with sync_playwright() as p:
+              browser=p.chromium.launch()
+              for width,height in [(1280,900),(390,844),(320,800)]:
+                  for name,path in [("home","/"),("sponsorship","/sponsorship.html"),("news","/news/")]:
+                      page=browser.new_page(viewport={"width":width,"height":height},reduced_motion="reduce")
+                      # No production backends, analytics, auth, or external calls from the test browser.
+                      page.route("**/*",lambda route: route.continue_() if route.request.url.startswith(origin+"/") and not route.request.url.startswith(origin+"/rfr-api/") else route.abort())
+                      response=page.goto(origin+path,wait_until="domcontentloaded")
+                      assert response.status==200,(path,response.status)
+                      assert page.locator("h1").first.is_visible()
+                      if width>1080:
+                          assert page.locator(".lv-desktop-links").is_visible()
+                      else:
+                          menu=page.locator(".lv-mobile-menu summary")
+                          assert menu.is_visible()
+                          menu.click()
+                          assert page.locator(".lv-mobile-menu nav").get_by_text("News",exact=True).is_visible()
+                          menu.click()
+                      if name=="news":
+                          page.wait_for_function("!document.getElementById('feed-status').textContent.includes('Checking')")
+                          assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+                          page.locator("#news-search").fill("definitely-not-a-headline-12345")
+                          assert "No " in page.locator("#news-list").inner_text()
+                          page.locator("#news-search").fill("")
+                      page.screenshot(path=f"ces-screenshots/{name}-{width}.png",full_page=(name=="news"),animations="disabled")
+                      print(f"PASS {name} {width}")
+                      page.close()
+              # Deterministic populated view test: synthetic data never reaches site or candidate artifact.
+              page=browser.new_page(viewport={"width":390,"height":844})
+              fixture={"schema":1,"generated_at":"2026-12-21T00:00:00Z","articles":[{"title":"Fixture: robot learning","source":"Test publisher","url":"https://example.test/story","published_at":"2026-12-20T00:00:00Z","topic":"Physical AI"}]}
+              page.route("**/news/feed.json",lambda route: route.fulfill(json=fixture))
+              page.goto(origin+"/news/")
+              assert page.get_by_text("Fixture: robot learning").is_visible()
+              page.locator("#news-topic").select_option("Humanoids")
+              assert "No headlines match" in page.locator("#news-list").inner_text()
+              page.close()
+              browser.close()
+          PY
+      - name: Review artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ces-news-review
+          path: |
+            ces-screenshots/
+            news-preview/
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Cleanup
+        if: always()
+        run: docker rm -f lv-ces-verify || true
