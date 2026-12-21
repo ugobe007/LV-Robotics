@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matching Robots to Real Work | LV Robotics Research</title>
+<meta name="description" content="A reproducible benchmark design for robot–task suitability.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://www.lvrobotics.org/research/robot-task-matching/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Matching Robots to Real Work | LV Robotics">
+<meta property="og:description" content="A reproducible benchmark design for robot–task suitability.">
+<meta property="og:url" content="https://www.lvrobotics.org/research/robot-task-matching/">
+<link rel="icon" href="../../images/lv-robotics-icon-2026.png?v=2">
+<meta name="theme-color" content="#050807">
+<link rel="stylesheet" href="../../css/styles.css?v=72">
+<link rel="stylesheet" href="../../css/research.css?v=1">
+</head>
+<body class="research-body">
+<a class="research-skip" href="#main">Skip to content</a>
+<header class="research-header"><div class="research-wrap research-nav">
+<a class="research-brand" href="../../index.html"><img src="../../images/lv-robotics-mark.png?v=1" alt="" width="42" height="42"><span>LV Robotics</span></a>
+<nav aria-label="Main navigation"><a href="../../index.html">Home</a><a href="../../vision.html">Vision 2040</a><a href="../../robots.html">Robot Intelligence</a><a href="../../research/" aria-current="page">Research</a></nav>
+</div></header>
+<main id="main" class="research-wrap research-article-wrap">
+<a class="research-back" href="../">← All research</a><article class="research-article">
+<header><p class="research-topic">Deployment readiness · Evaluation protocol</p><h1>Matching Robots to Real Work</h1><p class="research-lead">A reproducible benchmark design for robot–task suitability.</p><p class="research-byline">LV Robotics editorial series · December 2026 edition</p><p class="research-credit">Research source: <a href="https://readyforrobots.com/">ReadyForRobots</a></p><p class="research-status">Benchmark design and documentation review; no new experiment or peer review.</p></header>
+<dl class="research-stats"><div><dt>16</dt><dd>Documented fixture pairs</dd></div><div><dt>4</dt><dd>Worksite task templates</dd></div><div><dt>50–100</dt><dd>Proposed new benchmark pairs</dd></div></dl>
+<section><h2>Abstract</h2><p>A robot that meets a payload specification may still fail a specific job because of grasp geometry, reach, cycle time, site layout or integration. This paper presents an evidence-based evaluation protocol derived from a documented ReadyForRobots regression benchmark and designed to move from fixture consistency toward independent real-worksite evaluation.</p></section>
+<section><h2>Existing benchmark</h2><p>ReadyForRobots’ November 20, 2026 frozen M2 benchmark documented 16 previously asserted robot–work cases covering palletizing, tote movement, floor scrubbing and industrial inspection. Existing test expectations provided the comparison labels. The benchmark measures agreement with those expectations, unknown or unmet requirements and explanation completeness.</p><p>It is not independently labeled customer ground truth, and no new run or measured real-world accuracy is claimed here.</p></section>
+<section><h2>Proposed experimental design</h2><ol><li>Freeze 50–100 distinct robot-model × worksite-task pairs; select positive, negative and insufficient-evidence cases.</li><li>Record manufacturer-grounded capability specifications, task requirements, site conditions, units and evidence dates.</li><li>Use two independent reviewers to label plausible fit, incompatibility or insufficient evidence before testing. Resolve disagreements and preserve a disjoint holdout.</li><li>Evaluate requirement-level evidence and documented reasoning as well as overall verdicts.</li></ol></section>
+<section><h2>Metrics and decision gates</h2><p>Measure precision and recall for plausible matches, false-positive rate, unknown-state retention and explanation completeness. A verified failure of a mandatory requirement blocks a match. Unknown mandatory requirements trigger further verification rather than automatic eligibility. Technical suitability, procurement availability and financial viability remain distinct questions.</p></section>
+<section><h2>Application to Southern Nevada</h2><p>Start with a representative hotel cleaning route, warehouse tote transfer or back-of-house materials task. Specify the physical job and baseline workflow before selection. Run a controlled trial with predeclared objectives for task completion, throughput and human intervention. The results can inform integrators, operators and education programs, but fixture consistency alone cannot establish actual deployment ROI.</p></section>
+<section class="research-source"><h2>Source and attribution</h2><p>ReadyForRobots, M2 frozen robot match benchmark v1, November 20, 2026 (documented fixture design). Adapted as a proposed independent evaluation protocol.</p><p>Research and methods originated with ReadyForRobots. LV Robotics’ commentary and proposed evaluation steps are distinguished from the source findings. This article is not a peer-reviewed publication. Source documents are not represented as publicly accessible datasets.</p><p><a href="https://readyforrobots.com/">Visit ReadyForRobots</a> · <a href="../../robots.html">LV Robotics Robot Intelligence</a></p></section>
+</article><aside class="research-related"><h2>Related research</h2><ul><li><a href="../automation-intent/">Reading the Automation Demand Signals</a></li><li><a href="../humanoid-readiness/">Beyond the Humanoid Demonstration</a></li></ul></aside></main>
+<footer class="research-footer"><div class="research-wrap"><span>LV Robotics · Research &amp; Education</span><a href="../../about.html">About us</a><a href="../../contact.html">Contact</a><a href="https://readyforrobots.com/">ReadyForRobots</a></div></footer>
+</body>
+</html>
