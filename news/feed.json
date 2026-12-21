@@ -1,1 +1,76 @@
-{"schema":1,"generated_at":null,"sources":[],"articles":[]}
+{
+  "schema": 1,
+  "generated_at": "2026-12-21T21:46:05Z",
+  "sources": [
+    {
+      "source": "The Robot Report",
+      "status": "unavailable",
+      "articles": 0
+    },
+    {
+      "source": "IEEE Spectrum",
+      "status": "ok",
+      "articles": 5
+    },
+    {
+      "source": "MIT News",
+      "status": "ok",
+      "articles": 2
+    },
+    {
+      "source": "CMU Robotics Institute",
+      "status": "ok",
+      "articles": 0
+    }
+  ],
+  "articles": [
+    {
+      "id": "28e33c19c210119c51ae",
+      "title": "Video Friday: All Terrain Quadruped Rocks Arms",
+      "url": "https://spectrum.ieee.org/video-friday-quadruped-robot-arms",
+      "source": "IEEE Spectrum",
+      "published_at": "2026-12-18T17:30:01Z",
+      "topic": "Robotics industry"
+    },
+    {
+      "id": "7a76077e391f5d92cd58",
+      "title": "From waste to walls: Growing buildings out of seaweed",
+      "url": "https://news.mit.edu/2026/waste-walls-growing-buildings-out-seaweed-1217",
+      "source": "MIT News",
+      "published_at": "2026-12-17T05:00:00Z",
+      "topic": "Research"
+    },
+    {
+      "id": "c38f46698018d3173031",
+      "title": "Ping-Pong Robot Is a Breakthrough for Humanoids",
+      "url": "https://spectrum.ieee.org/ping-pong-humanoid-robot",
+      "source": "IEEE Spectrum",
+      "published_at": "2026-12-16T15:00:02Z",
+      "topic": "Humanoids"
+    },
+    {
+      "id": "8ba9e3582c13b8190e04",
+      "title": "How TARSBOT Is Moving Embodied AI From Demonstrations to Factory Floors",
+      "url": "https://spectrum.ieee.org/tarsbot-embodied-ai-factory-robots",
+      "source": "IEEE Spectrum",
+      "published_at": "2026-12-15T09:00:02Z",
+      "topic": "Physical AI"
+    },
+    {
+      "id": "2604e96f15ad0cdc3bdd",
+      "title": "Video Friday: Kangaroo Hit the Beach for Some Fun in the Sun",
+      "url": "https://spectrum.ieee.org/video-friday-pal-robotics-kangaroo",
+      "source": "IEEE Spectrum",
+      "published_at": "2026-12-11T17:30:02Z",
+      "topic": "Robotics industry"
+    },
+    {
+      "id": "dbed6396cfc101638a5d",
+      "title": "No GPS? No problem.",
+      "url": "https://news.mit.edu/2026/no-gps-no-problem-1210",
+      "source": "MIT News",
+      "published_at": "2026-12-10T05:00:00Z",
+      "topic": "Research"
+    }
+  ]
+}

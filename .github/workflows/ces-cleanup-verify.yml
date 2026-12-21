@@ -47,7 +47,7 @@ jobs:
           code=$?
           set -e
           if [ "$code" -eq 2 ]; then echo "::warning::No eligible live publisher items; preserve the current edition."; elif [ "$code" -ne 0 ]; then exit "$code"; fi
-          if [ -f news-preview/feed.json ]; then docker cp news-preview/feed.json lv-ces-verify:/usr/share/nginx/html/news/feed.json; fi
+          # Test the committed edition, not the unreviewed publisher candidate.
       - name: Install Chromium
         run: |
           python3 -m pip install playwright==1.51.0
@@ -67,9 +67,10 @@ jobs:
                       page=browser.new_page(viewport={"width":width,"height":height},reduced_motion="reduce")
                       # No production backends, analytics, auth, or external calls from the test browser.
                       page.route("**/*",lambda route: route.continue_() if route.request.url.startswith(origin+"/") and not route.request.url.startswith(origin+"/rfr-api/") else route.abort())
-                      response=page.goto(origin+path,wait_until="domcontentloaded")
+                      response=page.goto(origin+path,wait_until="load")
                       assert response.status==200,(path,response.status)
                       assert page.locator("h1").first.is_visible()
+                      page.wait_for_function("Number(getComputedStyle(document.body).opacity) >= 0.99")
                       if width>1080:
                           assert page.locator(".lv-desktop-links").is_visible()
                       else:
@@ -84,6 +85,9 @@ jobs:
                           page.locator("#news-search").fill("definitely-not-a-headline-12345")
                           assert "No " in page.locator("#news-list").inner_text()
                           page.locator("#news-search").fill("")
+                      if name=="sponsorship":
+                          assert page.locator(".stat-card").last.evaluate("el => el.getBoundingClientRect().right <= innerWidth+1")
+                      page.evaluate("document.activeElement.blur()")
                       page.screenshot(path=f"ces-screenshots/{name}-{width}.png",full_page=(name=="news"),animations="disabled")
                       print(f"PASS {name} {width}")
                       page.close()
