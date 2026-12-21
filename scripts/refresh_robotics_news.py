@@ -56,6 +56,12 @@ def topic(title,default):
     if re.search(r"physical ai|embodied|foundation model|robot learning|robotic learning",t): return "Physical AI"
     if re.search(r"warehouse|manufactur|industrial|automation|logistics",t): return "Industrial automation"
     return default
+def relevant(title,url,source):
+    # MIT is a broad research publisher even when its topic feed is robotics.
+    # Ambiguous headlines stay off the automated edition pending manual review.
+    if source[0]!="MIT News": return True
+    terms=title+" "+urlsplit(url).path.replace("-"," ")
+    return bool(re.search(r"\b(robot\w*|humanoid\w*|bipedal|quadruped\w*|autonomous|embodied ai|physical ai|automation|manipulator\w*|robotic\w*|drone\w*)\b",terms,re.I))
 def parse_feed(content,source,now):
     if b"<!DOCTYPE" in content.upper() or b"<!ENTITY" in content.upper(): raise ValueError("DTD/entity feed rejected")
     root=ET.fromstring(content)
@@ -71,6 +77,7 @@ def parse_feed(content,source,now):
         url=canonical(link,hosts)
         date=parse_date(item.findtext("pubDate") or item.findtext("{*}published") or item.findtext("{*}updated") or item.findtext("{*}date"))
         if not title or not url or not date or date>now+dt.timedelta(hours=2) or date<now-dt.timedelta(days=DAYS): continue
+        if not relevant(title,url,source): continue
         out.append({"id":hashlib.sha256(url.encode()).hexdigest()[:20],"title":title,"url":url,"source":name,"published_at":iso(date),"topic":topic(title,default)})
     return out
 def normalize_title(text): return re.sub(r"[^a-z0-9]+"," ",text.lower()).strip()
@@ -90,7 +97,7 @@ def approved_previous(path,now):
         source=allowed.get(a.get("source"));date=parse_date(a.get("published_at"))
         if not source or not date or not now-dt.timedelta(days=DAYS)<=date<=now+dt.timedelta(hours=2):continue
         url=canonical(a.get("url"),source[2]); title=clean_title(a.get("title"))
-        if url and title:out.append({"id":hashlib.sha256(url.encode()).hexdigest()[:20],"title":title,"url":url,"source":source[0],"published_at":iso(date),"topic":topic(title,source[3])})
+        if url and title and relevant(title,url,source):out.append({"id":hashlib.sha256(url.encode()).hexdigest()[:20],"title":title,"url":url,"source":source[0],"published_at":iso(date),"topic":topic(title,source[3])})
     return out
 def drafts(feed, output, now, edition_source='candidate'):
     # Plain-text links and publisher headlines only; a human editor adds original context.

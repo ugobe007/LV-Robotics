@@ -53,6 +53,12 @@ class NewsTests(unittest.TestCase):
             with patch.object(m,"download",side_effect=ValueError("failure")):
                 self.assertEqual(m.collect(ROOT/"news/feed.json",p),2)
             self.assertFalse((p/"feed.json").exists())
+    def test_broad_research_source_requires_robotics_signal(self):
+        mit=m.SOURCES[2]
+        self.assertFalse(m.relevant("Growing buildings out of seaweed","https://news.mit.edu/2026/seaweed",mit))
+        self.assertFalse(m.relevant("No GPS? No problem.","https://news.mit.edu/2026/no-gps-no-problem",mit))
+        self.assertTrue(m.relevant("A new way to learn","https://news.mit.edu/2026/robot-learning",mit))
+        self.assertTrue(m.relevant("Autonomous robots in factories","https://news.mit.edu/2026/robots",mit))
     def test_weekly_drafts_survive_source_outage_without_publishing(self):
         from unittest.mock import patch
         with tempfile.TemporaryDirectory() as d:
