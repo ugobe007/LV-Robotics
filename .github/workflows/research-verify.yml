@@ -1,0 +1,97 @@
+name: Research publication checks
+on:
+  pull_request:
+    paths:
+      - 'research/**'
+      - 'css/**'
+      - 'images/**'
+      - '*.html'
+      - Dockerfile
+      - nginx.conf
+      - 'tests/**'
+      - '.github/workflows/research-verify.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: research-verify-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Static publication tests
+        run: python3 tests/test_research_pages.py
+      - name: Build and start production container locally
+        run: |
+          docker build -t lv-robotics-research-check .
+          docker run -d --name lv-research-check -p 127.0.0.1:8080:8080 lv-robotics-research-check
+          docker exec lv-research-check nginx -t
+          for i in $(seq 1 15); do curl -fsS http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
+      - name: Verify real nginx routing
+        run: |
+          set -eu
+          base=http://127.0.0.1:8080
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$base/research")" = 301
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$base/research/not-an-article/")" = 404
+          for path in / /robots.html /research/ /research/automation-intent/ /research/humanoid-readiness/ /research/robot-task-matching/ /css/research.css /images/community-1.jpg /images/lv-robotics-mark.png; do
+            curl -fsS "$base$path" >/dev/null
+            echo "PASS $path"
+          done
+          curl -fsS "$base/research/" | grep -F 'Robotics <span>Research</span>'
+      - name: Install browser tooling
+        run: |
+          python3 -m pip install playwright==1.51.0
+          python3 -m playwright install --with-deps chromium
+      - name: Desktop and mobile layout evidence
+        run: |
+          mkdir -p research-screenshots
+          python3 - <<'PY'
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              for width, height in [(1280, 900), (390, 844), (320, 800)]:
+                  for slug in ["", "automation-intent", "humanoid-readiness", "robot-task-matching"]:
+                      page = browser.new_page(viewport={"width": width, "height": height})
+                      path = "/research/" + (slug + "/" if slug else "")
+                      response = page.goto("http://127.0.0.1:8080" + path, wait_until="load")
+                      assert response.status == 200, (path, response.status)
+                      page.evaluate("document.fonts.ready")
+                      page.screenshot(path=f"research-screenshots/{slug or 'library'}-{width}.png", full_page=True)
+                      assert page.locator("main h1").count() == 1, path
+                      assert page.locator("main h1").is_visible(), path
+                      assert page.locator('a[href="https://readyforrobots.com/"]').count() > 0, path
+                      invalid = page.evaluate("""() => Array.from(document.querySelectorAll('img')).filter(i => !i.complete || !i.naturalWidth).map(i => i.src)""")
+                      assert not invalid, (path, invalid)
+                      overflow = page.evaluate("""() => Array.from(document.querySelectorAll('main *, header *, footer *')).filter(e => {const r=e.getBoundingClientRect(); return r.width>0 && r.height>0 && (r.left < -1 || r.right > innerWidth+1) }).map(e=>e.tagName+'.'+e.className).slice(0,10)""")
+                      assert not overflow, (path, width, overflow)
+                      assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), (path, width)
+                      if not slug:
+                          cards = page.locator(".research-card")
+                          assert cards.count() == 3
+                          boxes = [cards.nth(i).bounding_box() for i in range(3)]
+                          assert all(b is not None for b in boxes)
+                          if width < 761:
+                              assert boxes[0]["y"] < boxes[1]["y"] < boxes[2]["y"], boxes
+                          else:
+                              assert abs(boxes[0]["y"] - boxes[2]["y"]) < 2, boxes
+                      print(f"PASS {width}x{height} {path}")
+                      page.close()
+              browser.close()
+          PY
+      - name: Upload visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: research-responsive-screenshots
+          path: research-screenshots/
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Container logs and cleanup
+        if: always()
+        run: |
+          docker logs lv-research-check || true
+          docker rm -f lv-research-check || true
