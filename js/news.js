@@ -4,13 +4,17 @@
   const list = document.getElementById('news-list');
   const search = document.getElementById('news-search');
   const topic = document.getElementById('news-topic');
+  const source=document.getElementById('news-source');
+  const sort=document.getElementById('news-sort');
+  const results=document.getElementById('news-results');
   let articles = [];
   const date = value => new Date(value).toLocaleDateString('en-US', {year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
   const safeURL = value => { try { const u = new URL(value); return u.protocol === 'https:' && !u.username && !u.password ? u.href : null; } catch { return null; } };
   const render = () => {
     list.replaceChildren();
     const query = search.value.trim().toLowerCase();
-    const found = articles.filter(a => (!topic.value || a.topic === topic.value) && (!query || (a.title+' '+a.source).toLowerCase().includes(query)));
+    const found = articles.filter(a => (!topic.value || a.topic === topic.value) && (!source.value || a.source === source.value) && (!query || (a.title+' '+a.source).toLowerCase().includes(query))).sort((a,b)=>sort.value==='oldest'?Date.parse(a.published_at)-Date.parse(b.published_at):Date.parse(b.published_at)-Date.parse(a.published_at));
+    results.textContent=found.length+' of '+articles.length+' headlines';
     if (!found.length) {
       const p = document.createElement('p'); p.className='lv-muted'; p.textContent=articles.length?'No headlines match these filters.':'No news edition has been published yet.'; list.append(p);return;
     }
@@ -24,10 +28,12 @@
       card.append(category,heading,meta,link);list.append(card);
     }
   };
-  search.addEventListener('input',render); topic.addEventListener('change',render);
+  search.addEventListener('input',render); topic.addEventListener('change',render); source.addEventListener('change',render); sort.addEventListener('change',render);
   fetch('feed.json',{cache:'no-cache'}).then(r=>{if(!r.ok) throw new Error('feed unavailable');return r.json();}).then(data=>{
     if(data.schema!==1 || !Array.isArray(data.articles)) throw new Error('invalid feed');
     articles=data.articles.filter(a=>typeof a.title==='string' && typeof a.source==='string' && safeURL(a.url) && Number.isFinite(Date.parse(a.published_at)));
+    const publishers=[...new Set(articles.map(a=>a.source))].sort();
+    for(const name of publishers) { const option=document.createElement('option');option.value=name;option.textContent=name;source.append(option); }
     const stamp=Date.parse(data.generated_at);
     if(!Number.isFinite(stamp)) status.textContent='Awaiting the first reviewed news edition.';
     else if(Date.now()-stamp>48*3600000) status.textContent='Last reviewed edition: '+date(stamp)+' · Refresh overdue.';

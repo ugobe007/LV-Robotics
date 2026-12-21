@@ -53,4 +53,17 @@ class NewsTests(unittest.TestCase):
             with patch.object(m,"download",side_effect=ValueError("failure")):
                 self.assertEqual(m.collect(ROOT/"news/feed.json",p),2)
             self.assertFalse((p/"feed.json").exists())
+    def test_weekly_drafts_survive_source_outage_without_publishing(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)
+            prior=p/"prior.json"
+            prior.write_text(json.dumps({"articles":[{"title":"Robot learning","source":source[0],"url":"https://www.therobotreport.com/story","published_at":m.iso(dt.datetime.now(dt.timezone.utc)-dt.timedelta(days=1))}]}))
+            out=p/"preview"
+            with patch.object(m,"download",side_effect=ValueError("failure")):
+                self.assertEqual(m.collect(prior,out,weekly=True),2)
+            self.assertFalse((out/"feed.json").exists())
+            self.assertIn("previous reviewed feed",(out/"newsletter-draft.md").read_text())
+            self.assertIn("Robot learning",(out/"newsletter-draft.md").read_text())
+            self.assertTrue(json.loads((out/"x-drafts.json").read_text())["posts"])
 if __name__=="__main__": unittest.main()

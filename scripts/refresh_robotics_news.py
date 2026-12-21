@@ -92,10 +92,11 @@ def approved_previous(path,now):
         url=canonical(a.get("url"),source[2]); title=clean_title(a.get("title"))
         if url and title:out.append({"id":hashlib.sha256(url.encode()).hexdigest()[:20],"title":title,"url":url,"source":source[0],"published_at":iso(date),"topic":topic(title,source[3])})
     return out
-def drafts(feed, output, now):
+def drafts(feed, output, now, edition_source='candidate'):
     # Plain-text links and publisher headlines only; a human editor adds original context.
     chosen=sorted((a for a in feed["articles"] if parse_date(a["published_at"])>=now-dt.timedelta(days=7)),key=lambda a:a["published_at"],reverse=True)[:8]
     text=["# LV Robotics Weekly Robotics Brief — EDITORIAL DRAFT","",f"Week ending {now.date().isoformat()}","","Review original articles, add original LV Robotics perspective, then approve before sending or publishing.",""]
+    text.extend([f"Source edition: {edition_source} — verify all links and dates before approval.",""])
     for a in chosen:
         text.extend([f"- {a['title']} — {a['source']} ({a['published_at'][:10]})",f"  {a['url']}"])
     if not chosen:text.append("No eligible headlines this week; do not send.")
@@ -113,7 +114,7 @@ def drafts(feed, output, now):
         budget=280-len(prefix)-24
         headline=a["title"] if len(a["title"])<=budget else a["title"][:max(0,budget-1)].rstrip()+"…"
         x.append(prefix+headline+" "+a["url"])
-    (output/"x-drafts.json").write_text(json.dumps({"status":"review_required","posts":x},ensure_ascii=False,indent=2)+"\n")
+    (output/"x-drafts.json").write_text(json.dumps({"status":"review_required","source_edition":edition_source,"posts":x},ensure_ascii=False,indent=2)+"\n")
 def collect(previous,output,weekly=False):
     now=dt.datetime.now(UTC);articles=[];health=[]
     for source in SOURCES:
@@ -130,6 +131,7 @@ def collect(previous,output,weekly=False):
     fresh=dedupe(articles)
     if not fresh:
         print("No eligible fresh items; existing edition must not be overwritten.",file=sys.stderr)
+        if weekly: drafts({"articles":approved_previous(previous,now)},output,now,"previous reviewed feed; collection unavailable")
         return 2
     feed={"schema":1,"generated_at":iso(now),"sources":health,"articles":dedupe(fresh+approved_previous(previous,now))}
     (output/"feed.json").write_text(json.dumps(feed,ensure_ascii=False,indent=2)+"\n")

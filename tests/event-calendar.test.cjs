@@ -33,6 +33,9 @@ test('no-js HTML has all verified links and no visitor-triggered sync',()=>{
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
  const main=fs.readFileSync(path.join(root,'js/main.js'),'utf8');
  for(const e of c.archive){assert.ok(html.includes(c.detailsUrl(e)));assert.ok(html.includes(e.title));}
- assert.match(html,/event-calendar\.js\?v=1/);
+ assert.match(html,/event-calendar\.js\?v=2/);
  assert.doesNotMatch(main,/functions\/v1\/meetup-sync/);
 });
+
+test('archive filters use title, venue, and Las Vegas local year',()=>{const rows=c.partition(c.mergeEvents([]),now).past;assert.equal(c.filterPast(rows,'pololu','2026').length,2);assert.equal(c.filterPast(rows,'production robot','2026')[0].meetup_event_id,'316886110');assert.equal(c.filterPast(rows,'','2025').length,0);});
+test('dedicated event page uses existing public configuration without writes',()=>{const root=path.join(__dirname,'..');const main=fs.readFileSync(path.join(root,'js/main.js'),'utf8');const dedicated=fs.readFileSync(path.join(root,'js/events-page.js'),'utf8');for(const key of ['SUPABASE_URL','SUPABASE_ANON_KEY']){const re=new RegExp("const "+key+" = '([^']+)'");assert.equal(dedicated.match(re)[1],main.match(re)[1]);}assert.match(dedicated,/method:'GET'/);assert.doesNotMatch(dedicated,/functions\/v1|service_role|method:'POST'/);const html=fs.readFileSync(path.join(root,'events.html'),'utf8');for(const e of c.archive)assert.ok(html.includes(c.detailsUrl(e)));});
