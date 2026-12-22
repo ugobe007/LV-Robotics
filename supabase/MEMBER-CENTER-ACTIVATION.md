@@ -1,0 +1,44 @@
+# Member Center — existing-account access and next activation gates
+Authoritative project: ubanpswucfkdvixityoe. No schema, policy, Auth configuration or
+production data changes in this PR. The owner previously verified zero member
+profiles, a confirmed administrator account, and no public access to members.
+
+The new page uses server-verified Auth getUser, requires email confirmation and
+non-anonymous identity, and queries only its own user_id. A profile being present
+is not approval, CES affiliation verification, or administrator authorization.
+No new account is created by password sign-in; no profile fields are exposed or
+edited. Signup remains off. Join and account recovery are manual email drafts;
+the mailbox deliverability has not yet been verified.
+
+## Read-only production check before reopening onboarding
+Run in the correct Supabase SQL Editor, not Terminal:
+```sql
+SELECT jsonb_build_object(
+ 'columns', (SELECT jsonb_agg(jsonb_build_object(
+   'name',column_name,'type',data_type,'nullable',is_nullable,'default',column_default)
+   ORDER BY ordinal_position) FROM information_schema.columns
+   WHERE table_schema='public' AND table_name='members'),
+ 'constraints', (SELECT jsonb_agg(pg_get_constraintdef(oid))
+   FROM pg_constraint WHERE conrelid='public.members'::regclass),
+ 'member_count', (SELECT count(*) FROM public.members),
+ 'auth_count', (SELECT count(*) FROM auth.users),
+ 'confirmed_auth_count', (SELECT count(*) FROM auth.users WHERE email_confirmed_at IS NOT NULL),
+ 'policies', (SELECT jsonb_agg(jsonb_build_object('name',policyname,'roles',roles,'cmd',cmd,'using',qual,'check',with_check))
+   FROM pg_policies WHERE schemaname='public' AND tablename='members')
+) AS member_center_preflight;
+```
+No emails, profile data, credentials or personal identifying values are returned.
+
+## Before registration or recovery is opened
+- Verify actual Auth settings (email provider, public signup, confirmation, SMTP,
+  canonical www.lvrobotics.org redirect allowlist, CAPTCHA/rate limits).
+- Confirm info@lvrobotics.org receives mail. No automated sends by this PR.
+- Agree on a membership approval model separate from Auth account existence and
+  user-editable profile fields; approval must be administrator-controlled.
+- Review actual schema and grants before proposing minimal onboarding DDL.
+  Do not import the 600+ Meetup members as website Auth users or invent profiles.
+- Check actual signed-in owner, signed-out visitor and sign-out using the existing
+  confirmed account, without sharing passwords. Test reset on an authorized
+  account after email and redirect settings are proven. Test non-admin isolation.
+- CES letters remain individually reviewed and manually issued; no public signed
+  blank letter or automatic qualification claims. 
