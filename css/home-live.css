@@ -39,3 +39,24 @@
 }
 
 @media(min-width:1100px){.lv-home-carousel{min-height:0;}.lv-home-carousel img{min-height:0;min-width:0;}}
+
+/* Keep the photograph and headline in separate visual areas, even on a
+   portrait slide. The opening NASA image is fully visible without JS. */
+.lv-page-index.lv-editorial-home .lv-home-hero-grid{min-height:clamp(470px,40vw,560px);}
+.lv-page-index.lv-editorial-home .lv-home-copy{max-width:46%;padding:40px clamp(22px,4.5vw,76px) 84px;}
+.lv-page-index.lv-editorial-home .lv-home-copy h1{font-size:clamp(2.7rem,4.65vw,5rem);}
+.lv-page-index.lv-editorial-home .lv-home-carousel img{display:block;width:54%;height:calc(100% - 64px);margin-left:auto;object-fit:contain;object-position:center;background:#071421;}
+.lv-page-index.lv-editorial-home .lv-home-carousel::after{display:none;}
+.lv-page-index.lv-editorial-home .lv-home-carousel figcaption{background:#0b1828;border-top:1px solid #304355;min-height:64px;}
+@media(max-width:800px){
+ .lv-page-index.lv-editorial-home .lv-home-hero-grid{display:flex;flex-direction:column;min-height:0;}
+ .lv-page-index.lv-editorial-home .lv-home-copy{max-width:none;align-self:stretch;padding:32px 24px 24px;}
+ .lv-page-index.lv-editorial-home .lv-home-copy h1{font-size:clamp(2.55rem,8vw,4.4rem);}
+ .lv-page-index.lv-editorial-home .lv-home-carousel{position:relative;inset:auto;display:flex;flex-direction:column;height:auto;width:100%;min-height:0;}
+ .lv-page-index.lv-editorial-home .lv-home-carousel img{width:100%;height:clamp(250px,70vw,390px);margin:0;}
+ .lv-page-index.lv-editorial-home .lv-home-carousel figcaption{position:static;padding:10px 16px;}
+}
+@media(max-width:560px){
+ .lv-page-index.lv-editorial-home .lv-home-copy{padding:26px 18px 22px;}
+ .lv-page-index.lv-editorial-home .lv-home-carousel figcaption{flex-wrap:wrap;}
+}
