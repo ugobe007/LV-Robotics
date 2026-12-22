@@ -2,8 +2,8 @@
 (function(root){
  'use strict';
  const photos = [
+   {src:'images/hero/robot-vegas.jpg',alt:'Concept image of a robot against the illuminated Las Vegas Strip',caption:'Robotics meets Las Vegas · illustrative image',position:'center 44%'},
    {src:'images/community-1.jpg',alt:'A community participant alongside a humanoid robot',caption:'People and robots, together in Las Vegas.',position:'center'},
-   {src:'images/hero/robot-vegas.jpg',alt:'A robot in front of the illuminated Las Vegas Strip',caption:'Robotics meets Las Vegas.',position:'center'},
    {src:'images/hero/gxo-apollo-hero.png',alt:'A humanoid robot carrying a cardboard box in a warehouse',caption:'Robots at work: warehouse automation.',position:'center'},
    {src:'images/hero/unitree-running.jpg',alt:'Two humanoid robots running across an outdoor crosswalk',caption:'Humanoid robots in motion.',position:'center'},
    {src:'images/hero/community.jpg',alt:'Engineers collaborating around a robotic arm in a workshop',caption:'Collaboration around real robotics systems.',position:'50% 38%'}
