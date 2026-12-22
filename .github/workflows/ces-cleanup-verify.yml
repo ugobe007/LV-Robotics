@@ -335,9 +335,11 @@ jobs:
                           page.evaluate("window.scrollTo(0,0)")
                       if name=="community":
                           assert page.locator(".lv-community-hero").is_visible()
+                          assert page.locator(".lv-community-paths > a").count()==3
                           assert page.locator("#bulletinPosts").count()==1
                       if name=="news":
                           assert page.locator(".lv-news-masthead").is_visible()
+                          assert page.locator(".lv-newsroom-links > a").count()==3
                           page.wait_for_function("!document.getElementById('feed-status').textContent.includes('Checking')")
                           assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
                           page.locator("#news-search").fill("definitely-not-a-headline-12345")
