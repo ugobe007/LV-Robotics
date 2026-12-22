@@ -90,9 +90,9 @@ try:
                     for img in gallery.locator("img").all():
                         verify_photo(img,width)
                         assert img.bounding_box()["height"]<=145.5
-                    assert len(page.locator(".bulletin-posts").evaluate("el=>getComputedStyle(el).gridTemplateColumns.split(' ')"))==(3 if width>850 else 1)
-                    page.locator(".bulletin-posts").evaluate("""el=>{
-                        el.replaceChildren(...Array.from({length:3},()=>{
+                    feed=page.locator("#bulletinPosts")
+                    feed.evaluate("""el=>{
+                        el.replaceChildren(...Array.from({length:3},(_,index)=>{
                             const card=document.createElement('article');
                             card.className='bulletin-post';
                             const media=document.createElement('div');
@@ -101,16 +101,26 @@ try:
                             img.src='images/community-collection/student-robot.webp';
                             img.alt='Test robotics photo';
                             img.className='post-thumbnail';
-                            media.append(img);card.append(media);return card;
+                            // Cover both live direct thumbnails and wrapped media.
+                            if(index===1){media.append(img);card.append(media);}
+                            else card.append(img);
+                            return card;
                         }));
                     }""")
-                    tiles=page.locator(".bulletin-posts .post-media img")
+                    columns=feed.evaluate("el=>getComputedStyle(el).gridTemplateColumns.split(' ')")
+                    expected=3 if width>850 else 2 if width>560 else 1
+                    assert len(columns)==expected,(width,columns)
+                    tiles=feed.locator(".bulletin-post img")
+                    assert tiles.count()==3
                     for img in tiles.all():
                         verify_photo(img,width)
                         assert img.bounding_box()["height"]<=145.5
+                    boxes=[img.bounding_box() for img in tiles.all()]
                     if width>850:
-                        boxes=[img.bounding_box() for img in tiles.all()]
-                        assert boxes[0]["x"]<boxes[1]["x"]<boxes[2]["x"]
+                        assert boxes[0]["x"]<boxes[1]["x"]<boxes[2]["x"],boxes
+                        assert max(b["y"] for b in boxes)-min(b["y"] for b in boxes)<=1,boxes
+                    elif width<=560:
+                        assert boxes[0]["y"]<boxes[1]["y"]<boxes[2]["y"],boxes
                     if out: gallery.screenshot(path=f"{out}/community-tiles-{width}.png")
                     if out: page.locator(".bulletin-posts").screenshot(path=f"{out}/community-feed-{width}.png")
                     if out: page.locator(".lv-collection-portraits").screenshot(path=f"{out}/photo-portraits-{width}.png")
