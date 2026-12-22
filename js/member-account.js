@@ -15,7 +15,7 @@
     if(!session.data?.session)return {state:"signed_out"};
     let user;
     try{user=await verifiedUser(client);}catch{return {state:"unverified"};}
-    const profile=await client.from("members").select("user_id").eq("user_id",user.id).limit(2);
+    const profile=await client.from("members").select("user_id,first_name,last_name,created_at").eq("user_id",user.id).limit(2);
     if(profile.error||!Array.isArray(profile.data)||profile.data.length>1||profile.data.some(r=>r.user_id!==user.id))return {state:"profile_unavailable",email:user.email};
     const approval=await client.from("member_approvals").select("user_id,decision").eq("user_id",user.id).limit(2);
     const ready=!approval.error&&Array.isArray(approval.data)&&approval.data.length<=1&&approval.data.every(r=>r.user_id===user.id&&["approved","declined"].includes(r.decision));
@@ -24,7 +24,9 @@
     const admin=await client.from("admin_users").select("role").eq("user_id",user.id).limit(2);
     const isAdmin=!admin.error&&Array.isArray(admin.data)&&admin.data.length===1&&admin.data[0].role==="super_admin";
     const state=profile.data.length?(approval.data[0]?.decision||"pending"):"profile_missing";
-    return {state,email:user.email,isAdmin};
+    const row=profile.data[0];
+    const ownProfile=row&&typeof row.first_name==="string"&&typeof row.last_name==="string"?{first:row.first_name,last:row.last_name,createdAt:row.created_at}:null;
+    return {state,email:user.email,isAdmin,...(ownProfile?{profile:ownProfile}:{})};
   }
   async function enrollmentReady(client) {
     try { const r=await client.rpc("lv_open_enrollment_ready"); return !r.error&&r.data===true; }
@@ -51,6 +53,16 @@
     if(before.state!=="profile_missing"||before.email!==user.email)throw Error("application_not_available");
     const result=await client.from("members").insert({user_id:user.id,first_name:first,last_name:last,email:user.email,privacy_consent:true,email_consent:false}).select("user_id").single();
     if(result.error||result.data?.user_id!==user.id)throw Error("application_not_confirmed");
+    return inspectAccount(client);
+  }
+  async function updateOwnProfile(client,first,last) {
+    const user=await verifiedUser(client);
+    first=first.trim();last=last.trim();
+    if(!first||!last||first.length>80||last.length>80)throw Error("invalid_profile");
+    const before=await inspectAccount(client);
+    if(before.state!=="approved"||before.email!==user.email)throw Error("profile_not_available");
+    const result=await client.from("members").update({first_name:first,last_name:last}).eq("user_id",user.id).select("user_id").single();
+    if(result.error||result.data?.user_id!==user.id)throw Error("profile_not_confirmed");
     return inspectAccount(client);
   }
   async function requireAdmin(client) {
@@ -99,23 +111,32 @@
     const reviewPanel=doc.getElementById("mc-review");
     const reviewList=doc.getElementById("mc-review-list");
     const reviewStatus=doc.getElementById("mc-review-status");
+    const dashboard=doc.getElementById("mc-dashboard");
+    const memberName=doc.getElementById("mc-member-name");
+    const memberSince=doc.getElementById("mc-member-since");
+    const profileEdit=doc.getElementById("mc-profile-edit");
+    const profileFields=profileEdit.querySelector("fieldset");
+    const editFirst=doc.getElementById("mc-edit-first"),editLast=doc.getElementById("mc-edit-last");
+    const returnParams=new URLSearchParams(root.location.search);
+    const hashParams=new URLSearchParams(root.location.hash.slice(1));
+    const authReturn=["code","error","error_code"].some(k=>returnParams.has(k)||hashParams.has(k));
     let client;
     try {client=sdk.createClient(PROJECT,ANON,{auth:{flowType:"pkce",detectSessionInUrl:true}});}
     catch {status.textContent="Account service unavailable. Please contact LV Robotics.";return;}
     let revision=0, busy=false, open=false;
     const render = (result,message) => {
-      detail.textContent="";
+      detail.textContent="";dashboard.hidden=true;memberName.textContent="";memberSince.textContent="";profileEdit.reset();profileFields.disabled=true;
       enrollment.hidden=true;enrollFields.disabled=true;reviewPanel.hidden=true;reviewList.replaceChildren();reviewStatus.textContent="";
       const signedOut=result.state==="signed_out";
       form.hidden=!signedOut;
-      signup.hidden=!signedOut||!open;
-      signupFields.disabled=!signedOut||!open||busy;
+      signup.hidden=!signedOut||!open||authReturn;
+      signupFields.disabled=!signedOut||!open||busy||authReturn;
       if(!signedOut)signupStatus.textContent="";
       fieldset.disabled=!signedOut||busy;
       logout.hidden=signedOut;
       logout.disabled=busy;
       if(signedOut) {
-        status.textContent=message||"Sign in to your LV Robotics website account.";
+        status.textContent=message||(authReturn?"If you confirmed your email, sign in to finish your membership. If the link expired, contact LV Robotics.":"Sign in to your LV Robotics website account.");
         return;
       }
       if(result.state==="unverified") {
@@ -133,11 +154,17 @@
         unavailable:"Account service unavailable. Sign out or reload to try again."
       }[result.state]||"Account status unavailable.";
       if(message)status.textContent=message;
+      if(result.state==="approved"&&result.profile){
+        dashboard.hidden=false;memberName.textContent="Welcome, "+result.profile.first+".";
+        const joined=new Date(result.profile.createdAt);
+        memberSince.textContent=Number.isFinite(joined.getTime())?"Member since "+joined.toLocaleDateString("en-US",{year:"numeric",month:"long",timeZone:"UTC"}):"Active member";
+        editFirst.value=result.profile.first;editLast.value=result.profile.last;profileFields.disabled=busy;
+      }
       if(result.state==="profile_missing"&&open){enrollment.hidden=false;enrollFields.disabled=busy;}
       if(result.isAdmin&&!busy&&open){reviewPanel.hidden=false;void loadReviews(revision);}
     };
     function clearPrivate() {
-      detail.textContent="";enrollment.hidden=true;enrollFields.disabled=true;reviewPanel.hidden=true;reviewList.replaceChildren();
+      detail.textContent="";dashboard.hidden=true;memberName.textContent="";memberSince.textContent="";profileEdit.reset();profileFields.disabled=true;enrollment.hidden=true;enrollFields.disabled=true;reviewPanel.hidden=true;reviewList.replaceChildren();
     }
     async function loadReviews(id) {
       reviewStatus.textContent="Loading applications…";
@@ -172,6 +199,15 @@
         const next=await submitEnrollment(client,doc.getElementById("mc-first-name").value,doc.getElementById("mc-last-name").value,doc.getElementById("mc-enrollment-consent").checked);
         busy=false;enrollment.reset();if(id===revision)render(next);else await refresh();
       }catch{busy=false;await refresh();if(!enrollment.hidden)status.textContent="Membership was not confirmed. Check your status before retrying.";}
+    });
+    profileEdit.addEventListener("submit",async event=>{
+      event.preventDefault();if(busy||dashboard.hidden)return;
+      busy=true;profileFields.disabled=true;logout.disabled=true;const id=++revision;
+      status.textContent="Saving your profile…";
+      try{
+        const next=await updateOwnProfile(client,editFirst.value,editLast.value);
+        busy=false;if(id===revision)render(next,"Profile updated.");else await refresh();
+      }catch{busy=false;await refresh();if(!dashboard.hidden)status.textContent="Profile update was not confirmed. Check your profile before retrying.";}
     });
     async function refresh() {
       const id=++revision;
@@ -230,8 +266,9 @@
     });
     refresh();
   }
-  if(typeof module==="object"&&module.exports)module.exports={inspectAccount,passwordSignIn,submitEnrollment,requireAdmin,listApplications,reviewApplication,enrollmentReady,registerAccount};
+  if(typeof module==="object"&&module.exports)module.exports={inspectAccount,passwordSignIn,submitEnrollment,requireAdmin,listApplications,reviewApplication,enrollmentReady,registerAccount,updateOwnProfile};
   if(root.document)root.document.addEventListener("DOMContentLoaded",()=>mount(root.document,root.supabase));
 })(typeof window==="undefined"?globalThis:window);
+
 
 
