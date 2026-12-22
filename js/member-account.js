@@ -1,4 +1,4 @@
-/* Existing confirmed accounts can apply; only verified super administrators review. */
+/* Open signup; verified profile insertion creates membership on the server. */
 (function (root) {
   "use strict";
   const PROJECT = "https://ubanpswucfkdvixityoe.supabase.co";
@@ -26,7 +26,24 @@
     const state=profile.data.length?(approval.data[0]?.decision||"pending"):"profile_missing";
     return {state,email:user.email,isAdmin};
   }
+  async function enrollmentReady(client) {
+    try { const r=await client.rpc("lv_open_enrollment_ready"); return !r.error&&r.data===true; }
+    catch { return false; }
+  }
+  async function registerAccount(client,email,password) {
+    if(!(await enrollmentReady(client)))throw Error("registration_unavailable");
+    email=email.trim();
+    if(!email||email.length>254||password.length<12||password.length>128)throw Error("invalid_registration");
+    const result=await client.auth.signUp({email,password,options:{emailRedirectTo:"https://www.lvrobotics.org/members.html"}});
+    if(result.data?.session) {
+      await client.auth.signOut({scope:"local"});
+      throw Error("confirmation_required");
+    }
+    if(result.error)throw Error("registration_unconfirmed");
+    return true;
+  }
   async function submitEnrollment(client,first,last,consent) {
+    if(!(await enrollmentReady(client)))throw Error("registration_unavailable");
     const user=await verifiedUser(client);
     first=first.trim();last=last.trim();
     if(!first||!last||first.length>80||last.length>80||consent!==true)throw Error("invalid_application");
@@ -56,7 +73,7 @@
   async function reviewApplication(client,userId,decision) {
     if(!["approved","declined"].includes(decision)||typeof userId!=="string"||!userId)throw Error("invalid_decision");
     const user=await requireAdmin(client);
-    const result=await client.from("member_approvals").upsert({user_id:userId,decision,reviewer_id:user.id},{onConflict:"user_id"}).select("user_id,decision").single();
+    const result=await client.from("member_approvals").upsert({user_id:userId,decision,reviewer_id:user.id,decision_source:"administrator"},{onConflict:"user_id"}).select("user_id,decision").single();
     if(result.error||result.data?.user_id!==userId||result.data?.decision!==decision)throw Error("decision_not_confirmed");
     return result.data;
   }
@@ -74,25 +91,31 @@
     const email=doc.getElementById("mc-email");
     const password=doc.getElementById("mc-password");
     const fieldset=form.querySelector("fieldset");
+    const signup=doc.getElementById("mc-signup");
+    const signupFields=signup.querySelector("fieldset");
+    const signupStatus=doc.getElementById("mc-signup-status");
     const enrollment=doc.getElementById("mc-enrollment");
     const enrollFields=enrollment.querySelector("fieldset");
     const reviewPanel=doc.getElementById("mc-review");
     const reviewList=doc.getElementById("mc-review-list");
     const reviewStatus=doc.getElementById("mc-review-status");
     let client;
-    try {client=sdk.createClient(PROJECT,ANON,{auth:{detectSessionInUrl:false}});}
+    try {client=sdk.createClient(PROJECT,ANON,{auth:{flowType:"pkce",detectSessionInUrl:true}});}
     catch {status.textContent="Account service unavailable. Please contact LV Robotics.";return;}
-    let revision=0, busy=false;
+    let revision=0, busy=false, open=false;
     const render = (result,message) => {
       detail.textContent="";
       enrollment.hidden=true;enrollFields.disabled=true;reviewPanel.hidden=true;reviewList.replaceChildren();reviewStatus.textContent="";
       const signedOut=result.state==="signed_out";
       form.hidden=!signedOut;
+      signup.hidden=!signedOut||!open;
+      signupFields.disabled=!signedOut||!open||busy;
+      if(!signedOut)signupStatus.textContent="";
       fieldset.disabled=!signedOut||busy;
       logout.hidden=signedOut;
       logout.disabled=busy;
       if(signedOut) {
-        status.textContent=message||"Sign in with an existing LV Robotics website account.";
+        status.textContent=message||"Sign in to your LV Robotics website account.";
         return;
       }
       if(result.state==="unverified") {
@@ -101,17 +124,17 @@
       }
       detail.textContent=result.email||"";
       status.textContent={
-        pending:"Your membership request is awaiting administrator review.",
-        approved:"Your LV Robotics membership is approved. CES letters still require individual review.",
-        declined:"Your membership request was not approved. Contact LV Robotics for assistance.",
+        pending:"Membership activation is not confirmed yet. Contact LV Robotics if this persists.",
+        approved:"You are an LV Robotics member. CES letters still require individual review.",
+        declined:"Your membership is not active. Contact LV Robotics for assistance.",
         enrollment_unavailable:"Account confirmed. Online enrollment has not been activated or is unavailable. Contact LV Robotics.",
-        profile_missing:"Account confirmed. No member profile is linked. Submit a membership request below.",
+        profile_missing:open?"Account confirmed. No member profile is linked. Complete your membership profile below.":"Account confirmed. Online enrollment is not yet available.",
         profile_unavailable:"Account confirmed, but membership status could not be checked. Please contact LV Robotics.",
         unavailable:"Account service unavailable. Sign out or reload to try again."
       }[result.state]||"Account status unavailable.";
       if(message)status.textContent=message;
-      if(result.state==="profile_missing"){enrollment.hidden=false;enrollFields.disabled=busy;}
-      if(result.isAdmin&&!busy){reviewPanel.hidden=false;void loadReviews(revision);}
+      if(result.state==="profile_missing"&&open){enrollment.hidden=false;enrollFields.disabled=busy;}
+      if(result.isAdmin&&!busy&&open){reviewPanel.hidden=false;void loadReviews(revision);}
     };
     function clearPrivate() {
       detail.textContent="";enrollment.hidden=true;enrollFields.disabled=true;reviewPanel.hidden=true;reviewList.replaceChildren();
@@ -122,15 +145,15 @@
         const rows=await listApplications(client);
         if(id!==revision||busy||reviewPanel.hidden)return;
         reviewList.replaceChildren();
-        reviewStatus.textContent=rows.length?"Showing up to 50 newest applications.":"No applications yet.";
+        reviewStatus.textContent=rows.length?"Showing up to 50 newest member profiles.":"No member profiles yet.";
         for(const row of rows){
           const item=doc.createElement("li"),name=doc.createElement("strong"),info=doc.createElement("p");
           name.textContent=row.first_name+" "+row.last_name;info.textContent=row.email+" · "+row.decision;
           item.append(name,info);
-          for(const [decision,label] of [["approved","Approve"],["declined","Decline"]]){
+          for(const [decision,label] of [["approved","Activate"],["declined","Deactivate"]]){
             const button=doc.createElement("button");button.type="button";button.className="mc-secondary";button.textContent=label;button.disabled=row.decision===decision;
             button.addEventListener("click",async()=>{
-              if(busy||!root.confirm(label+" this membership request?"))return;
+              if(busy||!root.confirm(label+" this membership?"))return;
               busy=true;const current=++revision;reviewList.replaceChildren();reviewStatus.textContent="Saving decision…";logout.disabled=true;
               try{await reviewApplication(client,row.user_id,decision);busy=false;if(current===revision)await refresh();else await refresh();}
               catch{busy=false;await refresh();if(!reviewPanel.hidden)reviewStatus.textContent="Decision was not confirmed. Reload before retrying.";}
@@ -144,17 +167,33 @@
     enrollment.addEventListener("submit",async event=>{
       event.preventDefault();if(busy||enrollment.hidden)return;
       busy=true;enrollFields.disabled=true;logout.disabled=true;const id=++revision;
-      status.textContent="Submitting membership request…";
+      status.textContent="Creating membership…";
       try{
         const next=await submitEnrollment(client,doc.getElementById("mc-first-name").value,doc.getElementById("mc-last-name").value,doc.getElementById("mc-enrollment-consent").checked);
         busy=false;enrollment.reset();if(id===revision)render(next);else await refresh();
-      }catch{busy=false;await refresh();if(!enrollment.hidden)status.textContent="Request was not confirmed. Check your status before retrying.";}
+      }catch{busy=false;await refresh();if(!enrollment.hidden)status.textContent="Membership was not confirmed. Check your status before retrying.";}
     });
     async function refresh() {
       const id=++revision;
-      try {const next=await inspectAccount(client);if(id===revision&&!busy) render(next);}
+      try {const ready=await enrollmentReady(client);const next=await inspectAccount(client);if(id===revision&&!busy){open=ready;render(next);}}
       catch {if(id===revision&&!busy) render({state:"unavailable"});}
     }
+    signup.addEventListener("submit",async event=>{
+      event.preventDefault();
+      if(busy||!open||signup.hidden)return;
+      busy=true;signupFields.disabled=true;fieldset.disabled=true;
+      signupStatus.textContent="Requesting email verification…";
+      try {
+        await registerAccount(client,doc.getElementById("mc-signup-email").value,doc.getElementById("mc-signup-password").value);
+        signup.reset();
+        signupStatus.textContent="If registration can proceed, check your email for a verification link. Then return here to sign in.";
+      } catch {
+        signupStatus.textContent="Registration could not be confirmed. Try again later or sign in if you already have an account.";
+      } finally {
+        doc.getElementById("mc-signup-password").value="";
+        busy=false;await refresh();
+      }
+    });
     form.addEventListener("submit",async event=>{
       event.preventDefault();
       if(busy)return;
@@ -191,7 +230,8 @@
     });
     refresh();
   }
-  if(typeof module==="object"&&module.exports)module.exports={inspectAccount,passwordSignIn,submitEnrollment,requireAdmin,listApplications,reviewApplication};
+  if(typeof module==="object"&&module.exports)module.exports={inspectAccount,passwordSignIn,submitEnrollment,requireAdmin,listApplications,reviewApplication,enrollmentReady,registerAccount};
   if(root.document)root.document.addEventListener("DOMContentLoaded",()=>mount(root.document,root.supabase));
 })(typeof window==="undefined"?globalThis:window);
+
 
