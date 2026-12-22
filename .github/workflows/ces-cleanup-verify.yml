@@ -36,6 +36,9 @@ on:
       - 'tests/home-live.test.cjs'
       - 'images/hero/**'
       - 'images/community-1.jpg'
+      - 'images/community-collection/**'
+      - 'css/community-photography.css'
+      - 'tests/check_community_photography.py'
       - 'research/**'
       - 'news/**'
       - 'css/site-polish.css'
@@ -148,6 +151,8 @@ jobs:
         run: |
           mkdir -p ces-screenshots
           LV_PREVIEW_DIR="$PWD/ces-screenshots" python3 tests/check_first_edition.py
+      - name: Community photography desktop and mobile checks
+        run: LV_PREVIEW_DIR="$PWD/ces-screenshots" python3 tests/check_community_photography.py
       - name: Inquiry draft behavior and screenshots
         run: |
           mkdir -p ces-screenshots
