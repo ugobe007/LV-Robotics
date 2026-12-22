@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="css/styles.css?v=72">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/site-polish.css?v=3">
-<link rel="stylesheet" href="css/concept-b.css?v=1">
+<link rel="stylesheet" href="css/concept-b.css?v=2">
 </head>
 <body class="lv-public-page lv-concept-b lv-page-sponsorship">
 <header class="lv-public-header"><a class="lv-skip" href="#main-content">Skip to content</a><div class="lv-public-nav"><a class="lv-public-brand" href="index.html"><img src="images/lv-robotics-mark.png?v=1" width="38" height="38" alt=""><span>LV Robotics</span></a><nav class="lv-desktop-links" aria-label="Main navigation"><a href="events.html">Events</a><a href="research/">Research</a><a href="news/">News</a><a href="community.html">Community</a><a href="vision.html">Vision 2040</a><details class="lv-more"><summary>More</summary><div class="lv-more-panel"><a href="index.html">Home</a><a href="robots.html">Robot Intelligence</a><a href="sponsorship.html" aria-current="page">Partnerships</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="members.html">Member Center</a><a href="hackathon.html">Hack-a-thon</a></div></details></nav><a href="membership.html" class="lv-join">Join</a><details class="lv-mobile-menu"><summary>Menu</summary><nav aria-label="Mobile navigation"><a href="index.html">Home</a><a href="events.html">Events</a><a href="research/">Research</a><a href="news/">News</a><a href="community.html">Community</a><a href="vision.html">Vision 2040</a><a href="robots.html">Robot Intelligence</a><a href="sponsorship.html" aria-current="page">Partnerships</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="members.html">Member Center</a><a href="hackathon.html">Hack-a-thon</a></nav></details></div></header>
@@ -241,32 +241,33 @@
                     <div class="download-kit"><h4>Request the sponsorship information</h4><p>Tell us your goals and we will discuss current opportunities.</p><a class="btn btn-primary" href="mailto:partnerships@lvrobotics.org">Request information</a></div>
                 </div>
 
-                <form class="sponsorship-form">
+                <form class="sponsorship-form lv-inquiry" id="sponsorshipInquiryForm" data-inquiry="sponsorship" method="post">
+                    <p class="lv-inquiry-note">Prepare an email draft, then send it from your email app. The website does not send or save inquiries. You can also <a href="mailto:partnerships@lvrobotics.org">email partnerships@lvrobotics.org directly</a>. Do not include sensitive personal or payment information.</p>
                     <div class="form-row">
                         <div class="form-group">
-                            <label>Organization Name *</label>
-                            <input type="text" required>
+                            <label for="sponsorOrganization">Organization Name *</label>
+                            <input id="sponsorOrganization" name="organization" type="text" maxlength="150" required>
                         </div>
                         <div class="form-group">
-                            <label>Contact Name *</label>
-                            <input type="text" required>
+                            <label for="sponsorName">Contact Name *</label>
+                            <input id="sponsorName" name="name" type="text" maxlength="100" required>
                         </div>
                     </div>
                     
                     <div class="form-row">
                         <div class="form-group">
-                            <label>Email *</label>
-                            <input type="email" required>
+                            <label for="sponsorEmail">Email *</label>
+                            <input id="sponsorEmail" name="email" type="email" maxlength="254" required>
                         </div>
                         <div class="form-group">
-                            <label>Phone</label>
-                            <input type="tel">
+                            <label for="sponsorPhone">Phone</label>
+                            <input id="sponsorPhone" name="phone" type="tel" maxlength="50">
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label>Sponsorship Type</label>
-                        <select id="sponsorshipType">
+                        <label for="sponsorshipType">Sponsorship Type</label>
+                        <select id="sponsorshipType" name="type">
                             <option value="">Select sponsorship type</option>
                             <optgroup label="Hack-a-thon Sponsorship">
                                 <option value="hack-2500">Hack-a-thon — $2,500 (Supporting)</option>
@@ -281,11 +282,11 @@
                     </div>
 
                     <div class="form-group">
-                        <label>Message</label>
-                        <textarea rows="5" placeholder="Tell us about your organization and sponsorship goals..."></textarea>
+                        <label for="sponsorMessage">Message</label>
+                        <textarea id="sponsorMessage" name="message" rows="5" maxlength="800" placeholder="Tell us about your organization and sponsorship goals..."></textarea>
                     </div>
 
-                    <button type="submit" class="btn btn-primary">Submit Inquiry</button>
+                    <div class="form-actions"><button type="submit" class="btn btn-primary" disabled>Prepare email draft</button> <a class="btn btn-secondary" data-inquiry-draft hidden>Open email app</a></div><p data-inquiry-status role="status" aria-live="polite"></p>
                 </form>
             </div>
         </div>
@@ -324,7 +325,8 @@
         </div>
     </footer>
 
-    <script src="js/main.js?v=102" defer></script>
+    <script src="js/main.js?v=103" defer></script>
+    <script src="js/inquiries.js?v=1" defer></script>
 </body>
 </html>
 

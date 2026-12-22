@@ -25,6 +25,9 @@ on:
       - 'js/news.js'
       - 'js/event-calendar.js'
       - 'js/main.js'
+      - 'js/inquiries.js'
+      - 'tests/inquiries.test.cjs'
+      - 'tests/check_inquiry_browser.py'
       - 'tests/event-calendar.test.cjs'
       - 'scripts/refresh_robotics_news.py'
       - 'tests/test_news.py'
@@ -57,6 +60,8 @@ jobs:
           node --check js/events-page.js
           node --check js/event-calendar.js
           node --check js/main.js
+          node --check js/inquiries.js
+          node --test tests/inquiries.test.cjs
           node --test tests/event-calendar.test.cjs
       - name: Nginx build and routes
         run: |
@@ -109,6 +114,10 @@ jobs:
         run: |
           python3 -m pip install playwright==1.51.0
           python3 -m playwright install --with-deps chromium
+      - name: Inquiry draft behavior and screenshots
+        run: |
+          mkdir -p ces-screenshots
+          python3 tests/check_inquiry_browser.py
       - name: Member Center visual and signup safety checks
         run: |
           mkdir -p ces-screenshots

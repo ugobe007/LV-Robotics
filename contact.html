@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="css/styles.css?v=72">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/site-polish.css?v=3">
-<link rel="stylesheet" href="css/concept-b.css?v=1">
+<link rel="stylesheet" href="css/concept-b.css?v=2">
 </head>
 <body class="lv-public-page lv-concept-b lv-page-contact">
 <header class="lv-public-header"><a class="lv-skip" href="#main-content">Skip to content</a><div class="lv-public-nav"><a class="lv-public-brand" href="index.html"><img src="images/lv-robotics-mark.png?v=1" width="38" height="38" alt=""><span>LV Robotics</span></a><nav class="lv-desktop-links" aria-label="Main navigation"><a href="events.html">Events</a><a href="research/">Research</a><a href="news/">News</a><a href="community.html">Community</a><a href="vision.html">Vision 2040</a><details class="lv-more"><summary>More</summary><div class="lv-more-panel"><a href="index.html">Home</a><a href="robots.html">Robot Intelligence</a><a href="sponsorship.html">Partnerships</a><a href="about.html">About</a><a href="contact.html" aria-current="page">Contact</a><a href="members.html">Member Center</a><a href="hackathon.html">Hack-a-thon</a></div></details></nav><a href="membership.html" class="lv-join">Join</a><details class="lv-mobile-menu"><summary>Menu</summary><nav aria-label="Mobile navigation"><a href="index.html">Home</a><a href="events.html">Events</a><a href="research/">Research</a><a href="news/">News</a><a href="community.html">Community</a><a href="vision.html">Vision 2040</a><a href="robots.html">Robot Intelligence</a><a href="sponsorship.html">Partnerships</a><a href="about.html">About</a><a href="contact.html" aria-current="page">Contact</a><a href="members.html">Member Center</a><a href="hackathon.html">Hack-a-thon</a></nav></details></div></header>
@@ -39,31 +39,29 @@
             </div>
             <div class="welcome-card">
                 <h2>We'd love to hear from you</h2>
-                <p class="welcome-message">Have questions about membership, events, partnerships, or anything else? Send us a message and we’ll get back to you.</p>
+                <p class="welcome-message">Have questions about membership, events, partnerships, or anything else? Email us and we’ll get back to you.</p>
 
-                <form class="sponsorship-form" id="contactForm">
+                <form class="sponsorship-form lv-inquiry" id="contactInquiryForm" data-inquiry="contact" method="post">
+                    <p class="lv-inquiry-note">Prepare an email draft, then send it from your email app. The website does not send or save inquiries. You can also <a href="mailto:info@lvrobotics.org">email info@lvrobotics.org directly</a>. Do not include sensitive personal or payment information.</p>
                     <div class="form-row">
                         <div class="form-group">
                             <label for="name">Full Name</label>
-                            <input type="text" id="name" name="name" required>
+                            <input type="text" id="name" name="name" maxlength="100" required>
                         </div>
                         <div class="form-group">
                             <label for="email">Email</label>
-                            <input type="email" id="email" name="email" required>
+                            <input type="email" id="email" name="email" maxlength="254" required>
                         </div>
                     </div>
                     <div class="form-group">
                         <label for="subject">Subject</label>
-                        <input type="text" id="subject" name="subject" required>
+                        <input type="text" id="subject" name="subject" maxlength="140" required>
                     </div>
                     <div class="form-group">
                         <label for="message">Message</label>
-                        <textarea id="message" name="message" rows="6" required></textarea>
+                        <textarea id="message" name="message" rows="6" maxlength="800" required></textarea>
                     </div>
-                    <div class="form-actions">
-                        <button type="submit" class="btn btn-primary btn-large"><i class="fas fa-paper-plane"></i> Send Message</button>
-                    </div>
-                    <div id="contactMessage" class="form-message" role="status" aria-live="polite"></div>
+                    <div class="form-actions"><button type="submit" class="btn btn-primary" disabled>Prepare email draft</button> <a class="btn btn-secondary" data-inquiry-draft hidden>Open email app</a></div><p data-inquiry-status role="status" aria-live="polite"></p>
                 </form>
             </div>
         </div>
@@ -104,7 +102,8 @@
         </div>
     </footer>
 
-    <script src="js/main.js?v=102" defer></script>
+    <script src="js/main.js?v=103" defer></script>
+    <script src="js/inquiries.js?v=1" defer></script>
 </body>
 </html>
 
