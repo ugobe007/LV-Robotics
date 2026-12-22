@@ -1,0 +1,28 @@
+name: Newsletter Broadcast verification
+on:
+  pull_request:
+    paths:
+      - 'scripts/newsletter_broadcast.py'
+      - 'scripts/prepare_editorial_release.py'
+      - 'scripts/newsletter_bridge.py'
+      - 'editorial/broadcasts/**'
+      - 'supabase/newsletter-broadcast-preflight.sql'
+      - 'tests/test_newsletter_broadcast.py'
+      - '.github/workflows/newsletter-broadcast-verify.yml'
+      - 'THE_BROADCAST.md'
+permissions:
+  contents: read
+jobs:
+  offline-verification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Offline rendering and one-recipient boundary
+        run: |
+          python3 tests/test_newsletter_broadcast.py
+          python3 tests/test_editorial_release.py
+          python3 tests/test_newsletter_bridge.py
+          python3 scripts/newsletter_broadcast.py editorial/broadcasts/ces-preview-reviewed-sources.json
