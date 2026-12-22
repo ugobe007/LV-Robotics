@@ -1,74 +1,73 @@
-# Meetup → Supabase Calendar Sync
+# THE SYNCHRONIZER — controlled activation
 
-Automatically pulls events from the Meetup group into the site's Supabase
-`events` table on a schedule. The homepage already reads that table, so synced
-events appear on the site with no further changes.
+**Code review is not deployment.** The authoritative production project is
+`ubanpswucfkdvixityoe`. Do not migrate to the other project. The owner verified
+18 events, 3 linked Meetup IDs and hardened event-write policies. Those three
+were restored manually. Preserve all historical records.
 
-**No Meetup API/OAuth required.** This uses Meetup's *public iCal feed*, which
-needs no client ID, no secret, and no app approval (Meetup rejected the OAuth
-client, so we sidestep it entirely).
+## Behavior
+- Official public group iCalendar only; no HTML scraping or arbitrary group.
+- POST only; gateway JWT verification remains enabled; a separate random
+  256-bit, 64-lowercase-hex server token is mandatory in x-meetup-sync-token.
+- Preview (default) reads and plans only. Apply is disabled unless the Edge
+  secret MEETUP_SYNC_APPLY is exactly enabled. Both modes require the token.
+- New, validated upcoming events are inserted and published, never merged.
+  Stable ID and canonical Meetup URL are required. Timezone and calendar
+  inconsistencies fail closed. Descriptions are intentionally not imported:
+  link to Meetup for full details. Cancelled/tentative events, changed existing
+  events, potential manual duplicates and missing upcoming linked events are
+  reported for review, not automatically changed or deleted.
+- Empty valid calendars are distinct from failure. The last live calendar
+  check found zero upcoming events; that does not prove real ingestion.
+- Existing partial unique Meetup-ID index suffices for plain INSERT; there is
+  no ON CONFLICT inference. Confirm it and the unique slug index before apply.
+  A conflict fails the batch. A timed-out write may have committed: preview
+  before retry. The inventory limit is deliberate; do not bypass it.
+- No browser calls the Edge Function; the admin button opens Meetup instead.
 
-```
-Meetup public .ics feed  ──>  Edge Function "meetup-sync"  ──>  Supabase events  ──>  Homepage
-   (no auth needed)              (runs every 6 hours via cron)
-```
+## Approval gates (in order)
+1. In project SQL Editor, run read-only:
+   ```sql
+   SELECT to_regclass('cron.job') AS cron_table;
+   SELECT indexname,indexdef FROM pg_indexes
+   WHERE schemaname='public' AND tablename='events';
+   SELECT count(*) AS total, count(meetup_event_id) AS linked FROM public.events;
+   ```
+   If cron.job exists, run:
+   ```sql
+   SELECT jobname,schedule,active FROM cron.job WHERE jobname='meetup-sync';
+   ```
+   Check Edge Functions in the dashboard for the deployed legacy function.
+   Pause any legacy schedule before replacement (separate approval). If legacy
+   code is live, it remains an exposure until replaced/disabled; don't invoke it.
+2. After explicit deployment approval, configure MEETUP_SYNC_TOKEN with a
+   locally generated random 64-character lowercase hex secret (e.g. openssl
+   rand -hex 32). Keep it out of chat, logs, GitHub, client code and shell
+   history. Leave MEETUP_SYNC_APPLY unset. Deploy the reviewed index.ts and
+   sync.mjs to the existing function with JWT verification enabled.
+   No project creation or schema modification is needed for preview.
+3. Using a trusted local client or secured dashboard test, POST to
+   /functions/v1/meetup-sync?mode=preview with the existing project's legacy
+   anon JWT as bearer (gateway only) and the separate token as the custom
+   header. Never send a service role key from a browser. Verify no-token
+   request is denied and apply is denied while disabled. Check total=18 and
+   linked=3 if no other approved changes occurred. When a real future Meetup
+   is published, repeat preview and verify exact date, ID and duplicate plan.
+4. Only after explicit apply approval, set MEETUP_SYNC_APPLY=enabled. Execute
+   one apply request and repeat preview: new IDs should be present, eligible
+   should be zero on the second run, and the archive unchanged. Check actual
+   database counts and site. Do not create a fake public event for testing.
+5. In existing project Vault, store the matching token as lv_meetup_sync_token
+   and the legacy anon JWT as lv_meetup_gateway_jwt. Check extensions and
+   review schedule-meetup-sync.sql before running. It replaces the named job
+   with a six-hour cadence. Never store a service-role key in cron. If a legacy
+   cron command contained a service-role secret, assess exposure and rotate
+   only with owner approval. Do not output cron commands or raw HTTP headers.
+6. Confirm an actual scheduled HTTP response (cron SQL success only means
+   queued). Review the safe response body for ok/inserted/review and database
+   counts. Review events needing attention in Meetup and the admin dashboard.
+   No automated cancellation edits or alert delivery is included in this PR;
+   until configured monitoring exists, review the function responses manually.
+   To stop scheduled writes, pause the cron job and unset MEETUP_SYNC_APPLY.
 
-Feed URL: `https://www.meetup.com/las-vegas-robotics-meetup/events/ical/`
-
-## Files
-- `supabase/meetup-sync-schema.sql` — adds `meetup_event_id`, `source`, `synced_at` to `events`.
-- `supabase/functions/meetup-sync/index.ts` — the sync function (iCal parser + upsert).
-- `supabase/schedule-meetup-sync.sql` — schedules it every 6 hours.
-
-> `scripts/meetup-oauth.mjs` and the `MEETUP_CLIENT_*` / `MEETUP_REFRESH_TOKEN`
-> secrets are **no longer needed** and can be ignored/deleted.
-
----
-
-## Setup
-
-### 1. Apply the DB schema (once)
-Run `supabase/meetup-sync-schema.sql` in the Supabase SQL Editor.
-
-### 2. Deploy the function
-```bash
-supabase link --project-ref ubanpswucfkdvixityoe   # once
-supabase functions deploy meetup-sync
-```
-No secrets to set — `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are injected
-automatically. (Optional: `supabase secrets set MEETUP_GROUP_URLNAME="las-vegas-robotics-meetup"`
-to sync a different group; otherwise the default group is used.)
-
-### 3. Test it (no DB writes)
-```bash
-curl -s "https://ubanpswucfkdvixityoe.supabase.co/functions/v1/meetup-sync?test=1" \
-  -H "Authorization: Bearer <SERVICE_ROLE_KEY>" | jq
-```
-Returns `fetched`, `mappable`, and a `sample`. When the group has **upcoming**
-events posted, `fetched` > 0. If it's 0, the group simply has no upcoming events
-right now — schedule one on Meetup and re-run.
-
-### 4. Run for real, then schedule
-```bash
-curl -s "https://ubanpswucfkdvixityoe.supabase.co/functions/v1/meetup-sync" \
-  -H "Authorization: Bearer <SERVICE_ROLE_KEY>" | jq
-```
-Then run `supabase/schedule-meetup-sync.sql` (or use Dashboard → Cron).
-
----
-
-## Notes
-- **Upcoming only:** Meetup's iCal feed lists only *upcoming* events. The sync
-  only upserts (never deletes), so past/manual events stay in the table.
-- **Deduplication:** synced rows have `source='meetup'` and a unique
-  `meetup_event_id`. If you hand-entered an upcoming event that's also on Meetup,
-  remove the manual duplicate, or let the sync own the upcoming calendar:
-  ```sql
-  DELETE FROM events WHERE source = 'manual' AND start_date > now();
-  ```
-- **No photos:** the iCal feed has no event image, so `image_url` is null and the
-  site falls back to its default event image. (Hand-edit a row's `image_url` if
-  you want a custom hero for a specific event.)
-- **Time zones:** the parser converts `TZID`/`Z` timestamps to UTC correctly.
-- **Security:** only the service_role key is used, and only inside the Edge
-  Function — never in client code.
+The server-only secret and deployment/cron activation are not included in CI.

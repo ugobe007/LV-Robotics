@@ -678,33 +678,11 @@ async function publishToMeetup() {
     await updateEventPlatform('meetup', true);
 }
 
-// Sync events directly from Meetup into Supabase
-async function syncFromMeetup() {
-    const statusDiv = document.getElementById('publishStatus') || document.getElementById('meetupSyncStatus');
-    if (statusDiv) statusDiv.innerHTML = '<i class="fas fa-sync fa-spin"></i> Syncing events from Meetup...';
-    try {
-        const anonKey = typeof SUPABASE_ANON_KEY !== 'undefined' ? SUPABASE_ANON_KEY : (window.SUPABASE_ANON_KEY || '');
-        const res = await fetch('https://ubanpswucfkdvixityoe.supabase.co/functions/v1/meetup-sync', {
-            headers: {
-                'Authorization': `Bearer ${anonKey}`,
-                'Content-Type': 'application/json'
-            }
-        });
-        const data = await res.json();
-        if (data.ok || data.fetched !== undefined) {
-            const count = data.fetched || data.upserted || 0;
-            if (statusDiv) statusDiv.innerHTML = `✓ Successfully synced ${count} events from Meetup!`;
-            alert(`Meetup Sync Complete!\n\nFetched and updated ${count} events on LV Robotics.`);
-            if (typeof loadEventsTable === 'function') loadEventsTable();
-            if (typeof loadEvents === 'function') loadEvents();
-        } else {
-            throw new Error(data.error || 'Sync failed');
-        }
-    } catch (err) {
-        console.error('Meetup sync error:', err);
-        if (statusDiv) statusDiv.innerHTML = '⚠️ Meetup sync failed: ' + err.message;
-        alert('Could not sync events from Meetup: ' + err.message);
-    }
+// Meetup synchronization is server-only. Never send public browser credentials to it.
+function syncFromMeetup() {
+    const status = document.getElementById('publishStatus') || document.getElementById('meetupSyncStatus');
+    if (status) status.textContent = 'Opening Meetup. Automatic import requires server activation.';
+    window.open('https://www.meetup.com/las-vegas-robotics-meetup/events/', '_blank', 'noopener,noreferrer');
 }
 
 // Share to LinkedIn
