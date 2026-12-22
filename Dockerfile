@@ -8,6 +8,7 @@ COPY admin.html /usr/share/nginx/html/
 COPY events.html /usr/share/nginx/html/
 COPY event.html /usr/share/nginx/html/
 COPY membership.html /usr/share/nginx/html/
+COPY members.html /usr/share/nginx/html/
 COPY welcome.html /usr/share/nginx/html/
 COPY community.html /usr/share/nginx/html/
 COPY bulletin.html /usr/share/nginx/html/
