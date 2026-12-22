@@ -42,6 +42,12 @@ class EditorialTests(unittest.TestCase):
         self.assertTrue(all(n["status"]=="review_required" for n in p["manual_editor_notes"]))
         draft,social=e.draft_packet(p);self.assertIn("Proposed analysis",draft);self.assertIn("Background",draft)
         self.assertFalse(social["posted"]);self.assertNotIn("Motional",social["linkedin"])
+    def test_context_is_not_deployment(self):
+        self.assertIn("not deployment",e.signal("Nexxis raises funds to expand inspection robotics","IEEE Spectrum"))
+        self.assertIn("not established",e.signal("Robot firm partners with sensor company","IEEE Spectrum"))
+        preprint=next(x for x in r.SOURCES if x[0]=="arXiv Robotics (preprints)")
+        self.assertFalse(r.relevant("Generic streaming memory with interval dynamics","https://arxiv.org/abs/2612.12345",preprint))
+        self.assertTrue(r.relevant("Robot manipulation benchmarks","https://arxiv.org/abs/2612.12345",preprint))
     def test_source_cap(self):
         rows=[dict(id=str(i),**article(f"Robot story {i}",f"https://spectrum.ieee.org/{i}")) for i in range(25)]
         self.assertEqual(len(r.dedupe(rows)),12)

@@ -64,9 +64,9 @@ def topic(title,default):
 def relevant(title,url,source):
     # MIT is a broad research publisher even when its topic feed is robotics.
     # Ambiguous headlines stay off the automated edition pending manual review.
-    if source[0] not in {"MIT News","NASA JPL"}: return True
+    if source[0] not in {"MIT News","NASA JPL","arXiv Robotics (preprints)"}: return True
     terms=title+" "+urlsplit(url).path.replace("-"," ")
-    return bool(re.search(r"\b(robot\w*|humanoid\w*|bipedal|quadruped\w*|autonomous|embodied ai|physical ai|automation|manipulator\w*|robotic\w*|drone\w*)\b",terms,re.I))
+    return bool(re.search(r"\b(robot\w*|humanoid\w*|bipedal|quadruped\w*|autonomous|embodied ai|physical ai|automation|manipulator\w*|robotic\w*|drone\w*|manipulation|vla|robot learning|autonomous driving|locomotion)\b",terms,re.I))
 def parse_feed(content,source,now):
     if b"<!DOCTYPE" in content.upper() or b"<!ENTITY" in content.upper(): raise ValueError("DTD/entity feed rejected")
     root=ET.fromstring(content)

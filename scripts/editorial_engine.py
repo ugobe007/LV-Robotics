@@ -46,6 +46,9 @@ def classify(title, source, category):
 
 def signal(title, source):
     if source=="arXiv Robotics (preprints)": return "preprint; not peer review or operational proof"
+    if re.search(r"\b(raises?|funding|financing|investment|venture|acquisition)\b",title,re.I): return "funding/business context; not deployment evidence"
+    if re.search(r"\b(interview|trends?|why|analysis|opinion)\b",title,re.I): return "analysis/industry context; not deployment evidence"
+    if re.search(r"\b(partners?|partnership|strategic partner|joins)\b",title,re.I): return "partnership context; commercial operation not established"
     if re.search(r"\b(pilots?|trials?|tests?|demo\w*|prototype\w*)\b",title,re.I): return "trial/demo mentioned; verify scope"
     if re.search(r"\b(plans?|announc\w*|will|unveil\w*|launch\w*)\b",title,re.I): return "announcement mentioned; verify actual status"
     if re.search(r"\b(deliver\w*|deploy\w*|install\w*|operat\w*)\b",title,re.I): return "deployment-related wording; verify evidence and stage"
