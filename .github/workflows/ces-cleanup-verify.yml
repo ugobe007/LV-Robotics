@@ -143,6 +143,10 @@ jobs:
                   page.route("**/*",block_external)
                   page.goto(origin+"/",wait_until="load")
                   page.locator("#hero-photo-controls").wait_for(state="visible")
+                  page.locator('body[data-lv-chrome-ready="true"]').wait_for(timeout=8000)
+                  assert page.locator(".lv-public-header").count()==1
+                  assert page.locator(".site-nav, .bulletin-cta").count()==0
+                  assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
                   page.locator(".lv-headline-card").first.wait_for(state="visible")
                   assert 1<=page.locator(".lv-headline-card").count()<=3
                   assert page.locator("#hero-photo-toggle").inner_text()=="Play"
@@ -160,9 +164,22 @@ jobs:
                       assert page.locator(section).evaluate("el=>el.scrollWidth<=el.clientWidth+1")
                   page.evaluate("document.activeElement.blur();window.scrollTo(0,0)")
                   page.screenshot(path=f"ces-screenshots/hero-live-{width}.png",animations="disabled")
+                  page.screenshot(path=f"ces-screenshots/home-full-{width}.png",full_page=True,animations="disabled")
                   page.locator(".lv-home-headlines").scroll_into_view_if_needed()
                   page.screenshot(path=f"ces-screenshots/headlines-{width}.png",animations="disabled")
                   page.close()
+              # Exercise the fast SDK-present initialization without any real backend.
+              page=browser.new_page(viewport={"width":1440,"height":900},reduced_motion="reduce")
+              page.route("**/*",block_external)
+              page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js",lambda route:route.fulfill(content_type="application/javascript",body="window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:()=>({})},from:()=>{const q={select:()=>q,eq:()=>q,in:()=>q,gte:()=>q,lt:()=>q,order:()=>q,limit:async()=>({data:[],error:null})};return q;}})};"))
+              page.goto(origin+"/",wait_until="load")
+              page.locator('body[data-lv-chrome-ready="true"]').wait_for(timeout=8000)
+              page.get_by_text("New events coming soon").wait_for()
+              assert page.locator(".lv-public-header").count()==1
+              assert page.locator(".site-nav, .bulletin-cta").count()==0
+              assert page.locator("#past-events .past-event-card").count()==3
+              page.screenshot(path="ces-screenshots/home-sdk-1440.png",animations="disabled")
+              page.close()
               # Test auto advance in normal-motion mode without waiting seven seconds.
               page=browser.new_page(viewport={"width":1280,"height":900},reduced_motion="no-preference")
               page.route("**/*",block_external)
@@ -214,6 +231,10 @@ jobs:
                           menu.click()
                           assert page.locator(".lv-mobile-menu nav").get_by_text("News",exact=True).is_visible()
                           menu.click()
+                      if page.locator('script[src*="js/main.js"]').count():
+                          page.locator('body[data-lv-chrome-ready="true"]').wait_for(timeout=8000)
+                      assert page.locator(".lv-public-header").count()==1
+                      assert page.locator(".site-nav, .bulletin-cta").count()==0
                       if name=="home":
                           assert page.locator(".lv-home-hero h1").is_visible()
                           assert page.locator(".lv-home-image img").evaluate("el => el.complete && el.naturalWidth > 0")
@@ -225,7 +246,7 @@ jobs:
                           page.locator(".lv-home-library").scroll_into_view_if_needed()
                           page.screenshot(path=f"ces-screenshots/research-home-{width}.png",animations="disabled")
                           archive=page.locator("#past-events .past-event-card")
-                          assert archive.count()>=3
+                          assert archive.count()==3
                           assert page.locator("#past-events").get_by_text("Building Humanoids").is_visible()
                           assert page.locator("#past-events").get_by_text("From Prototype to Production Robot").is_visible()
                           assert page.locator("#events").get_by_text("Foundational Models").count()==0

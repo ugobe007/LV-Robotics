@@ -143,7 +143,7 @@
       search.oninput=apply;year.onchange=apply;
       document.getElementById('event-reset').onclick=()=>{search.value='';year.value='';apply();search.focus();};
       filter.hidden=false;apply();
-    } else past.replaceChildren(...split.past.slice(0,24).map(pastCard));
+    } else past.replaceChildren(...split.past.slice(0,3).map(pastCard));
     const note=document.getElementById('event-calendar-status');
     if(note) note.textContent=live?'Event listings from our website and verified Meetup archive.':'Showing verified Meetup archive; live listings may be unavailable.';
   }

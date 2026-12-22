@@ -355,9 +355,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Site-wide sticky navbar + floating Community Bulletin button
     injectNavbar();
     injectBulletinFab();
+    document.body.dataset.lvChromeReady = 'true';
 
     // Animate stat numbers when they scroll into view
-    initCountUp();
+    if (!document.body.classList.contains('lv-editorial-home')) initCountUp();
     
     // Mobile Menu Toggle
     const hamburger = document.getElementById('hamburger');
@@ -2139,7 +2140,7 @@ function initCountUp() {
 // Site-wide sticky navbar
 // ============================================
 function injectNavbar() {
-    if (document.querySelector('.site-nav')) return;
+    if (document.querySelector('.lv-public-header, .site-nav')) return;
     const path = window.location.pathname.toLowerCase();
     const page = path.substring(path.lastIndexOf('/') + 1) || 'index.html';
 
@@ -2190,6 +2191,7 @@ function injectNavbar() {
 // Site-wide Community Bulletin floating button
 // ============================================
 function injectBulletinFab() {
+    if (document.querySelector('.lv-public-header')) return;
     const path = window.location.pathname.toLowerCase();
     // Don't show on the destination page itself, or on admin
     if (path.endsWith('community.html') || path.endsWith('admin.html')) return;
