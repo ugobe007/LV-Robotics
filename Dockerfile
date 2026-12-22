@@ -1,4 +1,8 @@
 FROM nginx:alpine
+ARG LV_RELEASE_SHA=unknown
+LABEL org.opencontainers.image.revision=$LV_RELEASE_SHA
+RUN case "$LV_RELEASE_SHA" in unknown) ;; *) printf '%s' "$LV_RELEASE_SHA" | grep -Eq '^[0-9a-f]{40}$' || exit 1 ;; esac && \
+    printf '{"schema":1,"application":"lv-robotics","commit":"%s"}\n' "$LV_RELEASE_SHA" > /usr/share/nginx/html/release.json
 
 # Copy website files to nginx html directory
 COPY index.html /usr/share/nginx/html/

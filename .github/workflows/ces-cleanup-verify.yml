@@ -3,6 +3,10 @@ on:
   pull_request:
     paths:
       - '*.html'
+      - 'scripts/verify_release.py'
+      - 'scripts/release_site.sh'
+      - 'tests/test_release.py'
+      - 'DEPLOYMENT_RELEASE.md'
       - 'css/member-center.css'
       - 'js/membership.js'
       - 'tests/member-center.test.cjs'
@@ -41,6 +45,8 @@ jobs:
       - name: Static regression
         run: |
           python3 tests/test_research_pages.py
+          python3 tests/test_release.py
+          bash -n scripts/release_site.sh
           node --check js/membership.js
           node --test tests/member-center.test.cjs
           node --check js/home-live.js
@@ -53,10 +59,11 @@ jobs:
           node --test tests/event-calendar.test.cjs
       - name: Nginx build and routes
         run: |
-          docker build -t lv-ces-verify .
+          docker build --build-arg LV_RELEASE_SHA="$GITHUB_SHA" -t lv-ces-verify .
           docker run -d --name lv-ces-verify -p 127.0.0.1:8080:8080 lv-ces-verify
           docker exec lv-ces-verify nginx -t
           for i in $(seq 1 15); do curl -fsS http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
+          python3 scripts/verify_release.py --local --commit "$GITHUB_SHA"
           base=http://127.0.0.1:8080
           test "$(curl -s -o /dev/null -w '%{http_code}' "$base/news")" = 301
           test "$(curl -s -o /dev/null -w '%{http_code}' "$base/news/missing")" = 404
