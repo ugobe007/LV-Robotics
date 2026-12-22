@@ -327,43 +327,59 @@ jobs:
       - name: Concept B public-route design contract
         run: |
           python3 - <<'PY'
-          from playwright.sync_api import sync_playwright
+          from playwright.sync_api import sync_playwright, Error
           from pathlib import Path
           origin="http://127.0.0.1:8080"
           routes=["/","/about.html","/community.html","/contact.html","/events.html","/event.html","/hackathon.html","/membership.html","/members.html","/robots.html","/vision.html","/sponsorship.html","/partner-community.html","/partner-companies.html","/partner-educators.html","/bulletin.html","/welcome.html","/news/","/research/","/research/automation-intent/","/research/humanoid-readiness/","/research/robot-task-matching/"]
+          failures=[]
+          passes=0
           with sync_playwright() as p:
               browser=p.chromium.launch()
               for width,height in [(1280,900),(390,844),(320,800)]:
                   page=browser.new_page(viewport={"width":width,"height":height},reduced_motion="reduce")
                   page.route("**/*",lambda r:r.continue_() if r.request.url.startswith(origin+"/") and not r.request.url.startswith(origin+"/rfr-api/") else r.abort())
                   for route in routes:
-                      resp=page.goto(origin+route,wait_until="load")
-                      assert resp.status==200,(route,resp.status)
-                      assert page.locator("body.lv-concept-b").count()==1,route
-                      assert page.locator(".lv-public-header").count()==1,route
-                      assert page.locator(".lv-public-header").evaluate("e=>getComputedStyle(e).backgroundColor")=="rgb(11, 24, 40)",route
-                      if page.locator("script[src*='js/main.js']").count():
-                          page.locator('body[data-lv-chrome-ready="true"]').wait_for(timeout=8000)
-                      assert page.locator(".site-nav, .bulletin-cta").count()==0,route
-                      assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(route,width,page.evaluate("""Array.from(document.querySelectorAll("body *")).filter(e=>{const b=e.getBoundingClientRect();return b.right>innerWidth+1 && b.width>0 && getComputedStyle(e).visibility!=='hidden'}).slice(0,15).map(e=>[e.tagName,e.className?.baseVal??e.className,Math.round(e.getBoundingClientRect().right)])"""))
-                      assert page.locator(".lv-public-header .lv-public-brand").is_visible(),route
-                      assert page.locator(".lv-public-header .lv-public-brand span").evaluate("e=>getComputedStyle(e).color")=="rgb(255, 255, 255)",route
-                      if width<800:
-                          page.locator(".lv-mobile-menu summary").click()
-                          assert page.locator(".lv-mobile-menu nav").get_by_text("Member Center",exact=True).is_visible(),route
-                          page.locator(".lv-mobile-menu summary").click()
-                      elif width>=1100:
-                          page.locator(".lv-more summary").click()
-                          assert page.locator(".lv-more-panel").get_by_text("Member Center",exact=True).is_visible(),route
-                          page.locator(".lv-more summary").click()
-                      if route=="/" and width>=1100:
-                          hero=page.locator(".lv-home-hero").bounding_box()
-                          photo=page.locator(".lv-home-carousel").bounding_box()
-                          assert abs(photo["width"]-hero["width"])<=2,(photo,hero)
-                      name=route.strip("/").replace("/","-").replace(".html","") or "home"
-                      page.screenshot(path=f"ces-screenshots/concept-b-{name}-{width}.png",animations="disabled",full_page=width!=320)
+                      try:
+                          resp=page.goto(origin+route,wait_until="load")
+                          assert resp.status==200,(route,resp.status)
+                          assert page.locator("body.lv-concept-b").count()==1,route
+                          assert page.locator(".lv-public-header").count()==1,route
+                          assert page.locator(".lv-public-header").evaluate("e=>getComputedStyle(e).backgroundColor")=="rgb(11, 24, 40)",route
+                          if page.locator("script[src*='js/main.js']").count():
+                              page.locator('body[data-lv-chrome-ready="true"]').wait_for(timeout=8000)
+                          assert page.locator(".site-nav, .bulletin-cta").count()==0,route
+                          assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(route,width,page.evaluate("""Array.from(document.querySelectorAll("body *")).filter(e=>{const b=e.getBoundingClientRect();return b.right>innerWidth+1 && b.width>0 && getComputedStyle(e).visibility!=='hidden'}).slice(0,15).map(e=>[e.tagName,e.className?.baseVal??e.className,Math.round(e.getBoundingClientRect().right)])"""))
+                          assert page.locator(".lv-public-header .lv-public-brand").is_visible(),route
+                          assert page.locator(".lv-public-header .lv-public-brand span").evaluate("e=>getComputedStyle(e).color")=="rgb(255, 255, 255)",route
+                          if width<800:
+                              page.locator(".lv-mobile-menu summary").click()
+                              assert page.locator(".lv-mobile-menu nav").get_by_text("Member Center",exact=True).is_visible(),route
+                              page.locator(".lv-mobile-menu summary").click()
+                          elif width>=1100:
+                              page.locator(".lv-more summary").click()
+                              assert page.locator(".lv-more-panel").get_by_text("Member Center",exact=True).is_visible(),route
+                              page.locator(".lv-more summary").click()
+                          if route=="/" and width>=1100:
+                              hero=page.locator(".lv-home-hero").bounding_box()
+                              photo=page.locator(".lv-home-carousel").bounding_box()
+                              assert abs(photo["width"]-hero["width"])<=2,(photo,hero)
+                          name=route.strip("/").replace("/","-").replace(".html","") or "home"
+                          page.screenshot(path=f"ces-screenshots/concept-b-{name}-{width}.png",animations="disabled",full_page=width!=320)
+                          passes+=1
+                          print(f"PASS {route} {width}px",flush=True)
+                      except (AssertionError, Error) as exc:
+                          failures.append((route,width,str(exc)))
+                          print(f"FAIL {route} {width}px: {exc}",flush=True)
+                          try:
+                              name=route.strip("/").replace("/","-").replace(".html","") or "home"
+                              page.screenshot(path=f"ces-screenshots/failed-concept-b-{name}-{width}.png",animations="disabled")
+                          except Error as screenshot_error:
+                              print(f"Screenshot unavailable: {screenshot_error}",flush=True)
                   page.close()
               browser.close()
+          print(f"Responsive route results: {passes} passed, {len(failures)} failed",flush=True)
+          assert not failures, failures
+          assert passes==len(routes)*3, (passes,len(routes)*3)
           PY
       - name: Review artifacts
         if: always()

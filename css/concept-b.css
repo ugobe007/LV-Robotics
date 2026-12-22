@@ -267,3 +267,15 @@ body.lv-concept-b {
 }
 .lv-concept-b .sponsorship-contact-section :is(.contact-item strong,.sponsorship-form label){color:var(--lv-ink);}
 .lv-concept-b .sponsorship-contact-section .download-kit p{color:#e2e8f0;}
+
+/* Legacy partner pages use inline auto-fit grids with fluid minimum tracks.
+   The named split layout stacks on phones instead of forcing two columns. */
+.lv-concept-b .lv-partner-split{grid-template-columns:repeat(2,minmax(0,1fr));}
+.lv-concept-b .lv-partner-split>div{min-width:0;overflow-wrap:anywhere;}
+@media(max-width:800px){
+ .lv-concept-b .lv-partner-split{grid-template-columns:minmax(0,1fr);}
+}
+@media(max-width:560px){
+ :is(.lv-page-partner-community,.lv-page-partner-companies,.lv-page-partner-educators) section .btn{max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;}
+ :is(.lv-page-partner-community,.lv-page-partner-companies,.lv-page-partner-educators) section .container{min-width:0;overflow-wrap:anywhere;}
+}
