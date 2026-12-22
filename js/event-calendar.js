@@ -61,7 +61,7 @@
     return localDay(now)<=day && !rows.some(e=>e.status==='published' && Number.isFinite(eventDate(e)) && localDay(eventDate(e))===day);
   }
   function eventPhoto(e){
-    const fallback=meetupId(e)==='317541729'||/humanoid/i.test(e.title)?'images/community-collection/humanoid-demo.webp':meetupId(e)==='316886110'||/production|work|automation/i.test(e.title)?'images/hero/gxo-apollo-hero.png':meetupId(e)==='316423143'?'images/hero/community.jpg':'images/community-collection/student-robot.webp';
+    const fallback=meetupId(e)==='317541729'||/humanoid/i.test(e.title)?'images/community-collection/humanoid-demo.webp':meetupId(e)==='316886110'||/production|work|automation/i.test(e.title)?'images/hero/gxo-apollo-hero.png':meetupId(e)==='316423143'?'images/hero/community.jpg':/space|lunar|sky/i.test(e.title)?'images/editorial/valkyrie.jpg':/health|medical/i.test(e.title)?'images/editorial/medical-arm.jpg':/grip|manipulation|cobot/i.test(e.title)?'images/editorial/machining.jpg':/startup|culture|frontier/i.test(e.title)?'images/community-collection/stage-talk.webp':/builders|house/i.test(e.title)?'images/community-collection/student-robot.webp':'images/community-collection/research-conversation.webp';
     let url='';
     if(typeof e.image_url==='string'){
       if(/^images\/[a-z0-9_./-]+$/i.test(e.image_url)&&!e.image_url.split('/').includes('..'))url=e.image_url;
