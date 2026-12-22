@@ -55,6 +55,17 @@ jobs:
           else
             exit "$rc"
           fi
+      - name: Build independent editorial desk packet
+        if: success()
+        run: |
+          python3 scripts/editorial_engine.py --candidate news-preview/feed.json --output news-preview
+          python3 - <<'PYCODE'
+          import json, os
+          from pathlib import Path
+          p=json.loads(Path("news-preview/editorial-desk.json").read_text())
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as f:
+              f.write(f"## Editorial desk\n- New candidates: {p['new_candidate_count']}\n- Reviewed weekly headlines: {p['weekly_count']}\n- Manual research notes for review: {p['editor_note_count']}\n- Publication and delivery remain manual.\n")
+          PYCODE
       - name: Weekly review summary
         if: always()
         run: |
@@ -113,4 +124,5 @@ jobs:
           git commit -m "Refresh robotics news edition for editorial review"
           git push origin "$branch"
           gh pr create --base main --head "$branch" --title "Daily robotics news edition $(date -u +%Y-%m-%d)" --body "Publisher metadata only. Review the original links and source health in the workflow artifact. No deployment, newsletter send or social post has been performed."
+
 

@@ -1,7 +1,7 @@
 # LV Robotics editorial pipeline
 
 ## Daily collection
-The independent collector uses four publisher RSS sources (The Robot Report, IEEE Spectrum, MIT News and CMU Robotics Institute). It has no dependency on ReadyForRobots production, Supabase, credentials, AI inference or paid feeds. Each source has a 10-second request timeout and 2 MB cap. Redirects and published links must remain on configured publisher hosts. Only headlines, source, date, canonical URL, topic and a deterministic ID are retained. No copyrighted article content, images, summaries or full text are stored. Broad MIT research headlines must contain an identifiable robotics signal in the headline or URL path; ambiguous items require separate editorial review. Items older than 14 days are excluded; exact normalized title and URL duplicates are suppressed. Source health is retained separately. Failure or no eligible fresh items leaves the prior edition intact.
+The independent collector uses seven publisher RSS sources (The Robot Report, IEEE Spectrum, MIT News, CMU Robotics Institute, Robotics & Automation News, NASA JPL, and arXiv Robotics — explicitly labeled preprints). It has no dependency on ReadyForRobots production, Supabase, credentials, AI inference or paid feeds. Each source has a 10-second request timeout and 2 MB cap. Redirects and published links must remain on configured publisher hosts. Only headlines, source, date, canonical URL, topic and a deterministic ID are retained. No copyrighted article content, images, summaries or full text are stored. Broad MIT and NASA JPL research headlines must contain an identifiable robotics signal in the headline or URL path; ambiguous items require separate editorial review. Items older than 14 days are excluded; exact normalized title and URL duplicates are suppressed. Per-publisher limits prevent one feed from crowding out others. Source health is retained separately. Failure or no eligible fresh items leaves the prior edition intact.
 
 The news page serves the reviewed snapshot from nginx and makes its date and stale state explicit. Visitors can filter by topic or search headlines. A candidate is NOT published merely because collection ran.
 
@@ -35,3 +35,17 @@ One-time owner setup (separate from merge):
 References: https://resend.com/docs/api-reference/broadcasts/create-broadcast and https://resend.com/guides/email/send-newsletter-from-your-own-domain
 
 The website does not claim newsletter signup is available yet. A separate consented subscription path, live Resend segment setup and delivery/unsubscribe test are subsequent activation steps.
+
+
+## THE EDITORIAL ENGINE
+The existing daily schedule builds an additional offline **Editorial Desk** packet in the same review artifact. No second cron, AI inference call, API key or new service is introduced.
+
+- `editorial-desk.json`: digest of committed/reviewed feed, candidate feed and manual notes, six editorial desks, coverage gaps and evidence questions. Candidate headlines are tracked independently; they are never added to the weekly reviewed list.
+- `editorial-desk.md`: editor-facing packet with headlines, dates, links, evidence hints and section-specific questions.
+- `editorial-weekly-draft.md` and `editorial-social-drafts.json`: separate proposed original commentary from manual source notes. These are **not approved** and not imported into the older headline-only Resend draft. Notes older than seven calendar days are clearly marked background and notes older than 30 days expire.
+- `editorial/source-notes.json`: initial manually sourced observations. Update by review PR; verify the exact link, date, evidence level and claims. New domains require a code-reviewed allowlist addition. Do not paste publisher bodies or private contacts. No generated/attributed president quotes.
+- The arXiv RSS date is feed metadata, not proof of peer-reviewed publication. Label as preprint. A title that mentions deployment is not independent proof of production; source types and evidence hints are questions for verification, not automated verdicts.
+- A weekly digest selects at most two headlines per publisher, and the daily collector caps individual sources. Missing categories stay empty rather than inventing news.
+- No automated publishing or Resend sends; keep the existing optional candidate PR flag unchanged. The new outputs never go into public website directories. Approval of the newsletter, audience, sender, address and unsubscribe is independent of code review.
+
+Offline preview: `python3 scripts/editorial_engine.py --output news-preview`. Include `--candidate news-preview/feed.json` after a live collection to compare intake. Run `python3 tests/test_editorial_engine.py` plus the existing news tests. The source-note file contains five actual December 2026 links, but the original commentary is proposed editorial analysis for Bob's review.

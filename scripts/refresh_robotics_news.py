@@ -15,10 +15,15 @@ SOURCES = [
     ("IEEE Spectrum", "https://spectrum.ieee.org/feeds/topic/robotics.rss", ("spectrum.ieee.org",), "Robotics industry"),
     ("MIT News", "https://news.mit.edu/topic/mitrobotics-rss.xml", ("news.mit.edu",), "Research"),
     ("CMU Robotics Institute", "https://www.ri.cmu.edu/news/feed", ("www.ri.cmu.edu", "ri.cmu.edu"), "Research"),
+    ("Robotics & Automation News", "https://roboticsandautomationnews.com/category/robotics/feed/", ("roboticsandautomationnews.com", "www.roboticsandautomationnews.com"), "Industrial automation"),
+    ("NASA JPL", "https://www.jpl.nasa.gov/feeds/news/", ("jpl.nasa.gov", "www.jpl.nasa.gov"), "Research"),
+    ("arXiv Robotics (preprints)", "https://rss.arxiv.org/rss/cs.RO", ("rss.arxiv.org", "arxiv.org"), "Research"),
 ]
 MAX_BYTES=2_000_000
 MAX_STORIES=60
 DAYS=14
+PER_SOURCE_CAP=12
+SOURCE_CAPS={"arXiv Robotics (preprints)":6,"NASA JPL":6}
 UTC=dt.timezone.utc
 
 def iso(date): return date.astimezone(UTC).isoformat(timespec="seconds").replace("+00:00","Z")
@@ -59,7 +64,7 @@ def topic(title,default):
 def relevant(title,url,source):
     # MIT is a broad research publisher even when its topic feed is robotics.
     # Ambiguous headlines stay off the automated edition pending manual review.
-    if source[0]!="MIT News": return True
+    if source[0] not in {"MIT News","NASA JPL"}: return True
     terms=title+" "+urlsplit(url).path.replace("-"," ")
     return bool(re.search(r"\b(robot\w*|humanoid\w*|bipedal|quadruped\w*|autonomous|embodied ai|physical ai|automation|manipulator\w*|robotic\w*|drone\w*)\b",terms,re.I))
 def parse_feed(content,source,now):
@@ -82,11 +87,14 @@ def parse_feed(content,source,now):
     return out
 def normalize_title(text): return re.sub(r"[^a-z0-9]+"," ",text.lower()).strip()
 def dedupe(articles):
-    seen_urls=set();seen_titles=set();out=[]
+    seen_urls=set();seen_titles=set();out=[];counts={}
     for a in sorted(articles,key=lambda a:(a["published_at"],a["source"],a["url"]),reverse=True):
         key=normalize_title(a["title"])
         if a["url"] in seen_urls or key in seen_titles: continue
+        publisher=a["source"]
+        if counts.get(publisher,0)>=SOURCE_CAPS.get(publisher,PER_SOURCE_CAP): continue
         seen_urls.add(a["url"]);seen_titles.add(key);out.append(a)
+        counts[publisher]=counts.get(publisher,0)+1
     return out[:MAX_STORIES]
 def approved_previous(path,now):
     if not path.exists(): return []
@@ -133,7 +141,11 @@ def resend_preview(chosen, output, now):
 
 def drafts(feed, output, now, edition_source='candidate', edition_sha256=None):
     # Plain-text links and publisher headlines only; a human editor adds original context.
-    chosen=sorted((a for a in feed["articles"] if parse_date(a["published_at"])>=now-dt.timedelta(days=7)),key=lambda a:a["published_at"],reverse=True)[:8]
+    chosen=[]; per_publisher={}
+    for a in sorted((a for a in feed["articles"] if parse_date(a["published_at"])>=now-dt.timedelta(days=7)),key=lambda a:a["published_at"],reverse=True):
+        if per_publisher.get(a["source"],0)>=2: continue
+        chosen.append(a);per_publisher[a["source"]]=per_publisher.get(a["source"],0)+1
+        if len(chosen)>=8: break
     text=["# LV Robotics Weekly Robotics Brief — EDITORIAL DRAFT","",f"Week ending {now.date().isoformat()}","","Review original articles, add original LV Robotics perspective, then approve before sending or publishing.",""]
     text.extend([f"Source edition: {edition_source} — verify all links and dates before approval.","", "## Headlines to review", ""])
     for a in chosen:
@@ -197,3 +209,4 @@ if __name__=="__main__":
         reviewed_drafts(args.previous,args.output,dt.datetime.now(UTC))
         sys.exit(0)
     sys.exit(collect(args.previous,args.output,args.weekly))
+
