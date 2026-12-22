@@ -10,6 +10,10 @@ on:
       - 'tests/test_newsletter_broadcast.py'
       - '.github/workflows/newsletter-broadcast-verify.yml'
       - 'THE_BROADCAST.md'
+      - 'THE_PUBLISHER.md'
+      - 'scripts/publisher_packet.py'
+      - 'scripts/verify_release.py'
+      - 'tests/test_publisher_packet.py'
 permissions:
   contents: read
 jobs:
@@ -25,4 +29,5 @@ jobs:
           python3 tests/test_newsletter_broadcast.py
           python3 tests/test_editorial_release.py
           python3 tests/test_newsletter_bridge.py
+          python3 tests/test_publisher_packet.py
           python3 scripts/newsletter_broadcast.py editorial/broadcasts/ces-preview-reviewed-sources.json
