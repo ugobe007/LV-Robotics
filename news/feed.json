@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-21T21:46:05Z",
+  "generated_at": "2026-12-22T15:19:33Z",
   "sources": [
     {
       "source": "The Robot Report",
@@ -10,12 +10,12 @@
     {
       "source": "IEEE Spectrum",
       "status": "ok",
-      "articles": 5
+      "articles": 4
     },
     {
       "source": "MIT News",
       "status": "ok",
-      "articles": 2
+      "articles": 0
     },
     {
       "source": "CMU Robotics Institute",
@@ -26,7 +26,7 @@
   "articles": [
     {
       "id": "28e33c19c210119c51ae",
-      "title": "Video Friday: All Terrain Quadruped Rocks Arms",
+      "title": "Video Friday: All-Terrain Quadruped Rocks Arms",
       "url": "https://spectrum.ieee.org/video-friday-quadruped-robot-arms",
       "source": "IEEE Spectrum",
       "published_at": "2026-12-18T17:30:01Z",
