@@ -1,0 +1,281 @@
+/* Concept B — Robotics. Built in Vegas. Public routes only; admin and backend code are not themed. */
+body.lv-concept-b {
+  --lv-navy:#0b1828;--lv-ink:#111e30;--lv-muted:#526171;--lv-paper:#fff;--lv-soft:#f4f6f7;
+  --lv-line:#d7dfe3;--lv-green:#126a3f;--lv-electric:#37ee66;
+  --dark-bg:var(--lv-paper);--light-bg:var(--lv-soft);--card-bg:var(--lv-paper);
+  --text-dark:var(--lv-ink);--text-light:var(--lv-muted);--brand-green:var(--lv-green);
+  --brand-green-light:var(--lv-green);--brand-green-bright:var(--lv-green);
+  --accent-amber:var(--lv-green);--accent-amber-bright:var(--lv-green);
+  --home-ink:var(--lv-ink);--home-muted:var(--lv-muted);--home-accent:var(--lv-green);--home-line:var(--lv-line);
+  font-family:'Inter','Segoe UI',system-ui,sans-serif;background:var(--lv-paper);color:var(--lv-ink);
+}
+.lv-concept-b :is(h1,h2,h3,h4){font-family:inherit;letter-spacing:-.035em;}
+.lv-concept-b :is(a,button,input,select,textarea,summary):focus-visible{outline:3px solid #168649;outline-offset:3px;}
+.lv-concept-b .lv-public-header{background:var(--lv-navy);color:white;border-bottom:1px solid #23354a;z-index:80;}
+.lv-concept-b .lv-public-nav{max-width:1440px;min-height:65px;padding:10px clamp(12px,4vw,56px);gap:18px;}
+.lv-concept-b .lv-public-brand,.lv-concept-b .lv-desktop-links a{color:#fff;}
+.lv-concept-b .lv-public-brand span{font-size:1.12rem;white-space:nowrap;font-weight:800;}
+.lv-concept-b .lv-desktop-links{gap:clamp(14px,2.2vw,36px);font-size:.93rem;align-items:center;flex-wrap:nowrap;}
+.lv-concept-b .lv-desktop-links a:hover,.lv-concept-b .lv-desktop-links a[aria-current],.lv-concept-b .lv-mobile-menu a[aria-current]{color:var(--lv-electric);text-decoration-color:var(--lv-electric);}
+.lv-concept-b .lv-join,.lv-concept-b .lv-home-button-primary{background:var(--lv-electric);border:1px solid var(--lv-electric);color:var(--lv-navy);border-radius:4px;padding:.66rem 1.15rem;}
+.lv-concept-b .lv-join:hover,.lv-concept-b .lv-home-button-primary:hover{background:#86ff9f;color:var(--lv-navy);}
+.lv-concept-b .lv-more{position:relative;color:#fff;}
+.lv-concept-b .lv-more summary,.lv-concept-b .lv-mobile-menu summary{cursor:pointer;color:#fff;border-color:#8192a4;white-space:nowrap;font-weight:600;}
+.lv-concept-b .lv-more-panel,.lv-concept-b .lv-mobile-menu nav{position:absolute;top:calc(100% + 14px);right:0;display:grid;gap:2px;background:var(--lv-navy);border:1px solid #506377;border-radius:5px;box-shadow:0 12px 30px #0b182855;padding:8px;min-width:210px;z-index:90;}
+.lv-concept-b .lv-more-panel a,.lv-concept-b .lv-mobile-menu nav a{display:block;padding:8px 10px;color:white;}
+.lv-concept-b .lv-more-panel a:hover,.lv-concept-b .lv-mobile-menu nav a:hover{background:#21344a;color:var(--lv-electric);}
+.lv-concept-b .lv-more:not([open]) .lv-more-panel,.lv-concept-b .lv-mobile-menu:not([open]) nav{display:none;}
+.lv-concept-b .lv-public-header :focus-visible{outline-color:var(--lv-electric);}
+.lv-concept-b .lv-skip{background:var(--lv-electric);color:var(--lv-navy);}
+.lv-concept-b .lv-skip:not(:focus){width:1px;height:1px;clip-path:inset(50%);overflow:hidden;}
+.lv-concept-b .lv-kicker{color:var(--lv-green)!important;}
+.lv-concept-b .lv-muted{color:var(--lv-muted);}
+.lv-concept-b .highlight{color:var(--lv-green);text-shadow:none;}
+.lv-concept-b .section-title{text-shadow:none;color:var(--lv-ink);font-weight:800;font-size:clamp(1.85rem,3.6vw,3rem);}
+.lv-concept-b .section-subtitle{color:var(--lv-muted);}
+.lv-concept-b .btn{border-radius:4px;box-shadow:none;text-shadow:none;transform:none;font-weight:750;letter-spacing:0;max-width:100%;white-space:normal;}
+.lv-concept-b .btn-primary{color:var(--lv-navy);background:var(--lv-electric);border:1px solid var(--lv-electric);}
+.lv-concept-b .btn-primary:hover{color:var(--lv-navy);background:#86ff9f;box-shadow:none;transform:none;}
+.lv-concept-b .btn-secondary{color:var(--lv-green);background:transparent;border:1px solid var(--lv-green);box-shadow:none;}
+.lv-concept-b .btn-secondary:hover{background:#e4f4e9;color:var(--lv-ink);transform:none;box-shadow:none;}
+/* Cinematic homepage: the existing five images remain separate, decoded before the next frame. */
+.lv-page-index .lv-home-hero{padding:0;background:var(--lv-navy);}
+.lv-page-index .lv-home-hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,1fr);max-width:none;width:100%;height:auto;min-height:clamp(430px,36vw,540px);padding:0;isolation:isolate;align-items:stretch;}
+.lv-page-index .lv-home-carousel{grid-area:1/1;position:absolute;inset:0;display:block;min-height:0;height:100%;width:100%;overflow:hidden;background:var(--lv-navy);border:0;border-radius:0;z-index:-1;}
+.lv-page-index .lv-home-carousel img{width:100%;height:100%;max-height:none;object-fit:cover;object-position:center 44%;aspect-ratio:auto;}
+.lv-page-index .lv-home-carousel::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#071421f5 0%,#071421e8 25%,#071421b0 42%,#07142128 70%,transparent 100%),linear-gradient(0deg,#071421b0,transparent 25%);pointer-events:none;}
+.lv-page-index .lv-home-copy{grid-area:1/1;position:relative;align-self:center;max-width:760px;padding:clamp(36px,5vw,76px) clamp(24px,5.7vw,92px) 86px;width:100%;background:transparent;pointer-events:none;}
+.lv-page-index .lv-home-copy a{pointer-events:auto;}
+.lv-page-index .lv-home-copy h1{font-size:clamp(2.65rem,5.5vw,5.1rem);line-height:.99;letter-spacing:-.065em;font-weight:800;margin:0 0 15px;}
+.lv-page-index .lv-home-lead{max-width:45ch;color:#fff;font-size:clamp(1rem,1.45vw,1.2rem);margin:0 0 24px;}
+.lv-page-index .lv-home-member-link a{color:#f2f6f8;}
+.lv-page-index .lv-home-button:not(.lv-home-button-primary){border-color:#e0e8ef;background:#0b182866;}
+.lv-page-index .lv-home-carousel figcaption{position:absolute;z-index:2;bottom:0;left:0;right:0;background:transparent;color:white;padding:10px clamp(14px,4vw,56px);gap:12px;align-items:center;flex-wrap:nowrap;}
+.lv-page-index .lv-photo-controls button{color:white;background:#0b1828d9;border-color:#b0bdc9;}
+.lv-page-index .lv-photo-count{color:white;}
+.lv-page-index .lv-home-copy:focus-within{z-index:3;}
+.lv-page-index .lv-home-carousel figcaption{pointer-events:auto;}
+.lv-page-index .lv-home-carousel{z-index:auto;}
+.lv-page-index .lv-home-copy{z-index:1;}
+/* The control strip sits above the non-interactive headline layer. */
+.lv-page-index .lv-home-carousel figcaption{isolation:isolate;}
+.lv-page-index .stats-band,.lv-page-index .lv-home-headlines{background:white;padding-top:0;}
+.lv-page-index .stats-band-grid{padding:24px 0;}
+.lv-page-index .stats-band .stat-number{color:var(--lv-green);text-shadow:none;}
+.lv-page-index .stats-band .stat-label{color:var(--lv-ink);font-weight:700;}
+.lv-page-index .lv-home-headlines{padding-block:27px 20px;}
+.lv-page-index .lv-headlines-header h2{font-size:clamp(1.75rem,3vw,2.45rem);}
+.lv-page-index .lv-news-editorial{display:grid;grid-template-columns:1.2fr .8fr;gap:30px;border-bottom:1px solid var(--lv-line);padding-bottom:22px;}
+.lv-feature-story{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;text-decoration:none;color:var(--lv-ink);min-width:0;align-items:start;}
+.lv-feature-story figure{margin:0;min-width:0;}
+.lv-feature-story img{width:100%;display:block;aspect-ratio:16/10;object-fit:cover;}
+.lv-feature-story figcaption{font-size:.73rem;line-height:1.4;color:var(--lv-muted);margin-top:5px;}
+.lv-feature-category{color:var(--lv-green);font-size:.75rem;text-transform:uppercase;font-weight:750;margin:0 0 7px;}
+.lv-feature-story h3{font-size:clamp(1.3rem,2.3vw,1.9rem);line-height:1.15;margin:0 0 10px;}
+.lv-feature-story p:not(.lv-feature-category){color:var(--lv-muted);margin:0 0 12px;}
+.lv-feature-story span{font-weight:750;color:var(--lv-green);}
+.lv-feature-story:hover h3{text-decoration:underline;}
+.lv-page-index .lv-headline-grid{grid-template-columns:1fr;border:0;border-left:1px solid var(--lv-line);padding-left:23px;}
+.lv-page-index .lv-headline-card{padding:12px 28px 12px 0;border:0;border-bottom:1px solid var(--lv-line);}
+.lv-page-index .lv-headline-card:first-child{padding-top:0;}
+.lv-page-index .lv-headline-card:last-child{border-bottom:0;}
+.lv-page-index .lv-headline-title{font-size:1.05rem;}
+.lv-page-index .lv-event-layout{border-top:1px solid var(--lv-line);}
+.lv-page-index .lv-community-feature{background:var(--lv-soft);}
+.lv-page-index .lv-vision-feature{background:var(--lv-navy);}
+.lv-page-index .lv-home-footer{background:var(--lv-navy);color:white;}
+.lv-page-index .lv-home-footer :is(h2,p,a,.lv-public-brand){color:#eaf0f5;}
+.lv-page-index .lv-home-footer .lv-footer-bottom{border-color:#405266;}
+/* Clean editorial pages and cards. */
+.lv-concept-b .research-wrap,.lv-concept-b .lv-news main{max-width:1190px;}
+.lv-concept-b .research-hero h1 span,.lv-concept-b .research-topic,.lv-concept-b .research-body a{color:var(--lv-green);}
+.lv-concept-b.research-body .research-hero{padding-block:48px 36px;}
+.lv-concept-b.research-body :is(.research-lead,.research-status,.research-article table caption){color:var(--lv-muted);}
+.lv-concept-b.research-body :is(.research-card,.research-stats,.research-source,.research-dimensions,.research-article table){background:var(--lv-soft);border-color:var(--lv-line);border-radius:4px;}
+.lv-concept-b.research-body .research-card{border-top:3px solid var(--lv-green);}
+.lv-concept-b.research-body :is(.research-article header,.research-related,.research-next,.research-article th,.research-article td){border-color:var(--lv-line);}
+.lv-concept-b.research-body .research-hero img{border-radius:4px;border-color:var(--lv-line);}
+.lv-concept-b .research-footer{background:var(--lv-navy);color:#d8e2ec;border-color:#405266;}
+.lv-concept-b .research-footer a{color:#eaf0f5;}
+.lv-concept-b .research-header a{color:white;}
+.lv-concept-b.lv-news :is(.lv-lead,.lv-feed-status,.lv-story p){color:var(--lv-muted);}
+.lv-concept-b.lv-news :is(.lv-filter,.lv-story){background:var(--lv-soft);border-color:var(--lv-line);border-radius:4px;}
+.lv-concept-b.lv-news .lv-story{background:#fff;border-top:3px solid var(--lv-green);}
+.lv-concept-b.lv-news :is(input,select){background:white;color:var(--lv-ink);border:1px solid #8e9daa;border-radius:4px;}
+.lv-concept-b.lv-news :is(.lv-story a,.lv-news-footer a,main>p a){color:var(--lv-green);}
+.lv-concept-b.lv-news .lv-news-footer{color:var(--lv-muted);border-color:var(--lv-line);}
+.lv-concept-b .lv-events-hero{background:var(--lv-navy);color:#fff;}
+.lv-concept-b .lv-events-intro h1,.lv-concept-b .lv-events-intro p:not(.lv-home-location){color:white;}
+.lv-concept-b .lv-events-intro h1 span,.lv-concept-b .lv-events-intro .lv-home-location{color:var(--lv-electric);}
+.lv-concept-b .lv-events-intro .lv-home-button-primary{color:var(--lv-navy);}
+.lv-concept-b .lv-event-filters :is(input,select,button){background:white;color:var(--lv-ink);border-color:#8e9daa;border-radius:4px;}
+.lv-concept-b .lv-event-filters button{color:var(--lv-green);}
+.lv-concept-b.lv-events-page #events,.lv-concept-b.lv-events-page #past-events{padding:38px 0;}
+.lv-concept-b .lv-events-photo{border-radius:4px;border-color:#405266;}
+.lv-concept-b.lv-events-page .past-event-card{background:#fff;border-color:var(--lv-line);}
+.lv-concept-b.lv-member-center :is(.mc-hero p:not(.lv-kicker),.mc-ces p,.mc-grid p,.mc-hero figcaption,.mc-checklist ol,.mc-footer){color:var(--lv-muted);}
+.lv-concept-b.lv-member-center .mc-hero h1 span{color:var(--lv-green);}
+.lv-concept-b.lv-member-center :is(.mc-hero figure,.mc-ces,.mc-grid a){background:var(--lv-soft);border-color:var(--lv-line);border-radius:4px;color:var(--lv-ink);}
+.lv-concept-b.lv-member-center .mc-checklist{border-color:var(--lv-line);}
+.lv-concept-b.lv-member-center .mc-primary{background:var(--lv-electric);color:var(--lv-navy);}
+.lv-concept-b.lv-member-center :is(.mc-secondary,.mc-checklist a,.mc-note a,.mc-grid span,.mc-footer a){color:var(--lv-green);}
+.lv-concept-b.lv-member-center .mc-secondary{border-color:var(--lv-green);}
+.lv-concept-b.lv-member-center :is(.mc-secondary,.mc-grid a):hover{background:#e4f4e9;}
+/* Dark photographic heroes and panels retain high-contrast foreground tokens. */
+.lv-concept-b :is(.vv-hero,.vv-showcase,.vv-cta,.sponsorship-hero,.lv-home-copy,.lv-vision-feature,.hero,.footer,.ri-modal-dialog){
+ --text-dark:#f2f6fa;--text-light:#c6d3df;--brand-green:#37ee66;--brand-green-bright:#37ee66;--brand-green-light:#37ee66;
+ --card-bg:#15283b;--accent-amber-bright:#37ee66;color:#f2f6fa;
+}
+.lv-concept-b :is(.vv-hero,.vv-showcase,.vv-cta,.sponsorship-hero,.hero) .highlight{color:var(--lv-electric)!important;}
+.lv-concept-b :is(.vv-hero,.vv-showcase,.vv-cta,.sponsorship-hero,.hero) .btn-secondary{color:white;border-color:#abc1ce;}
+.lv-concept-b .vv-hero{min-height:clamp(340px,40vw,550px);padding:clamp(48px,6vw,92px) 1.5rem;background-color:var(--lv-navy);}
+.lv-concept-b .vv-hero::after{background:linear-gradient(0deg,#0b1828aa,transparent);}
+.lv-concept-b .vv-hero .vv-hero-inner{max-width:980px;}
+.lv-concept-b .vv-showcase{background-attachment:scroll;min-height:46vh;}
+.lv-concept-b .vv-cta{padding:65px 20px;}
+.lv-concept-b .sponsorship-hero{background-color:var(--lv-navy);background-image:none;padding:72px 24px 55px;}
+.lv-concept-b .sponsorship-hero .stat-card{background:#0b1828c9;box-shadow:none;border-radius:4px;border-color:#8c9bab;}
+.lv-concept-b .sponsorship-hero .stat-label{color:#fff;}
+.lv-concept-b .hero-bg-carousel:after{background:linear-gradient(90deg,#0b1828e8,#0b182877);}
+.lv-concept-b .vv-section{padding:clamp(36px,5vw,72px) 0;background:#fff;}
+.lv-concept-b .vv-section.alt{background:var(--lv-soft);}
+.lv-concept-b :is(.vv-card,.about-card,.vv-stat,.vv-pillar,.vv-step,.about-value,.benefit-card,.impact-item,.contact-info,.sponsorship-form,.membership-form-container){background:#fff;border:1px solid var(--lv-line);border-radius:5px;box-shadow:none;color:var(--lv-ink);}
+.lv-concept-b :is(.vv-card,.about-card,.vv-stat,.vv-pillar,.vv-step,.about-value,.benefit-card,.impact-item,.contact-info,.sponsorship-form,.membership-form-container) :is(h2,h3,h4,.label){color:var(--lv-ink);}
+.lv-concept-b :is(.vv-card,.about-card,.vv-stat,.vv-pillar,.vv-step,.about-value,.benefit-card,.impact-item,.contact-info,.sponsorship-form,.membership-form-container) p{color:var(--lv-muted);}
+.lv-concept-b :is(.vv-stat .num,.vv-card-num,.pillar-num,.vv-role,.benefit-icon,.impact-icon,.about-card i){color:var(--lv-green);text-shadow:none;}
+.lv-concept-b :is(.vv-pill,.vv-pills,.vv-feature-caption){background:var(--lv-soft);color:var(--lv-ink);border-color:var(--lv-line);}
+.lv-concept-b .vv-feature-media{border-color:var(--lv-line);box-shadow:none;border-radius:5px;}
+.lv-concept-b .about-cta{background:var(--lv-navy);color:#fff;border-radius:4px;}
+.lv-concept-b .about-cta :is(h2,p){color:white;}
+.lv-concept-b .about-cta .btn-secondary{color:white;border-color:#abc1ce;}
+/* Account/member/contact forms stay functional on white surfaces. */
+.lv-concept-b :is(.membership-section,.welcome-section,.bulletin-page,.why-sponsor-section,.impact-section,.sponsorship-contact-section,.partner-section,.membership-benefits){background:var(--lv-soft);color:var(--lv-ink);min-height:0;padding:clamp(35px,5vw,72px) clamp(12px,3vw,36px);}
+.lv-concept-b :is(.membership-section,.welcome-section,.bulletin-page) :is(.page-title,.membership-header h1,.welcome-header h1){color:var(--lv-ink)!important;text-shadow:none;}
+.lv-concept-b :is(.membership-section,.welcome-section,.bulletin-page) :is(.page-subtitle,.membership-intro,.welcome-message){color:var(--lv-muted)!important;}
+.lv-concept-b .page-title .highlight{color:var(--lv-green)!important;text-shadow:none;}
+.lv-concept-b :is(.membership-logo,.welcome-robot-icon){filter:none;margin-bottom:15px;max-height:74px;}
+.lv-concept-b .membership-form-container,.lv-concept-b .welcome-card{background:white;color:var(--lv-ink);border:1px solid var(--lv-line);box-shadow:none;border-radius:5px;}
+.lv-concept-b .welcome-card :is(h2,h3,h4,.steps-list li,.welcome-message){color:var(--lv-ink);}
+.lv-concept-b :is(.post-form,.bulletin-post,.empty-post,.next-steps,.partner-card){background:white;color:var(--lv-ink);border:1px solid var(--lv-line);box-shadow:none;border-radius:5px;}
+.lv-concept-b :is(.post-form,.bulletin-post,.empty-post,.next-steps,.partner-card) :is(h2,h3,h4,p){color:var(--lv-ink);}
+.lv-concept-b :is(.form-section h2,.gallery-title,.contact-info h3){color:var(--lv-ink);}
+.lv-concept-b :is(.form-group input:not([type=checkbox]),.form-group select,.form-group textarea,.post-form textarea,.ri-search-input,.ri-lookup-input){background:#fff;border-color:#9ba9b5;color:var(--lv-ink);border-radius:4px;}
+.lv-concept-b :is(.form-group input,.form-group textarea,.post-form textarea)::placeholder{color:#657687;}
+.lv-concept-b :is(.checkbox-group,.checkbox-single) input{accent-color:var(--lv-green);}
+.lv-concept-b .form-message.success{color:#125d37;}
+.lv-concept-b .form-message.error{color:#a42020;}
+.lv-concept-b :is(.link,.success-icon,.steps-list i,.contact-item i,.post-form .media-btn){color:var(--lv-green);}
+.lv-concept-b .media-btn{background:#e6f1ea;border-color:#a0bbae;}
+.lv-concept-b .why-sponsor-section::before{display:none;}
+.lv-concept-b .footer{background:var(--lv-navy);padding:36px 0 20px;border-top:1px solid #405266;}
+.lv-concept-b .footer :is(a,p,li,h3,h4){color:#e2eaf0;}
+.lv-concept-b .footer-bottom{border-color:#405266;}
+/* Robot directory keeps its technical UI, but swaps green-black panels for ink blue. */
+.lv-page-robots :is(.ri-lookup-box,.ri-catalog-card,.ri-board,.ri-modal-dialog,.ri-brief-grid){
+ --text-dark:#f2f6fa;--text-light:#c6d3df;--brand-green:#37ee66;--brand-green-bright:#37ee66;--brand-green-light:#37ee66;
+ background:var(--lv-navy);color:#f2f6fa;border-color:#627789;box-shadow:none;border-radius:5px;
+}
+.lv-page-robots .ri-input-group,.lv-page-robots .ri-search-wrap{background:white;border:1px solid #9ba9b5;color:var(--lv-ink);}
+.lv-page-robots :is(.ri-pill,.ri-chip-btn){color:var(--lv-green);background:white;border:1px solid #8e9daa;}
+.lv-page-robots .ri-pill.active{background:var(--lv-green);color:white;}
+.lv-page-robots .ri-board .ri-loading{color:white;}
+/* Legacy partner/hackathon editorial bands deliberately remain dark for existing inline text contrast. */
+.lv-concept-b :is(section.lv-dark-band,.hackathon-sponsor-section,.event-hero){
+ --text-dark:#f2f6fa;--text-light:#c6d3df;--brand-green:#37ee66;--brand-green-bright:#37ee66;--brand-green-light:#37ee66;
+ --card-bg:#15283b;background:var(--lv-navy)!important;color:#f2f6fa;
+}
+.lv-concept-b :is(.lv-dark-band,.hackathon-sponsor-section,.event-hero) :is(.section-title,.section-subtitle){color:#fff;}
+.lv-concept-b :is(.lv-dark-band,.hackathon-sponsor-section) .btn-secondary{color:white;border-color:#abc1ce;}
+.lv-concept-b :is(.lv-dark-band,.hackathon-sponsor-section) .highlight{color:var(--lv-electric);}
+.lv-concept-b .event-hero :is(.event-title,.event-description){color:white;}
+@media(max-width:1080px){.lv-concept-b .lv-public-nav{gap:10px;}.lv-concept-b .lv-mobile-menu nav{min-width:0;width:min(275px,calc(100vw - 28px));}}
+@media(max-width:800px){
+ .lv-page-index .lv-home-hero-grid{min-height:500px;}
+ .lv-page-index .lv-home-copy{align-self:end;padding:28px 24px 85px;max-width:520px;}
+ .lv-page-index .lv-home-carousel img{object-position:65% center;}
+ .lv-page-index .lv-home-carousel::after{background:linear-gradient(0deg,#071421 0%,#071421f5 22%,#071421a8 57%,#0714211f 100%);}
+ .lv-page-index .lv-home-copy h1{font-size:clamp(2.7rem,8vw,4.4rem);}
+ .lv-page-index .lv-news-editorial{grid-template-columns:1fr;gap:16px;}
+ .lv-page-index .lv-headline-grid{padding-left:0;border-left:0;border-top:1px solid var(--lv-line);}
+ .lv-page-index .lv-headline-card:first-child{padding-top:12px;}
+ .lv-concept-b .vv-hero{min-height:0;padding:65px 20px;}
+ .lv-concept-b .vv-grid,.lv-concept-b .benefits-grid,.lv-concept-b .impact-grid{grid-template-columns:minmax(0,1fr);}
+ .lv-concept-b .contact-content{grid-template-columns:1fr;gap:20px;}
+}
+@media(max-width:560px){
+ .lv-concept-b .lv-public-nav{padding:9px 10px;min-height:60px;gap:7px;}
+ .lv-concept-b .lv-public-brand span{font-size:.9rem;}
+ .lv-concept-b .lv-public-brand img{width:30px;height:30px;}
+ .lv-concept-b .lv-join{padding:.52rem .7rem;}
+ .lv-page-index .lv-home-hero-grid{min-height:565px;}
+ .lv-page-index .lv-home-copy{padding:26px 18px 114px;}
+ .lv-page-index .lv-home-copy h1{font-size:clamp(2.55rem,10vw,3.2rem);}
+ .lv-page-index .lv-home-carousel figcaption{flex-wrap:wrap;padding:8px 14px;background:#0b1828d9;}
+ .lv-page-index #hero-photo-caption{flex-basis:100%;}
+ .lv-page-index .lv-photo-controls{width:100%;}
+ .lv-page-index .lv-feature-story{grid-template-columns:minmax(0,1fr);gap:10px;}
+ .lv-concept-b :is(.membership-form-container,.welcome-card,.post-form,.sponsorship-form,.contact-info){padding:18px;}
+ .lv-concept-b .bulletin-container{padding:0;}
+ .lv-concept-b .vv-grid,.lv-concept-b .vv-stats{gap:12px;}
+}
+@media(prefers-reduced-motion:reduce){.lv-concept-b *,.lv-concept-b *::before,.lv-concept-b *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;}}
+@media print{.lv-concept-b.research-body .lv-public-header{display:none;}}
+
+/* Prevent legacy per-page styles from overriding the shared navigation and form surfaces. */
+.lv-concept-b.research-body .lv-public-brand,.lv-concept-b.research-body .lv-desktop-links a,.lv-concept-b.research-body .lv-mobile-menu nav a{color:#fff;}
+.lv-concept-b.research-body .lv-join{color:var(--lv-navy);}
+.lv-concept-b .lv-public-header .lv-more-panel a[aria-current],.lv-concept-b .lv-public-header .lv-mobile-menu nav a[aria-current]{color:var(--lv-electric);}
+.lv-concept-b .lv-dark-band .section-title,.lv-concept-b .lv-dark-band .section-subtitle{color:#fff;}
+.lv-concept-b .lv-home-footer .lv-footer-grid a:not(.lv-public-brand){color:#eaf0f5;}
+.lv-concept-b .lv-home-footer .lv-footer-grid p,.lv-concept-b .lv-home-footer .lv-footer-bottom{color:#c5d1dd;}
+.lv-concept-b .lv-page-title{color:var(--lv-ink);}
+.lv-concept-b .lv-target-label{color:var(--lv-green);}
+.lv-concept-b .sponsorship-hero .lv-target-label,.lv-concept-b .lv-dark-band .lv-target-label{color:var(--lv-electric);}
+.lv-concept-b .lv-news-teaser{background:var(--lv-soft);border-color:var(--lv-line);}
+.lv-concept-b .lv-news-teaser p{color:var(--lv-muted);}
+.lv-concept-b .lv-news-teaser a{color:var(--lv-green);}
+.lv-concept-b .research-home{background:var(--lv-soft);border-color:var(--lv-line);}
+.lv-concept-b .research-home a{color:var(--lv-green);}
+.lv-concept-b .form-group :is(input,textarea,select){max-width:100%;min-width:0;}
+.lv-concept-b .form-section{border-color:var(--lv-line);}
+.lv-concept-b .lv-public-header .lv-join:focus-visible{outline-offset:3px;}
+
+/* Keep the mark readable even on routes that define a separate wordmark color. */
+.lv-concept-b .lv-public-header .lv-public-brand span{color:#fff!important;}
+.lv-concept-b :is(.sponsorship-hero,.hero,.vv-hero,.lv-dark-band,.event-hero) .page-title .highlight{color:var(--lv-electric)!important;}
+.lv-concept-b .sponsorship-hero .stat-number{color:var(--lv-electric);}
+.lv-concept-b.lv-events-page :is(#events,#past-events) .section-subtitle{text-align:left;margin-left:0;margin-right:0;max-width:75ch;}
+
+/* Narrow layouts use fluid title and grid tracks rather than legacy fixed minima. */
+.lv-concept-b.lv-news main h1 span{color:var(--lv-green)!important;}
+@media(max-width:560px){
+ .lv-concept-b .bulletin-page .page-title{font-size:clamp(1.9rem,8.5vw,2.8rem)!important;overflow-wrap:anywhere;}
+ .lv-concept-b :is(.bulletin-page,.partner-section) .container{width:100%;max-width:100%;min-width:0;padding-inline:0;}
+ .lv-concept-b :is(.partner-grid,.bulletin-posts,.footer-content){grid-template-columns:minmax(0,1fr);}
+ .lv-concept-b :is(.partner-card,.bulletin-post,.post-form,.footer-section){min-width:0;overflow-wrap:anywhere;}
+ .lv-concept-b .community-eyebrow{max-width:100%;white-space:normal;}
+ .lv-concept-b .social-links{flex-wrap:wrap;}
+}
+
+/* Sponsorship contact must shrink intrinsically, including long email addresses. */
+@media(max-width:800px){
+ .lv-concept-b .sponsorship-contact-section .contact-content,
+ .lv-concept-b .sponsorship-contact-section .form-row{grid-template-columns:minmax(0,1fr);}
+ .lv-concept-b .sponsorship-contact-section :is(.contact-info,.sponsorship-form,.form-group,.contact-item>div){min-width:0;max-width:100%;overflow-wrap:anywhere;}
+ .lv-concept-b .sponsorship-contact-section .download-kit{padding:1rem;}
+ .lv-concept-b .sponsorship-contact-section :is(input,select,textarea){min-width:0;max-width:100%;box-sizing:border-box;}
+}
+.lv-concept-b .sponsorship-contact-section :is(.contact-item strong,.sponsorship-form label){color:var(--lv-ink);}
+.lv-concept-b .sponsorship-contact-section .download-kit p{color:#e2e8f0;}
+
+/* Legacy partner pages use inline auto-fit grids with fluid minimum tracks.
+   The named split layout stacks on phones instead of forcing two columns. */
+.lv-concept-b .lv-partner-split{grid-template-columns:repeat(2,minmax(0,1fr));}
+.lv-concept-b .lv-partner-split>div{min-width:0;overflow-wrap:anywhere;}
+@media(max-width:800px){
+ .lv-concept-b .lv-partner-split{grid-template-columns:minmax(0,1fr);}
+}
+@media(max-width:560px){
+ :is(.lv-page-partner-community,.lv-page-partner-companies,.lv-page-partner-educators) section .btn{max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;}
+ :is(.lv-page-partner-community,.lv-page-partner-companies,.lv-page-partner-educators) section .container{min-width:0;overflow-wrap:anywhere;}
+}

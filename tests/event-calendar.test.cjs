@@ -33,7 +33,7 @@ test('no-js HTML has all verified links and no visitor-triggered sync',()=>{
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
  const main=fs.readFileSync(path.join(root,'js/main.js'),'utf8');
  for(const e of c.archive){assert.ok(html.includes(c.detailsUrl(e)));assert.ok(html.includes(e.title));}
- assert.match(html,/event-calendar\.js\?v=2/);
+ assert.match(html,/event-calendar\.js\?v=3/);
  assert.doesNotMatch(main,/functions\/v1\/meetup-sync/);
 });
 

@@ -10,6 +10,7 @@ on:
       - 'css/member-center.css'
       - 'js/membership.js'
       - 'tests/member-center.test.cjs'
+      - 'css/concept-b.css'
       - 'css/home-live.css'
       - 'js/home-live.js'
       - 'tests/home-live.test.cjs'
@@ -71,6 +72,8 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' "$base/members")" = 301
           curl -fsS "$base/members.html" | grep -F 'Request an affiliation letter'
           curl -fsS "$base/news/" | grep -F 'Robotics <span'
+      - name: Verify internal public links and anchors
+        run: python3 scripts/check_public_links.py --origin http://127.0.0.1:8080
       - name: Bounded publisher smoke test
         run: |
           set +e
@@ -143,6 +146,10 @@ jobs:
                   page.route("**/*",block_external)
                   page.goto(origin+"/",wait_until="load")
                   page.locator("#hero-photo-controls").wait_for(state="visible")
+                  page.locator('body[data-lv-chrome-ready="true"]').wait_for(timeout=8000)
+                  assert page.locator(".lv-public-header").count()==1
+                  assert page.locator(".site-nav, .bulletin-cta").count()==0
+                  assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
                   page.locator(".lv-headline-card").first.wait_for(state="visible")
                   assert 1<=page.locator(".lv-headline-card").count()<=3
                   assert page.locator("#hero-photo-toggle").inner_text()=="Play"
@@ -160,9 +167,22 @@ jobs:
                       assert page.locator(section).evaluate("el=>el.scrollWidth<=el.clientWidth+1")
                   page.evaluate("document.activeElement.blur();window.scrollTo(0,0)")
                   page.screenshot(path=f"ces-screenshots/hero-live-{width}.png",animations="disabled")
+                  page.screenshot(path=f"ces-screenshots/home-full-{width}.png",full_page=True,animations="disabled")
                   page.locator(".lv-home-headlines").scroll_into_view_if_needed()
                   page.screenshot(path=f"ces-screenshots/headlines-{width}.png",animations="disabled")
                   page.close()
+              # Exercise the fast SDK-present initialization without any real backend.
+              page=browser.new_page(viewport={"width":1440,"height":900},reduced_motion="reduce")
+              page.route("**/*",block_external)
+              page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js",lambda route:route.fulfill(content_type="application/javascript",body="window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:()=>({})},from:()=>{const q={select:()=>q,eq:()=>q,in:()=>q,gte:()=>q,lt:()=>q,order:()=>q,limit:async()=>({data:[],error:null})};return q;}})};"))
+              page.goto(origin+"/",wait_until="load")
+              page.locator('body[data-lv-chrome-ready="true"]').wait_for(timeout=8000)
+              page.get_by_text("New events coming soon").wait_for()
+              assert page.locator(".lv-public-header").count()==1
+              assert page.locator(".site-nav, .bulletin-cta").count()==0
+              assert page.locator("#past-events .past-event-card").count()==3
+              page.screenshot(path="ces-screenshots/home-sdk-1440.png",animations="disabled")
+              page.close()
               # Test auto advance in normal-motion mode without waiting seven seconds.
               page=browser.new_page(viewport={"width":1280,"height":900},reduced_motion="no-preference")
               page.route("**/*",block_external)
@@ -214,6 +234,10 @@ jobs:
                           menu.click()
                           assert page.locator(".lv-mobile-menu nav").get_by_text("News",exact=True).is_visible()
                           menu.click()
+                      if page.locator('script[src*="js/main.js"]').count():
+                          page.locator('body[data-lv-chrome-ready="true"]').wait_for(timeout=8000)
+                      assert page.locator(".lv-public-header").count()==1
+                      assert page.locator(".site-nav, .bulletin-cta").count()==0
                       if name=="home":
                           assert page.locator(".lv-home-hero h1").is_visible()
                           assert page.locator(".lv-home-image img").evaluate("el => el.complete && el.naturalWidth > 0")
@@ -225,7 +249,7 @@ jobs:
                           page.locator(".lv-home-library").scroll_into_view_if_needed()
                           page.screenshot(path=f"ces-screenshots/research-home-{width}.png",animations="disabled")
                           archive=page.locator("#past-events .past-event-card")
-                          assert archive.count()>=3
+                          assert archive.count()==3
                           assert page.locator("#past-events").get_by_text("Building Humanoids").is_visible()
                           assert page.locator("#past-events").get_by_text("From Prototype to Production Robot").is_visible()
                           assert page.locator("#events").get_by_text("Foundational Models").count()==0
@@ -299,6 +323,63 @@ jobs:
               assert page.locator("#past-events .past-event-card").count()>=3
               page.close()
               browser.close()
+          PY
+      - name: Concept B public-route design contract
+        run: |
+          python3 - <<'PY'
+          from playwright.sync_api import sync_playwright, Error
+          from pathlib import Path
+          origin="http://127.0.0.1:8080"
+          routes=["/","/about.html","/community.html","/contact.html","/events.html","/event.html","/hackathon.html","/membership.html","/members.html","/robots.html","/vision.html","/sponsorship.html","/partner-community.html","/partner-companies.html","/partner-educators.html","/bulletin.html","/welcome.html","/news/","/research/","/research/automation-intent/","/research/humanoid-readiness/","/research/robot-task-matching/"]
+          failures=[]
+          passes=0
+          with sync_playwright() as p:
+              browser=p.chromium.launch()
+              for width,height in [(1280,900),(390,844),(320,800)]:
+                  page=browser.new_page(viewport={"width":width,"height":height},reduced_motion="reduce")
+                  page.route("**/*",lambda r:r.continue_() if r.request.url.startswith(origin+"/") and not r.request.url.startswith(origin+"/rfr-api/") else r.abort())
+                  for route in routes:
+                      try:
+                          resp=page.goto(origin+route,wait_until="load")
+                          assert resp.status==200,(route,resp.status)
+                          assert page.locator("body.lv-concept-b").count()==1,route
+                          assert page.locator(".lv-public-header").count()==1,route
+                          assert page.locator(".lv-public-header").evaluate("e=>getComputedStyle(e).backgroundColor")=="rgb(11, 24, 40)",route
+                          if page.locator("script[src*='js/main.js']").count():
+                              page.locator('body[data-lv-chrome-ready="true"]').wait_for(timeout=8000)
+                          assert page.locator(".site-nav, .bulletin-cta").count()==0,route
+                          assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(route,width,page.evaluate("""Array.from(document.querySelectorAll("body *")).filter(e=>{const b=e.getBoundingClientRect();return b.right>innerWidth+1 && b.width>0 && getComputedStyle(e).visibility!=='hidden'}).slice(0,15).map(e=>[e.tagName,e.className?.baseVal??e.className,Math.round(e.getBoundingClientRect().right)])"""))
+                          assert page.locator(".lv-public-header .lv-public-brand").is_visible(),route
+                          assert page.locator(".lv-public-header .lv-public-brand span").evaluate("e=>getComputedStyle(e).color")=="rgb(255, 255, 255)",route
+                          if width<800:
+                              page.locator(".lv-mobile-menu summary").click()
+                              assert page.locator(".lv-mobile-menu nav").get_by_text("Member Center",exact=True).is_visible(),route
+                              page.locator(".lv-mobile-menu summary").click()
+                          elif width>=1100:
+                              page.locator(".lv-more summary").click()
+                              assert page.locator(".lv-more-panel").get_by_text("Member Center",exact=True).is_visible(),route
+                              page.locator(".lv-more summary").click()
+                          if route=="/" and width>=1100:
+                              hero=page.locator(".lv-home-hero").bounding_box()
+                              photo=page.locator(".lv-home-carousel").bounding_box()
+                              assert abs(photo["width"]-hero["width"])<=2,(photo,hero)
+                          name=route.strip("/").replace("/","-").replace(".html","") or "home"
+                          page.screenshot(path=f"ces-screenshots/concept-b-{name}-{width}.png",animations="disabled",full_page=width!=320)
+                          passes+=1
+                          print(f"PASS {route} {width}px",flush=True)
+                      except (AssertionError, Error) as exc:
+                          failures.append((route,width,str(exc)))
+                          print(f"FAIL {route} {width}px: {exc}",flush=True)
+                          try:
+                              name=route.strip("/").replace("/","-").replace(".html","") or "home"
+                              page.screenshot(path=f"ces-screenshots/failed-concept-b-{name}-{width}.png",animations="disabled")
+                          except Error as screenshot_error:
+                              print(f"Screenshot unavailable: {screenshot_error}",flush=True)
+                  page.close()
+              browser.close()
+          print(f"Responsive route results: {passes} passed, {len(failures)} failed",flush=True)
+          assert not failures, failures
+          assert passes==len(routes)*3, (passes,len(routes)*3)
           PY
       - name: Review artifacts
         if: always()

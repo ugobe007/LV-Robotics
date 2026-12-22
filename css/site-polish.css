@@ -63,3 +63,7 @@ body.lv-public-page {opacity:1!important;}
 }
 .lv-public-page .hero-bg-caption:empty {display:none;}
 @media(max-width:560px){.lv-public-page .sponsorship-hero .hero-bg-caption{display:none;}}
+
+/* A modern page owns its navigation and bulletin links; never show legacy injected chrome. */
+body.lv-public-page .site-nav, body.lv-public-page .bulletin-cta {display:none!important;}
+body.lv-public-page.has-site-nav {padding-top:0!important;}

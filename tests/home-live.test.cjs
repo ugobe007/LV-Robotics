@@ -15,6 +15,6 @@ test('preview selects three newest approved-publisher headlines, rejecting unsaf
 });
 test('no-JS homepage exposes a first photo, a news archive link, and no fake headlines',()=>{
  const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
- assert.match(html,/src="images\/community-1.jpg"/);assert.match(html,/id="home-news-list" class="lv-headline-grid"><\/div>/);
+ assert.equal(photos[0].src,"images/hero/robot-vegas.jpg"); assert.match(html,/src="images\/hero\/robot-vegas.jpg"/); assert.match(html,/src="images\/community-1.jpg"/);assert.match(html,/id="home-news-list" class="lv-headline-grid"><\/div>/);
  assert.match(html,/href="news\/"[^>]*>All robotics news/);
 });
