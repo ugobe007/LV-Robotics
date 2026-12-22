@@ -1,0 +1,22 @@
+name: Meetup Autopilot (preview only)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: lv-meetup-preview
+  cancel-in-progress: false
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.LV_MEETUP_PREVIEW_ENABLED == 'true')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read-only Meetup preview
+        env:
+          MEETUP_SYNC_TOKEN: ${{ secrets.LV_MEETUP_SYNC_TOKEN }}
+          MEETUP_GATEWAY_ANON_JWT: ${{ secrets.LV_MEETUP_GATEWAY_ANON_JWT }}
+        run: python3 scripts/meetup_preview.py

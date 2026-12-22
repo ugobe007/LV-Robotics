@@ -42,7 +42,7 @@ were restored manually. Preserve all historical records.
    code is live, it remains an exposure until replaced/disabled; don't invoke it.
 2. After explicit deployment approval, configure MEETUP_SYNC_TOKEN with a
    locally generated random 64-character lowercase hex secret (e.g. openssl
-   rand -hex 32). Keep it out of chat, logs, GitHub, client code and shell
+   rand -hex 32). Keep it out of chat, logs, Git history, client code and shell
    history. Leave MEETUP_SYNC_APPLY unset. Deploy the reviewed index.ts and
    sync.mjs to the existing function with JWT verification enabled.
    No project creation or schema modification is needed for preview.
@@ -57,17 +57,21 @@ were restored manually. Preserve all historical records.
    one apply request and repeat preview: new IDs should be present, eligible
    should be zero on the second run, and the archive unchanged. Check actual
    database counts and site. Do not create a fake public event for testing.
-5. In existing project Vault, store the matching token as lv_meetup_sync_token
-   and the legacy anon JWT as lv_meetup_gateway_jwt. Check extensions and
-   review schedule-meetup-sync.sql before running. It replaces the named job
-   with a six-hour cadence. Never store a service-role key in cron. If a legacy
-   cron command contained a service-role secret, assess exposure and rotate
-   only with owner approval. Do not output cron commands or raw HTTP headers.
-6. Confirm an actual scheduled HTTP response (cron SQL success only means
-   queued). Review the safe response body for ok/inserted/review and database
-   counts. Review events needing attention in Meetup and the admin dashboard.
-   No automated cancellation edits or alert delivery is included in this PR;
-   until configured monitoring exists, review the function responses manually.
-   To stop scheduled writes, pause the cron job and unset MEETUP_SYNC_APPLY.
-
-The server-only secret and deployment/cron activation are not included in CI.
+5. Keep the legacy Supabase Cron job paused. Supabase documents that
+   pg_net queued request headers can be read by database roles, even when
+   retrieved from Vault. Do not use pg_net to transmit the sync token.
+   https://supabase.com/kb/troubleshooting/database-roles-can-read-request-headers-queued-by-pg_net-ad6357
+   If the legacy cron command contained a service-role secret, assess
+   exposure and rotate only with owner approval; never print the command.
+6. The existing GitHub Actions repository may run preview only. Configure
+   repository Actions secrets LV_MEETUP_SYNC_TOKEN (same local token) and
+   LV_MEETUP_GATEWAY_ANON_JWT (legacy public anon JWT, correct project).
+   Do not use a service-role key. Run Meetup Autopilot (preview only) manually
+   on main; inspect the sanitized output, must be mode=preview, inserted=0.
+   Set repository Actions variable LV_MEETUP_PREVIEW_ENABLED=true only
+   after manual proof; schedule runs every six hours at minute 17 UTC.
+   Unset the variable to stop scheduled invocations. Keep Edge apply disabled.
+   No automatic apply path exists in this workflow. A genuine future event
+   and explicit apply approval remain mandatory before automatic imports.
+   GitHub may delay scheduled jobs or disable schedules on inactive public
+   repositories; check actual workflow runs, not just cron syntax.
