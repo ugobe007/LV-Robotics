@@ -28,6 +28,24 @@
     const ownProfile=row&&typeof row.first_name==="string"&&typeof row.last_name==="string"?{first:row.first_name,last:row.last_name,createdAt:row.created_at}:null;
     return {state,email:user.email,isAdmin,...(ownProfile?{profile:ownProfile}:{})};
   }
+  async function newsletterPreference(client) {
+    const user=await verifiedUser(client);
+    const result=await client.from("newsletter_preferences").select("user_id,subscribed,email_at_consent").eq("user_id",user.id).maybeSingle();
+    if(result.error || (result.data && (result.data.user_id!==user.id || typeof result.data.subscribed!=="boolean" || result.data.email_at_consent!==user.email.trim().toLowerCase())))throw Error("newsletter_unavailable");
+    return {userId:user.id,exists:!!result.data,subscribed:result.data?.subscribed===true};
+  }
+  async function saveNewsletter(client,subscribe,expectedUserId) {
+    if(typeof subscribe!=="boolean")throw Error("invalid_preference");
+    const before=await newsletterPreference(client);
+    if(before.userId!==expectedUserId)throw Error("identity_changed");
+    if(before.subscribed===subscribe)return before;
+    const table=client.from("newsletter_preferences");
+    const result=before.exists?await table.update({subscribed:subscribe}).eq("user_id",before.userId):await table.insert({user_id:before.userId,subscribed:subscribe});
+    if(result.error)throw Error("newsletter_save_failed");
+    const after=await newsletterPreference(client);
+    if(after.userId!==expectedUserId||after.subscribed!==subscribe)throw Error("newsletter_not_confirmed");
+    return after;
+  }
   async function enrollmentReady(client) {
     try { const r=await client.rpc("lv_open_enrollment_ready"); return !r.error&&r.data===true; }
     catch { return false; }
@@ -124,8 +142,34 @@
     try {client=sdk.createClient(PROJECT,ANON,{auth:{flowType:"pkce",detectSessionInUrl:true}});}
     catch {status.textContent="Account service unavailable. Please contact LV Robotics.";return;}
     let revision=0, busy=false, open=false;
+    const newsletterStatus=doc.getElementById("mc-newsletter-status");
+    const newsletterControls=doc.getElementById("mc-newsletter-controls");
+    const subscribeButton=doc.getElementById("mc-subscribe"), unsubscribeButton=doc.getElementById("mc-unsubscribe");
+    let newsletterUser=null;
+    function clearNewsletter(message="Sign in with a verified email to manage your subscription.") {
+      newsletterUser=null;newsletterControls.hidden=true;subscribeButton.disabled=true;unsubscribeButton.disabled=true;newsletterStatus.textContent=message;
+    }
+    async function loadNewsletter(id) {
+      clearNewsletter("Checking newsletter preference…");
+      try {
+        const pref=await newsletterPreference(client);
+        if(id!==revision||busy)return;
+        newsletterUser=pref.userId;newsletterControls.hidden=false;
+        subscribeButton.disabled=pref.subscribed;unsubscribeButton.disabled=!pref.subscribed;
+        newsletterStatus.textContent=pref.subscribed?"Subscribed on LV Robotics. Delivery is subject to your email provider unsubscribe preferences.":"Not subscribed.";
+      } catch {if(id===revision&&!busy)clearNewsletter("Newsletter preferences are not available yet. Please try again later.");}
+    }
+    for(const [button,choice] of [[subscribeButton,true],[unsubscribeButton,false]])button.addEventListener("click",async()=>{
+      if(busy||!newsletterUser||button.disabled)return;
+      const owner=newsletterUser;busy=true;const id=++revision;
+      clearNewsletter("Saving your preference…");logout.disabled=true;
+      let saved=false;
+      try {await saveNewsletter(client,choice,owner);saved=true;}catch {}
+      busy=false;await refresh();
+      if(!saved&&newsletterUser===owner&&id+1===revision)newsletterStatus.textContent="Preference change was not confirmed. Check your subscription before retrying.";
+    });
     const render = (result,message) => {
-      detail.textContent="";dashboard.hidden=true;memberName.textContent="";memberSince.textContent="";profileEdit.reset();profileFields.disabled=true;
+      clearNewsletter();detail.textContent="";dashboard.hidden=true;memberName.textContent="";memberSince.textContent="";profileEdit.reset();profileFields.disabled=true;
       enrollment.hidden=true;enrollFields.disabled=true;reviewPanel.hidden=true;reviewList.replaceChildren();reviewStatus.textContent="";
       const signedOut=result.state==="signed_out";
       form.hidden=!signedOut;
@@ -144,6 +188,7 @@
         return;
       }
       detail.textContent=result.email||"";
+      if(result.email&&!busy)void loadNewsletter(revision);
       status.textContent={
         pending:"Membership activation is not confirmed yet. Contact LV Robotics if this persists.",
         approved:"You are an LV Robotics member. CES letters still require individual review.",
@@ -164,7 +209,7 @@
       if(result.isAdmin&&!busy&&open){reviewPanel.hidden=false;void loadReviews(revision);}
     };
     function clearPrivate() {
-      detail.textContent="";dashboard.hidden=true;memberName.textContent="";memberSince.textContent="";profileEdit.reset();profileFields.disabled=true;enrollment.hidden=true;enrollFields.disabled=true;reviewPanel.hidden=true;reviewList.replaceChildren();
+      clearNewsletter();detail.textContent="";dashboard.hidden=true;memberName.textContent="";memberSince.textContent="";profileEdit.reset();profileFields.disabled=true;enrollment.hidden=true;enrollFields.disabled=true;reviewPanel.hidden=true;reviewList.replaceChildren();
     }
     async function loadReviews(id) {
       reviewStatus.textContent="Loading applications…";
@@ -266,9 +311,10 @@
     });
     refresh();
   }
-  if(typeof module==="object"&&module.exports)module.exports={inspectAccount,passwordSignIn,submitEnrollment,requireAdmin,listApplications,reviewApplication,enrollmentReady,registerAccount,updateOwnProfile};
+  if(typeof module==="object"&&module.exports)module.exports={inspectAccount,passwordSignIn,submitEnrollment,requireAdmin,listApplications,reviewApplication,enrollmentReady,registerAccount,updateOwnProfile,newsletterPreference,saveNewsletter};
   if(root.document)root.document.addEventListener("DOMContentLoaded",()=>mount(root.document,root.supabase));
 })(typeof window==="undefined"?globalThis:window);
+
 
 
 
