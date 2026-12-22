@@ -1,4 +1,6 @@
-# LV Robotics Meetup recovery — audit and cutover gate (2026-12-21)
+# LV Robotics Meetup recovery — historical audit (2026-12-21)
+
+**Superseded destination decision:** The owner subsequently audited the original project `ubanpswucfkdvixityoe`, retained it as authoritative, secured its event write policies, and manually restored the three missing events. The owner reported 18 total events and 3 linked IDs. No cutover to `tzitghqmrmsxddysxhvc` is planned. Follow `MEETUP-SYNC-SETUP.md` for the current activation gates; the earlier destination plan below is retained as historical evidence.
 
 ## Verified public event restoration (website only)
 
