@@ -37,10 +37,10 @@ test("existing password sign-in still works",async()=>{
   await vm.runInContext(main.slice(start,end)+"\n signInWithPassword()",ctx);
   assert.deepEqual(calls,["signIn","close"]);assert.match(alerts[0],/Welcome back/);
 });
-test("join path is honest, no disabled legacy form or personal collection",()=>{
+test("join path offers self enrollment without collecting personal data",()=>{
   const m=read("membership.html");
-  assert.match(m,/Online signup is temporarily unavailable/);
-  assert.match(m,/Prepare membership request/);
+  assert.match(m,/No invitation or join code required/);
+  assert.match(m,/Open Member Center/);
   assert.match(m,/https:\/\/www.meetup.com\/las-vegas-robotics-meetup\//);
   assert.doesNotMatch(m,/<form|<script|type="password"|type="tel"/);
 });
@@ -52,16 +52,18 @@ test("Member Center links and review boundary",()=>{
   for(const f of ["index.html","community.html","membership.html"]) assert.match(read(f),/href="members.html(?:#account)?"/);
   assert.match(read("Dockerfile"),/COPY members.html/);
 });
-const {inspectAccount,passwordSignIn,submitEnrollment,reviewApplication,listApplications}=require("../js/member-account.js");
+const {inspectAccount,passwordSignIn,submitEnrollment,reviewApplication,listApplications,registerAccount,enrollmentReady}=require("../js/member-account.js");
 const confirmed={id:"u1",email:"fixture@example.invalid",email_confirmed_at:"2026-01-01",is_anonymous:false};
-function account({session=true,user=confirmed,authError=null,rows=[],profileError=null,signInError=null,approvals=[],approvalError=null,admin=[],writeError=null}={}){
+function account({session=true,user=confirmed,authError=null,rows=[],profileError=null,signInError=null,approvals=[],approvalError=null,admin=[],writeError=null,ready=true,signupError=null,signupSession=null}={}){
   const calls=[];
   return {calls,client:{
+    rpc:async name=>{calls.push(["rpc",name]);return {data:ready};},
     auth:{
       getSession:async()=>{calls.push("session");return {data:{session:session?{}:null}};},
       getUser:async()=>{calls.push("verified_user");return {data:{user},error:authError};},
       signInWithPassword:async({email,password})=>{calls.push(["signin",email,password]);return {data:{session:{}},error:signInError};},
-      signUp:async()=>{throw Error("signup forbidden");}
+      signUp:async args=>{calls.push(["signup",args]);return {data:{session:signupSession},error:signupError};},
+      signOut:async()=>{calls.push("signout");return {};}
     },
     from:table=>{
       calls.push(table);
@@ -73,7 +75,7 @@ function account({session=true,user=confirmed,authError=null,rows=[],profileErro
           in:()=>({limit:async()=>response()})
         };},
         insert:payload=>{calls.push(["insert",payload]);return {select:()=>({single:async()=>{
-          if(!writeError)rows.push({user_id:payload.user_id});return {data:{user_id:payload.user_id},error:writeError};
+          if(!writeError){rows.push({user_id:payload.user_id});approvals.push({user_id:payload.user_id,decision:"approved"});}return {data:{user_id:payload.user_id},error:writeError};
         }})};},
         upsert:(payload,options)=>{calls.push(["upsert",payload,options]);return {select:()=>({single:async()=>({data:{user_id:payload.user_id,decision:payload.decision},error:writeError})})};}
       };
@@ -108,7 +110,7 @@ test("unavailable, orphaned or malformed approval ledger keeps enrollment closed
   }
 });
 test("application derives identity from server and writes only minimal profile",async()=>{
-  const x=account();assert.equal((await submitEnrollment(x.client," First ","Last",true)).state,"pending");
+  const x=account();assert.equal((await submitEnrollment(x.client," First ","Last",true)).state,"approved");
   const write=x.calls.find(c=>Array.isArray(c)&&c[0]==="insert");
   assert.deepEqual(write[1],{user_id:"u1",first_name:"First",last_name:"Last",email:confirmed.email,privacy_consent:true,email_consent:false});
   await assert.rejects(submitEnrollment(x.client,"First","Last",true));
@@ -125,16 +127,16 @@ test("review queue and decision are admin-only",async()=>{
   const y=account({admin:[{role:"super_admin"}],rows:[{user_id:"u2",first_name:"A",last_name:"B",email:"fixture2@example.invalid"}]});
   assert.equal((await listApplications(y.client))[0].decision,"pending");
   assert.equal((await reviewApplication(y.client,"u2","approved")).decision,"approved");
-  assert.deepEqual(y.calls.find(c=>Array.isArray(c)&&c[0]==="upsert")[1],{user_id:"u2",decision:"approved",reviewer_id:"u1"});
+  assert.deepEqual(y.calls.find(c=>Array.isArray(c)&&c[0]==="upsert")[1],{user_id:"u2",decision:"approved",reviewer_id:"u1",decision_source:"administrator"});
 });
 test("password sign-in cannot create accounts",async()=>{
   const x=account({signInError:{message:"denied"}});await assert.rejects(passwordSignIn(x.client,"fixture@example.invalid","fixture-password"));assert.equal(x.calls.length,1);
   const y=account();assert.equal((await passwordSignIn(y.client,"  fixture@example.invalid  ","fixture-password")).state,"profile_missing");assert.equal(y.calls[0][1],"fixture@example.invalid");
 });
-test("public key consistent, no automatic signup, decision separate, manual activation SQL locked",()=>{
+test("public key consistent, explicit signup, decision separate, manual activation SQL locked",()=>{
   const script=read("js/member-account.js"),main=read("js/main.js"),sql=read("supabase/member-enrollment-activation.sql");
   const key=main.match(/const SUPABASE_ANON_KEY = '([^']+)'/)[1];
-  assert.ok(script.includes(key));assert.doesNotMatch(script,/\.signUp\(|\.delete\(|service_role/);
+  assert.ok(script.includes(key));assert.doesNotMatch(script,/\.delete\(|service_role/);assert.match(script,/client.auth.signUp\(/);
   assert.match(script,/detail.textContent/);
   assert.match(sql,/ALTER TABLE public.member_approvals ENABLE ROW LEVEL SECURITY/);
   assert.match(sql,/REVOKE ALL ON TABLE public.member_approvals FROM PUBLIC, anon, authenticated/);
@@ -144,4 +146,36 @@ test("public key consistent, no automatic signup, decision separate, manual acti
   assert.match(sql,/reviewer_id=\(select auth.uid\(\)\)/);
   assert.doesNotMatch(sql,/SECURITY DEFINER/);
   assert.match(read("members.html"),/<form id="mc-enrollment" method="post" hidden><fieldset disabled>/);
+});
+
+
+test("signup is explicit, gated, requires a strong password and canonical confirmation redirect",async()=>{
+  const x=account({ready:false});
+  assert.equal(await enrollmentReady(x.client),false);
+  await assert.rejects(registerAccount(x.client,"fixture@example.invalid","fixture-password"));
+  await assert.rejects(submitEnrollment(x.client,"First","Last",true));
+  assert.ok(!x.calls.some(c=>Array.isArray(c)&&["signup","insert"].includes(c[0])));
+  const y=account();
+  await assert.rejects(registerAccount(y.client,"fixture@example.invalid","short"));
+  assert.equal(await registerAccount(y.client," fixture@example.invalid ","fixture-password"),true);
+  assert.deepEqual(y.calls.find(c=>Array.isArray(c)&&c[0]==="signup")[1],{email:"fixture@example.invalid",password:"fixture-password",options:{emailRedirectTo:"https://www.lvrobotics.org/members.html"}});
+  assert.ok(!y.calls.some(c=>Array.isArray(c)&&c[0]==="insert"));
+});
+test("unexpected auto-confirmation session is signed out and registration fails closed",async()=>{
+  const x=account({signupSession:{}});
+  await assert.rejects(registerAccount(x.client,"fixture@example.invalid","fixture-password"));
+  assert.ok(x.calls.includes("signout"));
+  const y=account({signupError:{message:"denied"}});
+  await assert.rejects(registerAccount(y.client,"fixture@example.invalid","fixture-password"));
+});
+test("automatic approval is private, atomically generated by database trigger, not a client upsert",()=>{
+  const sql=read("supabase/open-enrollment-activation.sql");
+  assert.match(sql,/CREATE SCHEMA lv_membership_private/);
+  assert.match(sql,/SECURITY DEFINER SET search_path=''/);
+  assert.match(sql,/REVOKE ALL ON FUNCTION lv_membership_private.auto_enroll\(\) FROM PUBLIC, anon, authenticated/);
+  assert.match(sql,/auth.uid\(\) IS DISTINCT FROM NEW.user_id/);
+  assert.match(sql,/u.email_confirmed_at IS NOT NULL/);
+  assert.match(sql,/VALUES\(NEW.user_id,'approved','automatic',NULL\)/);
+  assert.match(sql,/AFTER INSERT ON public.members/);
+  assert.match(sql,/decision_source='administrator' AND reviewer_id=\(select auth.uid\(\)\)/);
 });

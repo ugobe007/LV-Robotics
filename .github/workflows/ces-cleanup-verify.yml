@@ -12,6 +12,7 @@ on:
       - 'js/member-account.js'
       - 'supabase/MEMBER-CENTER-ACTIVATION.md'
       - 'supabase/member-enrollment-activation.sql'
+      - 'supabase/open-enrollment-activation.sql'
       - 'tests/member-center.test.cjs'
       - 'css/concept-b.css'
       - 'css/home-live.css'
@@ -142,7 +143,7 @@ jobs:
                   assert page.locator(".mc-ces").bounding_box()["x"] >= 0
                   page.screenshot(path=f"ces-screenshots/member-center-{width}.png",full_page=True,animations="disabled")
                   page.goto("http://127.0.0.1:8080/membership.html")
-                  expect(page.get_by_role("link",name="Prepare membership request")).to_be_visible()
+                  expect(page.get_by_role("link",name="Open Member Center")).to_be_visible()
                   assert page.locator("form").count()==0
                   assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
                   page.screenshot(path=f"ces-screenshots/join-{width}.png",full_page=True,animations="disabled")
@@ -150,11 +151,16 @@ jobs:
                   # SDK-present regression: mocked verified account, no real authentication calls.
                   page = browser.new_page(viewport={"width":width,"height":900}, reduced_motion="reduce")
                   page.route("https://**/*", lambda route: route.abort())
-                  page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0", lambda route: route.fulfill(content_type="application/javascript",body="""let signed=false,applied=false;window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:signed?{}:null}}),getUser:async()=>({data:{user:{id:'fixture',email:'example@example.invalid',email_confirmed_at:'2026-01-01',is_anonymous:false}}}),signInWithPassword:async()=>{signed=true;return {data:{session:{}}}},signOut:async()=>{signed=false;return {}},onAuthStateChange:()=>({})},from:table=>({select:()=>({eq:()=>({limit:async()=>({data:table==='members'&&applied?[{user_id:'fixture'}]:[]})})}),insert:payload=>({select:()=>({single:async()=>{if(table!=='members'||payload.user_id!=='fixture'||payload.privacy_consent!==true)throw Error('unexpected insert');applied=true;return {data:{user_id:'fixture'}}}})})})})}"""))
+                  page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0", lambda route: route.fulfill(content_type="application/javascript",body="""let signed=false,applied=false;window.supabase={createClient:()=>({rpc:async()=>({data:true}),auth:{signUp:async()=>({data:{session:null}}),getSession:async()=>({data:{session:signed?{}:null}}),getUser:async()=>({data:{user:{id:'fixture',email:'example@example.invalid',email_confirmed_at:'2026-01-01',is_anonymous:false}}}),signInWithPassword:async()=>{signed=true;return {data:{session:{}}}},signOut:async()=>{signed=false;return {}},onAuthStateChange:()=>({})},from:table=>({select:()=>({eq:()=>({limit:async()=>({data:applied?(table==='members'?[{user_id:'fixture'}]:table==='member_approvals'?[{user_id:'fixture',decision:'approved'}]:[]):[]})})}),insert:payload=>({select:()=>({single:async()=>{if(table!=='members'||payload.user_id!=='fixture'||payload.privacy_consent!==true)throw Error('unexpected insert');applied=true;return {data:{user_id:'fixture'}}}})})})})}"""))
                   page.goto("http://127.0.0.1:8080/members.html")
                   expect(page.get_by_role("button",name="Sign in")).to_be_enabled()
+                  expect(page.get_by_role("button",name="Create account")).to_be_enabled()
+                  page.get_by_label("New account email").fill("example@example.invalid")
+                  page.get_by_label("Choose a password (12 or more characters)").fill("fixture-password")
+                  page.get_by_role("button",name="Create account").click()
+                  expect(page.locator("#mc-signup-status")).to_contain_text("check your email")
                   page.get_by_label("Email address").fill("example@example.invalid")
-                  page.get_by_label("Password").fill("fixture-password")
+                  page.get_by_label("Password",exact=True).fill("fixture-password")
                   page.get_by_role("button",name="Sign in").click()
                   expect(page.locator("#mc-account-status")).to_contain_text("No member profile is linked")
                   expect(page.locator("#mc-account-detail")).to_have_text("example@example.invalid")
@@ -162,8 +168,8 @@ jobs:
                   page.get_by_label("First name").fill("Fixture")
                   page.get_by_label("Last name").fill("Member")
                   page.locator("#mc-enrollment-consent").check()
-                  page.get_by_role("button",name="Submit membership request").click()
-                  expect(page.locator("#mc-account-status")).to_contain_text("awaiting administrator review")
+                  page.get_by_role("button",name="Become a member").click()
+                  expect(page.locator("#mc-account-status")).to_contain_text("You are an LV Robotics member")
                   expect(page.locator("#mc-enrollment")).to_be_hidden()
                   assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
                   page.get_by_role("button",name="Sign out").click()
@@ -436,6 +442,7 @@ jobs:
       - name: Cleanup
         if: always()
         run: docker rm -f lv-ces-verify || true
+
 
 
 
