@@ -100,13 +100,14 @@ try:
                             const img=document.createElement('img');
                             img.src='images/community-collection/student-robot.webp';
                             img.alt='Test robotics photo';
+                            img.className='post-thumbnail';
                             media.append(img);card.append(media);return card;
                         }));
                     }""")
                     tiles=page.locator(".bulletin-posts .post-media img")
                     for img in tiles.all():
                         verify_photo(img,width)
-                        assert img.bounding_box()["height"]<=160.5
+                        assert img.bounding_box()["height"]<=145.5
                     if width>850:
                         boxes=[img.bounding_box() for img in tiles.all()]
                         assert boxes[0]["x"]<boxes[1]["x"]<boxes[2]["x"]
