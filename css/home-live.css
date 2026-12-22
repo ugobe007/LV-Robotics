@@ -37,3 +37,5 @@
  .lv-photo-count{margin-right:auto;}
  .lv-headlines-header{align-items:start;flex-direction:column;gap:6px;}
 }
+
+@media(min-width:1100px){.lv-home-carousel{min-height:0;}.lv-home-carousel img{min-height:0;min-width:0;}}

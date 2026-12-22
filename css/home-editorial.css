@@ -134,3 +134,7 @@ body.lv-editorial-home {
  .lv-home-discovery,.lv-programs{grid-template-columns:minmax(0,1fr);gap:12px;}
 }
 @media(prefers-reduced-motion:reduce){.lv-editorial-home *, .lv-editorial-home *::before,.lv-editorial-home *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;}}
+
+/* Desktop news stays closer to the first viewport; mobile metric labels never split words. */
+@media(min-width:1100px){.lv-home-hero-grid{height:clamp(460px,37vw,510px);}}
+@media(max-width:560px){.lv-editorial-home .stats-band .stat{flex-direction:column;align-items:flex-start;gap:5px;}.lv-editorial-home .stats-band .stat-label{overflow-wrap:normal;word-break:normal;}.lv-home-button{font-size:.82rem;padding:10px;gap:8px;}}
