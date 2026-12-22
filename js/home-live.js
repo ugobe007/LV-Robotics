@@ -2,7 +2,7 @@
 (function(root){
  'use strict';
  const photos = [
-   {src:'images/hero/robot-vegas.jpg',alt:'Concept image of a robot against the illuminated Las Vegas Strip',caption:'Robotics meets Las Vegas · illustrative image',position:'center 44%'},
+   {src:'images/editorial/valkyrie.jpg',alt:'NASA Valkyrie humanoid robot in a dark blue studio',caption:'NASA Valkyrie · NASA / Stafford, Blair, Geeseman, 2013',position:'center',fit:'contain'},
    {src:'images/community-collection/humanoid-demo.webp',alt:'Two people examining a humanoid robot with exposed components',caption:'Getting hands-on with humanoid robotics.',position:'center',fit:'contain'},
    {src:'images/hero/gxo-apollo-hero.png',alt:'A humanoid robot carrying a cardboard box in a warehouse',caption:'Robots at work: warehouse automation.',position:'center'},
    {src:'images/hero/unitree-running.jpg',alt:'Two humanoid robots running across an outdoor crosswalk',caption:'Humanoid robots in motion.',position:'center'},
