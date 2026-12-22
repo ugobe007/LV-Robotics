@@ -30,3 +30,23 @@
 .mc-footer{display:flex;flex-wrap:wrap;gap:1rem;border-top:1px solid #294337;padding:20px 0 36px;color:#b9cfc0}
 .lv-member-center a:focus-visible{outline:2px solid #f5b73d;outline-offset:4px}
 @media(max-width:720px){.lv-member-center main,.mc-footer{width:calc(100% - 32px)}.lv-member-center main{padding-top:12px}.mc-hero,.mc-ces,.mc-grid{grid-template-columns:1fr}.mc-hero{gap:24px;padding-bottom:28px}.mc-ces{padding:20px;gap:20px}.mc-checklist{border-left:0;border-top:1px solid #345246;padding:20px 0 0}.mc-actions>a{width:100%;text-align:center}}
+
+
+/* Member account and clear, low-data onboarding, matching Concept B. */
+.lv-concept-b .mc-account{display:grid;grid-template-columns:1.15fr .85fr;gap:32px;padding:28px;margin:0 0 28px;border:1px solid var(--lv-line);background:var(--lv-soft);color:var(--lv-ink);border-radius:4px;scroll-margin-top:20px}
+.mc-account h2{font-size:clamp(1.5rem,4vw,2.15rem);margin:0 0 .6rem;line-height:1.15}
+.mc-account p,.mc-join-grid p{color:var(--lv-muted);line-height:1.6;margin:.55rem 0}
+.mc-account-help{border-left:1px solid var(--lv-line);padding-left:26px}
+.mc-account-help a{display:block;width:fit-content;margin-top:12px;color:var(--lv-green)}
+.mc-account fieldset{display:grid;gap:8px;border:0;padding:0;min-width:0;margin:18px 0}
+.mc-account label{font-size:.9rem;font-weight:700}
+.mc-account input{width:100%;min-width:0;border:1px solid var(--lv-line);border-radius:4px;background:#fff;color:var(--lv-ink);padding:12px;font:inherit}
+.mc-account button{font:inherit;font-weight:800;cursor:pointer;border:1px solid transparent;text-align:center;width:fit-content}
+.mc-account button:disabled{cursor:wait;opacity:.6}
+.mc-account [hidden]{display:none!important}
+.mc-account :is(input,button):focus-visible{outline:3px solid var(--lv-green);outline-offset:2px}
+#mc-account-detail{overflow-wrap:anywhere;font-weight:700}
+.mc-join-grid article{display:flex;flex-direction:column;align-items:flex-start;gap:.45rem;padding:22px;border:1px solid var(--lv-line);background:var(--lv-soft);border-radius:4px}
+.mc-join-grid article .mc-primary{display:inline-block;background:var(--lv-electric);color:var(--lv-navy);padding:.75rem 1rem;margin-top:auto;border:0;font-weight:800}
+.mc-join-grid .mc-note{font-size:.85rem}
+@media(max-width:720px){.lv-concept-b .mc-account{grid-template-columns:1fr;padding:20px;gap:20px}.mc-account-help{border-left:0;border-top:1px solid var(--lv-line);padding:18px 0 0}.mc-account button{width:100%}}
