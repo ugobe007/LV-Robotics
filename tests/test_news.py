@@ -36,6 +36,29 @@ class NewsTests(unittest.TestCase):
             self.assertIn("DRAFT",(p/"linkedin-draft.txt").read_text())
             x=json.loads((p/"x-drafts.json").read_text());self.assertEqual(x["status"],"review_required")
             self.assertLessEqual(len(x["posts"][0].rsplit(" ",1)[0])+24,280)
+    def test_resend_broadcast_review_only(self):
+        article={"title":"Robot & <script>alert(1)</script>","source":source[0],"url":"https://www.therobotreport.com/story","published_at":"2026-12-20T12:00:00Z"}
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)
+            m.drafts({"articles":[article]},p,now)
+            body=(p/"resend-broadcast.html").read_text()
+            self.assertIn("{{{RESEND_UNSUBSCRIBE_URL}}}",body)
+            self.assertIn("EDITORIAL DRAFT",body)
+            self.assertIn("valid organizational mailing address",body)
+            self.assertIn("&lt;script&gt;",body)
+            self.assertNotIn("<script>",body)
+            manifest=json.loads((p/"editorial-review.json").read_text())
+            self.assertFalse(manifest["resend"]["send"])
+            self.assertTrue(manifest["resend"]["requires_manual_import"])
+            self.assertNotIn("segment_id",manifest["resend"])
+            m.drafts({"articles":[]},p,now)
+            self.assertFalse((p/"resend-broadcast.html").exists())
+            self.assertIsNone(json.loads((p/"editorial-review.json").read_text())["resend"])
+    def test_resend_rejects_unapproved_publisher(self):
+        article={"title":"Bad link","source":source[0],"url":"https://example.test/","published_at":"2026-12-20T12:00:00Z"}
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaises(ValueError):
+                m.resend_preview([article],Path(d),now)
     def test_public_nav_and_routing(self):
         for f in ["index.html","about.html","contact.html","community.html","sponsorship.html","membership.html","robots.html","vision.html","event.html","hackathon.html"]:
             content=(ROOT/f).read_text()

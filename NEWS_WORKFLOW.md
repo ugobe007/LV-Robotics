@@ -21,3 +21,17 @@ Review the candidate and screenshots on the CES cleanup PR; the first published 
 
 The script intentionally uses only public RSS and the Python standard library; test fixtures are synthetic and not public records. Run `python3 tests/test_news.py` and `python3 tests/test_research_pages.py`.
 
+
+## THE NEWSROOM — Resend (not Mailchimp)
+The Monday collector and manual weekly dispatch now include an email-compatible `resend-broadcast.html` draft, plus the existing Markdown newsletter, LinkedIn copy, X drafts, and review manifest. The HTML contains escaped publisher metadata, real publisher links, an original-analysis placeholder, and Resend's unsubscribe variable. It is held entirely when there are no eligible reviewed articles. The manifest exposes the proposed subject and explicitly states `send: false`. No API key, contact data, sender, segment ID, API call, or send capability is present in CI. The editorial artifacts are not copied into the website.
+
+One-time owner setup (separate from merge):
+1. In Resend, confirm account-wide marketing contact usage and current plan. Make an LV Robotics-specific segment of explicitly opted-in subscribers. Do not add the Meetup roster or auth users by default; honor any existing unsubscribe/suppression. Do not modify the existing ReadyForRobots authentication SMTP key or sender.
+2. Confirm a verified newsletter sender and an authorized physical mailing address. Prefer an LV Robotics sending domain when DNS access is restored; no new domain changes in this PR.
+3. In GitHub Actions > Daily robotics news review, use Run workflow on main with weekly enabled. Download daily-news-review. If `hold_no_stories`, do not import/send. Review the manifest, source links, and add accurate original commentary.
+4. In Resend > Broadcasts create a draft using the code editor and paste the HTML. Set the subject from the manifest, select only the approved segment, fill in the mailing address, remove the draft notice only after approval, and check the native unsubscribe link in preview/test. Do not send without explicit owner approval. Alternatively use the visual editor with the text draft and native unsubscribe component. No automatic remote draft creation is configured.
+5. Review LinkedIn and X separately, then copy approved text manually into each platform. Do not post the DRAFT marker. Keep the final review record in private editorial storage, not public news feed.
+
+References: https://resend.com/docs/api-reference/broadcasts/create-broadcast and https://resend.com/guides/email/send-newsletter-from-your-own-domain
+
+The website does not claim newsletter signup is available yet. A separate consented subscription path, live Resend segment setup and delivery/unsubscribe test are subsequent activation steps.
