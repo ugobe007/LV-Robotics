@@ -64,3 +64,37 @@ After applying, verify grants and policies in SQL Editor, then use approved
 real accounts to verify owner application, cross-account denial, administrator
 approval and status after reload. Do not use strangers' credentials or fake
 public members. No temporary database or deployment is implied.
+
+
+## Open enrollment — owner-approved next phase
+No invitation or special join code. Email/password signup uses the exact
+canonical www.lvrobotics.org/members.html confirmation redirect and PKCE.
+A verified account submits its own name and consent. A private trigger verifies
+the current Auth identity and records an automatic approval atomically; no
+ordinary user can write the decision ledger. Admin overrides have distinct
+administrator provenance. No automatic CES letters or email marketing.
+Deletion of a profile still removes its decision; deactivation is not a ban.
+
+Rollout (manual only, no changes on merge):
+1. Keep public Auth signup disabled. Verify Confirm email ON, anonymous login OFF,
+   Email provider ON, password minimum >=12, rate limits, and the intended
+   privacy disclosure. Configure and actually test custom SMTP with an
+   owner-controlled external address; confirm domain and exact HTTPS redirect.
+   Review signup abuse controls and public community posting/storage policies
+   before opening. If CAPTCHA is enabled this page needs explicit token
+   integration before enabling signup; do not disable protection to bypass it.
+2. Run `open-enrollment-activation.sql` only in project ubanpswucfkdvixityoe.
+   It refuses any changed zero-member/zero-approval baseline. No account import,
+   implicit confirmation, manual reviewer impersonation, or production writes
+   are performed by CI. Deploy the reviewed code after SQL verification.
+3. Verify actual RLS with distinct owner-controlled accounts; confirm automatic
+   decision source/reviewer null, no access to other profiles, no direct ledger
+   insert/update, signed-out behavior. Verify the email link's redirect and
+   confirmation, existing login, privacy consent and sign-out. No unknown account
+   credentials. Check admin override is correctly attributed. Review advisors.
+4. Only after these gates, enable documented public Auth signup for the controlled
+   smoke test and then public use. Immediately disable signup if delivery,
+   confirmation or auth boundaries fail; do not drop member profiles or ledger.
+   Supabase signup is a project-wide Auth setting: review other pages and
+   existing authenticated privileges first. Public signup does not grant CES
+   eligibility. Password recovery is still manual pending email tests.
