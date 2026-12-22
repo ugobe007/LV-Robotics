@@ -279,3 +279,13 @@ body.lv-concept-b {
  :is(.lv-page-partner-community,.lv-page-partner-companies,.lv-page-partner-educators) section .btn{max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;}
  :is(.lv-page-partner-community,.lv-page-partner-companies,.lv-page-partner-educators) section .container{min-width:0;overflow-wrap:anywhere;}
 }
+
+/* Honest email-draft inquiries; the browser never submits to a database. */
+.lv-concept-b .lv-inquiry-note,.lv-concept-b .lv-inquiry [data-inquiry-status]{color:var(--lv-ink);overflow-wrap:anywhere;line-height:1.55;}
+.lv-concept-b .lv-inquiry-note{margin:0 0 1rem;}
+.lv-concept-b .lv-inquiry-note a{color:var(--lv-green);text-decoration:underline;}
+.lv-concept-b .lv-inquiry .form-actions{display:flex;flex-wrap:wrap;gap:.75rem;}
+.lv-concept-b .lv-inquiry [data-inquiry-draft][hidden]{display:none!important;}
+.lv-concept-b .lv-inquiry [data-inquiry-status]:not(:empty){margin-top:.75rem;}
+.lv-concept-b .lv-inquiry :is(input,textarea,select){box-sizing:border-box;min-width:0;max-width:100%;}
+.lv-concept-b .lv-inquiry .btn{white-space:normal;max-width:100%;box-sizing:border-box;}

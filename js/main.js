@@ -1564,24 +1564,13 @@ function initDeclarativeActions() {
     document.querySelectorAll('[data-sponsorship-value]').forEach((el) => {
         el.addEventListener('click', () => {
             const target = document.getElementById('sponsorshipType');
-            if (target) target.value = el.dataset.sponsorshipValue || '';
+            if (target) {
+                target.value = el.dataset.sponsorshipValue || '';
+                target.dispatchEvent(new Event('change', { bubbles: true }));
+            }
         });
     });
 
-    const contactForm = document.getElementById('contactForm');
-    if (contactForm) {
-        contactForm.addEventListener('submit', function (e) {
-            e.preventDefault();
-            const msg = document.getElementById('contactMessage');
-            if (!msg) return;
-            msg.className = 'form-message success';
-            msg.textContent = 'Thanks! Your message has been recorded.';
-            this.reset();
-            setTimeout(() => {
-                msg.style.display = 'none';
-            }, 4000);
-        });
-    }
 }
 
 function requestMagicLink() {
