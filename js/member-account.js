@@ -1,21 +1,64 @@
-/* Existing-account access only. No signup, profile mutation or membership approval. */
+/* Existing confirmed accounts can apply; only verified super administrators review. */
 (function (root) {
   "use strict";
   const PROJECT = "https://ubanpswucfkdvixityoe.supabase.co";
   const ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InViYW5wc3d1Y2ZrZHZpeGl0eW9lIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4NDk2MjgsImV4cCI6MjA5NjQyNTYyOH0.KogBL-y8tq5VkAucR6WABmr6D3yLXlx1vNvRJu7FpPY";
   const verified = user => Boolean(user && user.id && user.email && user.email_confirmed_at && !user.is_anonymous);
+  async function verifiedUser(client) {
+    const identity=await client.auth.getUser();
+    if(identity.error || !verified(identity.data?.user)) throw Error("identity_unverified");
+    return identity.data.user;
+  }
   async function inspectAccount(client) {
-    const session = await client.auth.getSession();
-    if (session.error) throw Error("session_unavailable");
-    if (!session.data?.session) return {state:"signed_out"};
-    const identity = await client.auth.getUser();
-    const user = identity.data?.user;
-    if (identity.error || !verified(user)) return {state:"unverified"};
-    // RLS is the server boundary. Only request the owner's ID, not other profile fields.
-    const profile = await client.from("members").select("user_id").eq("user_id",user.id).limit(2);
-    if (profile.error || !Array.isArray(profile.data) || profile.data.length > 1 ||
-        profile.data.some(row => row.user_id !== user.id)) return {state:"profile_unavailable",email:user.email};
-    return {state:profile.data.length ? "profile_present" : "profile_missing",email:user.email};
+    const session=await client.auth.getSession();
+    if(session.error)throw Error("session_unavailable");
+    if(!session.data?.session)return {state:"signed_out"};
+    let user;
+    try{user=await verifiedUser(client);}catch{return {state:"unverified"};}
+    const profile=await client.from("members").select("user_id").eq("user_id",user.id).limit(2);
+    if(profile.error||!Array.isArray(profile.data)||profile.data.length>1||profile.data.some(r=>r.user_id!==user.id))return {state:"profile_unavailable",email:user.email};
+    const approval=await client.from("member_approvals").select("user_id,decision").eq("user_id",user.id).limit(2);
+    const ready=!approval.error&&Array.isArray(approval.data)&&approval.data.length<=1&&approval.data.every(r=>r.user_id===user.id&&["approved","declined"].includes(r.decision));
+    // Before activation or on a malformed result, fail closed.
+    if(!ready || (!profile.data.length && approval.data.length))return {state:"enrollment_unavailable",email:user.email};
+    const admin=await client.from("admin_users").select("role").eq("user_id",user.id).limit(2);
+    const isAdmin=!admin.error&&Array.isArray(admin.data)&&admin.data.length===1&&admin.data[0].role==="super_admin";
+    const state=profile.data.length?(approval.data[0]?.decision||"pending"):"profile_missing";
+    return {state,email:user.email,isAdmin};
+  }
+  async function submitEnrollment(client,first,last,consent) {
+    const user=await verifiedUser(client);
+    first=first.trim();last=last.trim();
+    if(!first||!last||first.length>80||last.length>80||consent!==true)throw Error("invalid_application");
+    const before=await inspectAccount(client);
+    if(before.state!=="profile_missing"||before.email!==user.email)throw Error("application_not_available");
+    const result=await client.from("members").insert({user_id:user.id,first_name:first,last_name:last,email:user.email,privacy_consent:true,email_consent:false}).select("user_id").single();
+    if(result.error||result.data?.user_id!==user.id)throw Error("application_not_confirmed");
+    return inspectAccount(client);
+  }
+  async function requireAdmin(client) {
+    const user=await verifiedUser(client);
+    const result=await client.from("admin_users").select("role").eq("user_id",user.id).limit(2);
+    if(result.error||result.data?.length!==1||result.data[0].role!=="super_admin")throw Error("admin_required");
+    return user;
+  }
+  async function listApplications(client) {
+    await requireAdmin(client);
+    const result=await client.from("members").select("user_id,first_name,last_name,email,created_at").order("created_at",{ascending:false}).limit(50);
+    if(result.error||!Array.isArray(result.data))throw Error("applications_unavailable");
+    if(!result.data.length)return [];
+    const ids=result.data.map(row=>row.user_id);
+    const review=await client.from("member_approvals").select("user_id,decision").in("user_id",ids).limit(50);
+    if(review.error||!Array.isArray(review.data)||review.data.some(row=>!ids.includes(row.user_id)||!["approved","declined"].includes(row.decision)))throw Error("reviews_unavailable");
+    const decisions=new Map(review.data.map(row=>[row.user_id,row.decision]));
+    return result.data.map(row=>({...row,decision:decisions.get(row.user_id)||"pending"}));
+  }
+  async function reviewApplication(client,userId,decision) {
+    if(!["approved","declined"].includes(decision)||typeof userId!=="string"||!userId)throw Error("invalid_decision");
+    const user=await requireAdmin(client);
+    const result=await client.from("member_approvals").upsert({user_id:userId,decision,reviewer_id:user.id},{onConflict:"user_id"}).select("user_id,decision").single();
+    if(result.error||result.data?.user_id!==userId||result.data?.decision!==decision)throw Error("decision_not_confirmed");
+    return result.data;
   }
   async function passwordSignIn(client, email, password) {
     const result=await client.auth.signInWithPassword({email:email.trim(),password});
@@ -31,12 +74,18 @@
     const email=doc.getElementById("mc-email");
     const password=doc.getElementById("mc-password");
     const fieldset=form.querySelector("fieldset");
+    const enrollment=doc.getElementById("mc-enrollment");
+    const enrollFields=enrollment.querySelector("fieldset");
+    const reviewPanel=doc.getElementById("mc-review");
+    const reviewList=doc.getElementById("mc-review-list");
+    const reviewStatus=doc.getElementById("mc-review-status");
     let client;
     try {client=sdk.createClient(PROJECT,ANON,{auth:{detectSessionInUrl:false}});}
     catch {status.textContent="Account service unavailable. Please contact LV Robotics.";return;}
     let revision=0, busy=false;
     const render = (result,message) => {
       detail.textContent="";
+      enrollment.hidden=true;enrollFields.disabled=true;reviewPanel.hidden=true;reviewList.replaceChildren();reviewStatus.textContent="";
       const signedOut=result.state==="signed_out";
       form.hidden=!signedOut;
       fieldset.disabled=!signedOut||busy;
@@ -52,12 +101,55 @@
       }
       detail.textContent=result.email||"";
       status.textContent={
-        profile_present:"Account confirmed. A private member profile exists; affiliation requests still require individual review.",
-        profile_missing:"Account confirmed. No member profile is linked yet. Contact LV Robotics to request onboarding.",
+        pending:"Your membership request is awaiting administrator review.",
+        approved:"Your LV Robotics membership is approved. CES letters still require individual review.",
+        declined:"Your membership request was not approved. Contact LV Robotics for assistance.",
+        enrollment_unavailable:"Account confirmed. Online enrollment has not been activated or is unavailable. Contact LV Robotics.",
+        profile_missing:"Account confirmed. No member profile is linked. Submit a membership request below.",
         profile_unavailable:"Account confirmed, but membership status could not be checked. Please contact LV Robotics.",
         unavailable:"Account service unavailable. Sign out or reload to try again."
       }[result.state]||"Account status unavailable.";
+      if(message)status.textContent=message;
+      if(result.state==="profile_missing"){enrollment.hidden=false;enrollFields.disabled=busy;}
+      if(result.isAdmin&&!busy){reviewPanel.hidden=false;void loadReviews(revision);}
     };
+    function clearPrivate() {
+      detail.textContent="";enrollment.hidden=true;enrollFields.disabled=true;reviewPanel.hidden=true;reviewList.replaceChildren();
+    }
+    async function loadReviews(id) {
+      reviewStatus.textContent="Loading applications…";
+      try {
+        const rows=await listApplications(client);
+        if(id!==revision||busy||reviewPanel.hidden)return;
+        reviewList.replaceChildren();
+        reviewStatus.textContent=rows.length?"Showing up to 50 newest applications.":"No applications yet.";
+        for(const row of rows){
+          const item=doc.createElement("li"),name=doc.createElement("strong"),info=doc.createElement("p");
+          name.textContent=row.first_name+" "+row.last_name;info.textContent=row.email+" · "+row.decision;
+          item.append(name,info);
+          for(const [decision,label] of [["approved","Approve"],["declined","Decline"]]){
+            const button=doc.createElement("button");button.type="button";button.className="mc-secondary";button.textContent=label;button.disabled=row.decision===decision;
+            button.addEventListener("click",async()=>{
+              if(busy||!root.confirm(label+" this membership request?"))return;
+              busy=true;const current=++revision;reviewList.replaceChildren();reviewStatus.textContent="Saving decision…";logout.disabled=true;
+              try{await reviewApplication(client,row.user_id,decision);busy=false;if(current===revision)await refresh();else await refresh();}
+              catch{busy=false;await refresh();if(!reviewPanel.hidden)reviewStatus.textContent="Decision was not confirmed. Reload before retrying.";}
+            });
+            item.append(button);
+          }
+          reviewList.append(item);
+        }
+      }catch{if(id===revision&&!reviewPanel.hidden)reviewStatus.textContent="Review queue unavailable.";}
+    }
+    enrollment.addEventListener("submit",async event=>{
+      event.preventDefault();if(busy||enrollment.hidden)return;
+      busy=true;enrollFields.disabled=true;logout.disabled=true;const id=++revision;
+      status.textContent="Submitting membership request…";
+      try{
+        const next=await submitEnrollment(client,doc.getElementById("mc-first-name").value,doc.getElementById("mc-last-name").value,doc.getElementById("mc-enrollment-consent").checked);
+        busy=false;enrollment.reset();if(id===revision)render(next);else await refresh();
+      }catch{busy=false;await refresh();if(!enrollment.hidden)status.textContent="Request was not confirmed. Check your status before retrying.";}
+    });
     async function refresh() {
       const id=++revision;
       try {const next=await inspectAccount(client);if(id===revision&&!busy) render(next);}
@@ -80,7 +172,7 @@
     });
     logout.addEventListener("click",async ()=>{
       if(busy)return;
-      busy=true;logout.disabled=true;detail.textContent="";status.textContent="Signing out…";const id=++revision;
+      busy=true;logout.disabled=true;clearPrivate();status.textContent="Signing out…";const id=++revision;
       try {
         const result=await client.auth.signOut({scope:"local"});
         if(result.error)throw Error("signout_failed");
@@ -90,15 +182,16 @@
     });
     client.auth.onAuthStateChange((event)=>{
       if(event==="SIGNED_OUT") {
-        ++revision;detail.textContent="";password.value="";
+        ++revision;clearPrivate();enrollment.reset();password.value="";
         if(!busy)render({state:"signed_out"});
       } else if(event==="SIGNED_IN"||event==="USER_UPDATED"||event==="TOKEN_REFRESHED") {
         // Do not call Supabase APIs inside the auth callback.
-        if(!busy) root.setTimeout(refresh,0);
+        if(!busy) {++revision;clearPrivate();root.setTimeout(refresh,0);}
       }
     });
     refresh();
   }
-  if(typeof module==="object"&&module.exports)module.exports={inspectAccount,passwordSignIn};
+  if(typeof module==="object"&&module.exports)module.exports={inspectAccount,passwordSignIn,submitEnrollment,requireAdmin,listApplications,reviewApplication};
   if(root.document)root.document.addEventListener("DOMContentLoaded",()=>mount(root.document,root.supabase));
 })(typeof window==="undefined"?globalThis:window);
+

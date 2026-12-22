@@ -42,3 +42,25 @@ No emails, profile data, credentials or personal identifying values are returned
   account after email and redirect settings are proven. Test non-admin isolation.
 - CES letters remain individually reviewed and manually issued; no public signed
   blank letter or automatic qualification claims. 
+
+
+## Enrollment phase — owner-approved activation only
+The owner's December 22 preflight showed eight Auth accounts, six confirmed,
+zero members, unique user_id/email, and a mandatory phone column. The proposed
+manual SQL member-enrollment-activation.sql keeps the existing members table,
+makes phone optional and uses a separate approval ledger. It refuses a changed
+zero-member baseline and must never run automatically on merge or deploy.
+Existing confirmed accounts can submit minimal name/email/consent requests once
+the ledger is available. No public signup, password recovery, newsletter opt-in
+or auto-issued CES letter is enabled. A verified login is not membership.
+The legacy dashboard's member count includes submitted profiles; approval count
+comes from member_approvals. The Member Center review queue lists up to 50 newest
+requests and allows explicit approval/decline only after live super-admin lookup.
+Profile deletion cascades the decision; a reapplication is pending again.
+The current ledger records the latest decision, not an immutable decision history.
+Do not run activation SQL until the owner confirms Auth email confirmation,
+signup/provider settings, intended privacy disclosure and reviews the PR.
+After applying, verify grants and policies in SQL Editor, then use approved
+real accounts to verify owner application, cross-account denial, administrator
+approval and status after reload. Do not use strangers' credentials or fake
+public members. No temporary database or deployment is implied.

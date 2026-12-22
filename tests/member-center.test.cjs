@@ -52,9 +52,9 @@ test("Member Center links and review boundary",()=>{
   for(const f of ["index.html","community.html","membership.html"]) assert.match(read(f),/href="members.html(?:#account)?"/);
   assert.match(read("Dockerfile"),/COPY members.html/);
 });
-const {inspectAccount,passwordSignIn}=require("../js/member-account.js");
+const {inspectAccount,passwordSignIn,submitEnrollment,reviewApplication,listApplications}=require("../js/member-account.js");
 const confirmed={id:"u1",email:"fixture@example.invalid",email_confirmed_at:"2026-01-01",is_anonymous:false};
-function account({session=true,user=confirmed,authError=null,rows=[],profileError=null,signInError=null}={}){
+function account({session=true,user=confirmed,authError=null,rows=[],profileError=null,signInError=null,approvals=[],approvalError=null,admin=[],writeError=null}={}){
   const calls=[];
   return {calls,client:{
     auth:{
@@ -63,7 +63,21 @@ function account({session=true,user=confirmed,authError=null,rows=[],profileErro
       signInWithPassword:async({email,password})=>{calls.push(["signin",email,password]);return {data:{session:{}},error:signInError};},
       signUp:async()=>{throw Error("signup forbidden");}
     },
-    from:table=>{calls.push(table);return {select:fields=>{calls.push(fields);return {eq:(field,id)=>{calls.push([field,id]);return {limit:async n=>{calls.push(n);return {data:rows,error:profileError};}};}};}};}
+    from:table=>{
+      calls.push(table);
+      const response=()=>({data:table==="members"?rows:table==="member_approvals"?approvals:admin,error:table==="members"?profileError:table==="member_approvals"?approvalError:null});
+      return {
+        select:fields=>{calls.push(fields);return {
+          eq:(field,id)=>{calls.push([field,id]);return {limit:async n=>{calls.push(n);return response();}};},
+          order:()=>({limit:async()=>response()}),
+          in:()=>({limit:async()=>response()})
+        };},
+        insert:payload=>{calls.push(["insert",payload]);return {select:()=>({single:async()=>{
+          if(!writeError)rows.push({user_id:payload.user_id});return {data:{user_id:payload.user_id},error:writeError};
+        }})};},
+        upsert:(payload,options)=>{calls.push(["upsert",payload,options]);return {select:()=>({single:async()=>({data:{user_id:payload.user_id,decision:payload.decision},error:writeError})})};}
+      };
+    }
   }};
 }
 test("no session means no private database read",async()=>{
@@ -74,26 +88,60 @@ test("confirmed network identity required before member lookup",async()=>{
     const x=account(opts);assert.equal((await inspectAccount(x.client)).state,"unverified");assert.deepEqual(x.calls,["session","verified_user"]);
   }
 });
-test("profile check selects only owner ID; never marks affiliation verified",async()=>{
+test("owner profile presence is pending, only separate decision approves",async()=>{
   const x=account({rows:[{user_id:"u1"}]});
-  assert.deepEqual(await inspectAccount(x.client),{state:"profile_present",email:confirmed.email});
-  assert.deepEqual(x.calls,["session","verified_user","members","user_id",["user_id","u1"],2]);
+  assert.deepEqual(await inspectAccount(x.client),{state:"pending",email:confirmed.email,isAdmin:false});
+  assert.deepEqual(x.calls.slice(0,6),["session","verified_user","members","user_id",["user_id","u1"],2]);
   assert.equal((await inspectAccount(account().client)).state,"profile_missing");
+  for(const decision of ["approved","declined"])
+    assert.equal((await inspectAccount(account({rows:[{user_id:"u1"}],approvals:[{user_id:"u1",decision}]}).client)).state,decision);
 });
 test("cross-account, duplicate and failed profile reads fail closed",async()=>{
   for(const opts of [{rows:[{user_id:"u2"}]},{rows:[{user_id:"u1"},{user_id:"u1"}]},{profileError:{message:"denied"}}]){
     assert.equal((await inspectAccount(account(opts).client)).state,"profile_unavailable");
   }
 });
+test("unavailable, orphaned or malformed approval ledger keeps enrollment closed",async()=>{
+  for(const opts of [{approvalError:{message:"missing"}},{approvals:[{user_id:"u1",decision:"approved"}]},{approvals:[{user_id:"u2",decision:"approved"}]},{approvals:[{user_id:"u1",decision:"invalid"}]}]){
+    const x=account(opts);assert.equal((await inspectAccount(x.client)).state,"enrollment_unavailable");
+    await assert.rejects(submitEnrollment(x.client,"First","Last",true));assert.ok(!x.calls.some(c=>Array.isArray(c)&&c[0]==="insert"));
+  }
+});
+test("application derives identity from server and writes only minimal profile",async()=>{
+  const x=account();assert.equal((await submitEnrollment(x.client," First ","Last",true)).state,"pending");
+  const write=x.calls.find(c=>Array.isArray(c)&&c[0]==="insert");
+  assert.deepEqual(write[1],{user_id:"u1",first_name:"First",last_name:"Last",email:confirmed.email,privacy_consent:true,email_consent:false});
+  await assert.rejects(submitEnrollment(x.client,"First","Last",true));
+  assert.equal(x.calls.filter(c=>Array.isArray(c)&&c[0]==="insert").length,1);
+});
+test("missing consent and unconfirmed account cannot submit",async()=>{
+  for(const [opts,consent] of [[{},false],[{user:{...confirmed,email_confirmed_at:null}},true]]){
+    const x=account(opts);await assert.rejects(submitEnrollment(x.client,"First","Last",consent));assert.ok(!x.calls.some(c=>Array.isArray(c)&&c[0]==="insert"));
+  }
+});
+test("review queue and decision are admin-only",async()=>{
+  const x=account();await assert.rejects(listApplications(x.client));await assert.rejects(reviewApplication(x.client,"u2","approved"));
+  assert.ok(!x.calls.some(c=>Array.isArray(c)&&c[0]==="upsert"));
+  const y=account({admin:[{role:"super_admin"}],rows:[{user_id:"u2",first_name:"A",last_name:"B",email:"fixture2@example.invalid"}]});
+  assert.equal((await listApplications(y.client))[0].decision,"pending");
+  assert.equal((await reviewApplication(y.client,"u2","approved")).decision,"approved");
+  assert.deepEqual(y.calls.find(c=>Array.isArray(c)&&c[0]==="upsert")[1],{user_id:"u2",decision:"approved",reviewer_id:"u1"});
+});
 test("password sign-in cannot create accounts",async()=>{
   const x=account({signInError:{message:"denied"}});await assert.rejects(passwordSignIn(x.client,"fixture@example.invalid","fixture-password"));assert.equal(x.calls.length,1);
   const y=account();assert.equal((await passwordSignIn(y.client,"  fixture@example.invalid  ","fixture-password")).state,"profile_missing");assert.equal(y.calls[0][1],"fixture@example.invalid");
 });
-test("member account uses same public project key as main, only read-only profile API",()=>{
-  const script=read("js/member-account.js"),main=read("js/main.js");
+test("public key consistent, no automatic signup, decision separate, manual activation SQL locked",()=>{
+  const script=read("js/member-account.js"),main=read("js/main.js"),sql=read("supabase/member-enrollment-activation.sql");
   const key=main.match(/const SUPABASE_ANON_KEY = '([^']+)'/)[1];
-  assert.ok(script.includes(key));
-  assert.match(script,/ubanpswucfkdvixityoe/);
-  assert.doesNotMatch(script,/\.signUp\(|\.insert\(|\.update\(|\.delete\(|service_role/);
+  assert.ok(script.includes(key));assert.doesNotMatch(script,/\.signUp\(|\.delete\(|service_role/);
   assert.match(script,/detail.textContent/);
+  assert.match(sql,/ALTER TABLE public.member_approvals ENABLE ROW LEVEL SECURITY/);
+  assert.match(sql,/REVOKE ALL ON TABLE public.member_approvals FROM PUBLIC, anon, authenticated/);
+  assert.match(sql,/GRANT SELECT, INSERT, UPDATE ON TABLE public.member_approvals TO authenticated/);
+  assert.match(sql,/AS RESTRICTIVE FOR INSERT TO authenticated/);
+  assert.match(sql,/Super administrators create approvals/);
+  assert.match(sql,/reviewer_id=\(select auth.uid\(\)\)/);
+  assert.doesNotMatch(sql,/SECURITY DEFINER/);
+  assert.match(read("members.html"),/<form id="mc-enrollment" method="post" hidden><fieldset disabled>/);
 });
