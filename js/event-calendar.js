@@ -53,6 +53,28 @@
     const past=events.filter(e=>eventDate(e)<now).sort((a,b)=>eventDate(b)-eventDate(a));
     return {upcoming,past};
   }
+  function localDay(time) {
+    const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(time)).map(p=>[p.type,p.value]));
+    return parts.year+'-'+parts.month+'-'+parts.day;
+  }
+  function showSaveDate(rows, now=Date.now(), day='2027-01-21') {
+    return localDay(now)<=day && !rows.some(e=>e.status==='published' && Number.isFinite(eventDate(e)) && localDay(eventDate(e))===day);
+  }
+  function eventPhoto(e){
+    const fallback=meetupId(e)==='317541729'||/humanoid/i.test(e.title)?'images/community-collection/humanoid-demo.webp':meetupId(e)==='316886110'||/production|work|automation/i.test(e.title)?'images/hero/gxo-apollo-hero.png':meetupId(e)==='316423143'?'images/hero/community.jpg':/space|lunar|sky/i.test(e.title)?'images/editorial/valkyrie.jpg':/health|medical/i.test(e.title)?'images/editorial/medical-arm.jpg':/grip|manipulation|cobot/i.test(e.title)?'images/editorial/machining.jpg':/startup|culture|frontier/i.test(e.title)?'images/community-collection/stage-talk.webp':/builders|house/i.test(e.title)?'images/community-collection/student-robot.webp':'images/community-collection/research-conversation.webp';
+    let url='';
+    if(typeof e.image_url==='string'){
+      if(/^images\/[a-z0-9_./-]+$/i.test(e.image_url)&&!e.image_url.split('/').includes('..'))url=e.image_url;
+      else {try {const u=new URL(e.image_url);if(u.protocol==='https:'&&!u.username&&!u.password)url=u.href;}catch{}}
+    }
+    return {url:url||fallback,fallback,label:url?'Event listing image':'Illustrative robotics photo'};
+  }
+  function addVisual(visual,e){
+    const photo=eventPhoto(e),img=element('img','event-image'),caption=element('span','',photo.label);
+    img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';
+    if(photo.url!==photo.fallback)img.addEventListener('error',()=>{img.src=photo.fallback;caption.textContent='Illustrative robotics photo';},{once:true});
+    img.src=photo.url;visual.append(img,caption);
+  }
   function filterPast(events, query='', year='') {
     const words=query.trim().toLowerCase().split(/\s+/).filter(Boolean);
     return events.filter(e=>{
@@ -77,14 +99,11 @@
   function link(url,cls,label) {
     const a=element('a',cls,label); a.href=url; return a;
   }
-  function upcomingCard(e) {
+  function upcomingCard(e,withPhoto=false) {
     const card=element('article','event-card');
-    const imageURL = typeof e.image_url === 'string' && (/^https:\/\//i.test(e.image_url) || /^images\//.test(e.image_url)) ? e.image_url : '';
-    if(imageURL){
-      const visual=link(detailsUrl(e),'event-visual','');
-      const img=element('img','event-image');
-      img.src=imageURL;img.alt=e.title;img.loading='lazy';
-      visual.append(img);card.classList.add('event-card-featured');card.append(visual);
+    if(withPhoto || eventPhoto(e).label==='Event listing image'){
+      const visual=link(detailsUrl(e),'event-visual','');addVisual(visual,e);
+      card.classList.add('event-card-featured');card.append(visual);
     }
     const meta=element('div','event-meta-wrap');
     const date=element('div','event-date');
@@ -98,12 +117,13 @@
       link(detailsUrl(e),'btn btn-small',id?'View on Meetup':'View details'));
     meta.append(date,details);card.append(meta);return card;
   }
-  function pastCard(e) {
+  function pastCard(e,withPhoto=false) {
     const card=link(detailsUrl(e),'past-event-card','');
     const date=element('div','past-event-date');
     date.append(element('span','m',dateText(e,{month:'short',day:'numeric'})),element('span','y',dateText(e,{year:'numeric'})));
     const body=element('div','past-event-body');
     body.append(element('h3','',e.title),element('p','past-event-meta',e.location_name||'Las Vegas, NV'));
+    if(withPhoto){const visual=element('div','lv-past-visual');addVisual(visual,e);card.append(visual);}
     card.append(date,body);
     if(e.current_attendees>0) card.append(element('span','past-event-attendees',String(e.current_attendees)+' attendees'));
     return card;
@@ -113,9 +133,12 @@
     const upcoming=document.querySelector('#events .events-grid');
     const past=document.querySelector('#past-events .past-events-grid');
     if(!upcoming || !past) return;
-    const split=partition(mergeEvents(rows));
+    const merged=mergeEvents(rows);
+    const split=partition(merged);
+    const notice=document.querySelector('[data-save-date]');
+    if(notice)notice.hidden=!showSaveDate(merged,Date.now(),notice.dataset.saveDate);
     const fullPage=!!document.getElementById('event-filters');
-    upcoming.replaceChildren(...split.upcoming.slice(0,fullPage?12:3).map(upcomingCard));
+    upcoming.replaceChildren(...split.upcoming.slice(0,fullPage?12:3).map(e=>upcomingCard(e,fullPage)));
     if(!split.upcoming.length){
       const empty=element('div','events-empty');
       empty.append(element('h3','',live?'New events coming soon':'Check Meetup for upcoming events'),
@@ -136,14 +159,14 @@
       year.value=years.includes(previousYear)?previousYear:'';
       function apply() {
         const found=filterPast(split.past,search.value,year.value);
-        past.replaceChildren(...found.map(pastCard));
+        past.replaceChildren(...found.map(e=>pastCard(e,true)));
         if(!found.length) past.append(element('p','lv-event-note','No past events match these filters.'));
         results.textContent=found.length+' of '+split.past.length+' available past events';
       }
       search.oninput=apply;year.onchange=apply;
       document.getElementById('event-reset').onclick=()=>{search.value='';year.value='';apply();search.focus();};
       filter.hidden=false;apply();
-    } else past.replaceChildren(...split.past.slice(0,3).map(pastCard));
+    } else past.replaceChildren(...split.past.slice(0,3).map(e=>pastCard(e)));
     const note=document.getElementById('event-calendar-status');
     if(note) note.textContent=live?'Event listings from our website and verified Meetup archive.':'Showing verified Meetup archive; live listings may be unavailable.';
   }
@@ -172,7 +195,7 @@
         return {rows:good.flatMap(r=>r.value.data),complete:good.length===2};
     });
   }
-  const api={archive,meetupId,mergeEvents,partition,filterPast,detailsUrl,refresh,refreshRows};
+  const api={archive,meetupId,mergeEvents,partition,filterPast,detailsUrl,showSaveDate,eventPhoto,refresh,refreshRows};
   if(typeof module!=='undefined' && module.exports)module.exports=api;
   else root.LVEventCalendar=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

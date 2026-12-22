@@ -1,5 +1,6 @@
 """Offline desktop/mobile visual regression for the supplied photos."""
 import os
+from datetime import datetime, timezone
 import threading
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
@@ -37,6 +38,7 @@ try:
         for width,height in ((1280,900),(390,844),(320,800)):
             page=browser.new_page(viewport={"width":width,"height":height},reduced_motion="reduce")
             page.route("**/*",lambda route:route.continue_() if route.request.url.startswith(origin+"/") and not route.request.url.startswith(origin+"/rfr-api/") else route.abort())
+            page.clock.install(time=datetime(2026,12,22,20,tzinfo=timezone.utc))
             page.goto(origin+"/")
             expect(page.locator("#hero-photo-count")).to_have_text("1 / 5")
             lead=page.locator(".lv-home-carousel img")
@@ -56,6 +58,24 @@ try:
             page.locator("#hero-photo-next").click()
             expect(page.locator("#hero-photo-count")).to_have_text("3 / 5")
             verify_photo(page.locator(".lv-home-carousel img"),width,"cover")
+            directory=page.locator(".lv-directory-feature")
+            expect(directory.locator("#home-directory-count")).to_have_text(" · 211 models")
+            assert directory.locator(".lv-directory-card").count()==3
+            assert directory.bounding_box()["y"]<page.locator("#events").bounding_box()["y"]
+            for img in directory.locator("img").all(): verify_photo(img,width,"contain")
+            if out: directory.screenshot(path=f"{out}/directory-{width}.png")
+            page.goto(origin+"/events.html")
+            expect(page.locator(".lv-save-date")).to_be_visible()
+            expect(page.locator(".lv-save-date")).to_contain_text("Theme, venue and time to be announced.")
+            expect(page.locator(".past-event-card")).to_have_count(3)
+            for img in page.locator(".lv-past-visual img").all():
+                img.scroll_into_view_if_needed()
+                expect(img).to_be_visible()
+                page.wait_for_function("el=>el.complete && el.naturalWidth>0",arg=img.element_handle())
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),width
+            if out:
+                page.locator("#events").screenshot(path=f"{out}/save-date-{width}.png")
+                page.locator(".past-events-grid").screenshot(path=f"{out}/event-tiles-{width}.png")
             for name,route in (("community","community.html"),("join","membership.html"),("members","members.html"),("research","research/")):
                 page.goto(origin+"/"+route)
                 verify_photo(page.locator(".lv-collection-hero img"),width)
@@ -65,6 +85,44 @@ try:
                     portraits=page.locator(".lv-collection-portraits img")
                     assert portraits.count()==2
                     for img in portraits.all(): verify_photo(img,width)
+                    gallery=page.locator(".lv-editorial-photos:not(.lv-collection-portraits) .lv-photo-grid")
+                    assert len(gallery.evaluate("el=>getComputedStyle(el).gridTemplateColumns.split(' ')"))==(3 if width>560 else 2)
+                    for img in gallery.locator("img").all():
+                        verify_photo(img,width)
+                        assert img.bounding_box()["height"]<=145.5
+                    feed=page.locator("#bulletinPosts")
+                    feed.evaluate("""el=>{
+                        el.replaceChildren(...Array.from({length:3},(_,index)=>{
+                            const card=document.createElement('article');
+                            card.className='bulletin-post';
+                            const media=document.createElement('div');
+                            media.className='post-media';
+                            const img=document.createElement('img');
+                            img.src='images/community-collection/student-robot.webp';
+                            img.alt='Test robotics photo';
+                            img.className='post-thumbnail';
+                            // Cover both live direct thumbnails and wrapped media.
+                            if(index===1){media.append(img);card.append(media);}
+                            else card.append(img);
+                            return card;
+                        }));
+                    }""")
+                    columns=feed.evaluate("el=>getComputedStyle(el).gridTemplateColumns.split(' ')")
+                    expected=3 if width>850 else 2 if width>560 else 1
+                    assert len(columns)==expected,(width,columns)
+                    tiles=feed.locator(".bulletin-post img")
+                    assert tiles.count()==3
+                    for img in tiles.all():
+                        verify_photo(img,width)
+                        assert img.bounding_box()["height"]<=145.5
+                    boxes=[img.bounding_box() for img in tiles.all()]
+                    if width>850:
+                        assert boxes[0]["x"]<boxes[1]["x"]<boxes[2]["x"],boxes
+                        assert max(b["y"] for b in boxes)-min(b["y"] for b in boxes)<=1,boxes
+                    elif width<=560:
+                        assert boxes[0]["y"]<boxes[1]["y"]<boxes[2]["y"],boxes
+                    if out: gallery.screenshot(path=f"{out}/community-tiles-{width}.png")
+                    if out: page.locator(".bulletin-posts").screenshot(path=f"{out}/community-feed-{width}.png")
                     if out: page.locator(".lv-collection-portraits").screenshot(path=f"{out}/photo-portraits-{width}.png")
             print(f"PASS five refreshed placements and portrait collection at {width}px")
             page.close()

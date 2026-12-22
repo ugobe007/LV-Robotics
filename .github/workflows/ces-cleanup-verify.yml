@@ -265,7 +265,7 @@ jobs:
               page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js",lambda route:route.fulfill(content_type="application/javascript",body="window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:()=>({})},from:()=>{const q={select:()=>q,eq:()=>q,in:()=>q,gte:()=>q,lt:()=>q,order:()=>q,limit:async()=>({data:[],error:null})};return q;}})};"))
               page.goto(origin+"/",wait_until="load")
               page.locator('body[data-lv-chrome-ready="true"]').wait_for(timeout=8000)
-              page.get_by_text("New events coming soon").wait_for()
+              page.get_by_text("New events coming soon").wait_for(state="attached")
               assert page.locator(".lv-public-header").count()==1
               assert page.locator(".site-nav, .bulletin-cta").count()==0
               assert page.locator("#past-events .past-event-card").count()==3
