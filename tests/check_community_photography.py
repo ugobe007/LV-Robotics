@@ -39,6 +39,16 @@ try:
             page.route("**/*",lambda route:route.continue_() if route.request.url.startswith(origin+"/") and not route.request.url.startswith(origin+"/rfr-api/") else route.abort())
             page.goto(origin+"/")
             expect(page.locator("#hero-photo-count")).to_have_text("1 / 5")
+            lead=page.locator(".lv-home-carousel img")
+            assert lead.get_attribute("src")=="images/editorial/valkyrie.jpg"
+            verify_photo(lead,width)
+            copy_box=page.locator(".lv-home-copy").bounding_box()
+            photo_box=lead.bounding_box()
+            if width>=801:
+                assert copy_box["x"]+copy_box["width"]<=photo_box["x"]+1
+            else:
+                assert copy_box["y"]+copy_box["height"]<=photo_box["y"]+1
+            if out: page.locator(".lv-home-hero").screenshot(path=f"{out}/hero-lead-{width}.png")
             page.locator("#hero-photo-next").click()
             expect(page.locator("#hero-photo-count")).to_have_text("2 / 5")
             verify_photo(page.locator(".lv-home-carousel img"),width)
