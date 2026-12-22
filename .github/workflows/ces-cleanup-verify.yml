@@ -13,6 +13,15 @@ on:
       - 'images/editorial/**'
       - 'images/team/**'
       - 'tests/check_first_edition.py'
+      - 'tests/check_editor_in_chief.py'
+      - 'tests/editor-in-chief.test.cjs'
+      - 'tests/test_editorial_release.py'
+      - 'scripts/prepare_editorial_release.py'
+      - 'css/editor-in-chief.css'
+      - 'css/editorial-archive.css'
+      - 'js/editor-in-chief.js'
+      - 'js/editorial-archive.js'
+      - 'js/editorial-feature.js'
       - 'editorial/**'
       - 'js/home-directory.js'
       - 'js/membership.js'
@@ -72,6 +81,8 @@ jobs:
           node --test tests/home-live.test.cjs
           python3 tests/test_news.py
           python3 tests/test_news_edition_diff.py
+          node --test tests/editor-in-chief.test.cjs tests/admin-authorization.test.cjs
+          python3 tests/test_editorial_release.py
           node --check js/news.js
           node --check js/events-page.js
           node --check js/event-calendar.js
@@ -130,6 +141,9 @@ jobs:
         run: |
           python3 -m pip install playwright==1.51.0
           python3 -m playwright install --with-deps chromium
+      - name: Editor-in-Chief authorization, review and export browser checks
+        run: |
+          EDITORIAL_SCREENSHOTS="$PWD/ces-screenshots" python3 tests/check_editor_in_chief.py
       - name: First Edition card contrast, gallery and portrait checks
         run: |
           mkdir -p ces-screenshots
@@ -470,6 +484,7 @@ jobs:
       - name: Cleanup
         if: always()
         run: docker rm -f lv-ces-verify || true
+
 
 
 

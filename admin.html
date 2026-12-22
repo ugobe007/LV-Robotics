@@ -8,6 +8,7 @@
     <link rel="apple-touch-icon" href="images/lv-robotics-icon-2026.png?v=2">
     <meta name="theme-color" content="#050807">
     <link rel="stylesheet" href="css/styles.css?v=72">
+    <link rel="stylesheet" href="css/editor-in-chief.css?v=1">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
@@ -579,6 +580,7 @@
                 <li><button class="nav-btn" data-section="events"><i class="fas fa-calendar"></i> Events</button></li>
                 <li><button class="nav-btn" data-section="gallery"><i class="fas fa-images"></i> Gallery Curation</button></li>
                 <li><button class="nav-btn" data-section="moderator"><i class="fas fa-user-shield"></i> My Profile</button></li>
+                <li><button class="nav-btn" data-section="editorial"><i class="fas fa-newspaper"></i> Editorial Desk</button></li>
                 <li><button class="nav-btn" data-section="settings"><i class="fas fa-cog"></i> Settings</button></li>
                 <li style="margin-top: 2rem; border-top: 2px solid var(--admin-border); padding-top: 1rem;">
                     <button class="nav-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
@@ -1111,6 +1113,10 @@
                     </div>
                 </section>
 
+                <!-- Editorial Desk: private, in-memory working copy -->
+                <section class="admin-section" id="editorial">
+                    <div id="editorial-root"></div>
+                </section>
                 <!-- Settings Section -->
                 <section class="admin-section" id="settings">
                     <div class="section-header">
@@ -1186,6 +1192,7 @@
             isAdmin = false;
             isSuperAdmin = false;
             const workspace = document.getElementById('adminWorkspace');
+            window.LVEditor?.clear();
             workspace.hidden = true;
             workspace.style.display = 'none';
             document.getElementById('adminAccessStatus').hidden = false;
@@ -1221,6 +1228,10 @@
                 workspace.hidden = false;
                 workspace.style.removeProperty('display');
                 setupEventListeners();
+                window.LVEditor?.mount(document.getElementById('editorial-root'), async () => {
+                    const verified = await resolveAdminUser(sbClient);
+                    return !!verified && verified.id === currentUser?.id && isSuperAdmin;
+                });
                 loadDashboard();
             } catch {
                 closeAdminAccess('Administrator access could not be verified. Please try again.');
@@ -1289,6 +1300,7 @@
                 events: 'Events Management',
                 gallery: 'Community Highlights',
                 moderator: 'Moderator Profile',
+                editorial: 'Editorial Desk',
                 settings: 'Site Settings'
             };
             
@@ -2372,5 +2384,6 @@
     
     <!-- Event Management Functions -->
     <script src="js/admin-events.js?v=12" defer></script>
+    <script src="js/editor-in-chief.js?v=1" defer></script>
 </body>
 </html>
