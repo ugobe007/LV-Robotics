@@ -9,6 +9,11 @@ on:
       - 'DEPLOYMENT_RELEASE.md'
       - 'css/member-center.css'
       - 'css/community-editorial.css'
+      - 'css/first-edition.css'
+      - 'images/editorial/**'
+      - 'images/team/**'
+      - 'tests/check_first_edition.py'
+      - 'editorial/**'
       - 'js/home-directory.js'
       - 'js/membership.js'
       - 'js/member-account.js'
@@ -125,6 +130,10 @@ jobs:
         run: |
           python3 -m pip install playwright==1.51.0
           python3 -m playwright install --with-deps chromium
+      - name: First Edition card contrast, gallery and portrait checks
+        run: |
+          mkdir -p ces-screenshots
+          LV_PREVIEW_DIR="$PWD/ces-screenshots" python3 tests/check_first_edition.py
       - name: Inquiry draft behavior and screenshots
         run: |
           mkdir -p ces-screenshots
