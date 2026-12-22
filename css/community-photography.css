@@ -1,0 +1,28 @@
+/* Keep portrait-format originals visible; do not crop faces or robot hardware. */
+.lv-concept-b .lv-community-hero .lv-collection-hero {
+  display:flex; flex-direction:column; justify-content:center;
+  min-height:0; height:auto; background:#0b1828;
+}
+.lv-concept-b .lv-community-hero .lv-collection-hero img {
+  width:100%; height:clamp(290px,38vw,465px); min-height:0;
+  aspect-ratio:auto; object-fit:contain; object-position:center;
+}
+.lv-concept-b .lv-community-hero .lv-collection-hero figcaption {
+  position:static; padding:12px 18px; background:#0b1828; color:#d7e6eb;
+}
+.lv-concept-b .mc-hero .lv-collection-hero img,
+.lv-concept-b .research-hero .lv-collection-hero img {
+  display:block; width:100%; height:clamp(240px,32vw,380px);
+  aspect-ratio:auto; object-fit:contain; object-position:center;
+  background:#edf2f5;
+}
+.lv-collection-portraits .lv-photo-grid {
+  grid-template-columns:repeat(2,minmax(0,1fr)); max-width:720px;
+}
+.lv-collection-portraits .lv-photo-grid img {
+  height:clamp(180px,28vw,290px); object-fit:contain; background:#edf2f5;
+}
+@media(max-width:480px) {
+  .lv-collection-portraits .lv-photo-grid {grid-template-columns:1fr;}
+  .lv-concept-b .lv-community-hero .lv-collection-hero img {height: min(420px,110vw);}
+}

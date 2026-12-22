@@ -18,3 +18,19 @@ test('no-JS homepage exposes a first photo, a news archive link, and no fake hea
  assert.equal(photos[0].src,"images/hero/robot-vegas.jpg"); assert.match(html,/src="images\/hero\/robot-vegas.jpg"/); assert.match(html,/src="images\/community-1.jpg"/);assert.match(html,/id="home-news-list" class="lv-headline-grid"><\/div>/);
  assert.match(html,/href="news\/"[^>]*>All robotics news/);
 });
+
+test('the original community photo has one homepage placement, with distinct replacements',()=>{
+ const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+ const pages=['index.html','community.html','membership.html','members.html','research/index.html'];
+ assert.equal(pages.map(p=>read(p)).join('\n').match(/community-1\.jpg/g).length,1);
+ assert.ok(!photos.some(p=>p.src.includes('community-1.jpg')));
+ const demo=photos.find(p=>p.src.endsWith('/humanoid-demo.webp'));
+ assert.equal(demo.fit,'contain');
+ const replacements=[demo.src];
+ for(const p of pages.slice(1)){
+  const match=read(p).match(/class="lv-collection-hero"><img src="(?:\.\.\/)?([^"]+)"/);
+  assert.ok(match,p); replacements.push(match[1]);
+ }
+ assert.equal(new Set(replacements).size,5);
+ for(const asset of replacements) assert.ok(fs.existsSync(path.join(__dirname,'..',asset)),asset);
+});
