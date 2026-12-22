@@ -1,0 +1,33 @@
+name: Subscriber Bridge verification
+on:
+  pull_request:
+    paths:
+      - 'supabase/newsletter-*.sql'
+      - 'scripts/newsletter_bridge.py'
+      - 'tests/*newsletter*'
+      - 'js/member-account.js'
+      - 'members.html'
+      - '.github/workflows/subscriber-bridge-verify.yml'
+permissions:
+  contents: read
+jobs:
+  synthetic-consent:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: fixture-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/test_newsletter_bridge.py
+      - run: node --test tests/newsletter-preferences.test.cjs
+      - name: Exercise actual RLS and triggers against synthetic rows
+        env:
+          PGPASSWORD: fixture-only
+        run: psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -f tests/newsletter-consent-fixture.sql
