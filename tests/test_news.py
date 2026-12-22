@@ -72,4 +72,26 @@ class NewsTests(unittest.TestCase):
             self.assertIn("previous reviewed feed",(out/"newsletter-draft.md").read_text())
             self.assertIn("Robot learning",(out/"newsletter-draft.md").read_text())
             self.assertTrue(json.loads((out/"x-drafts.json").read_text())["posts"])
+    def test_weekly_drafts_exclude_unreviewed_candidates(self):
+        from unittest.mock import patch
+        import hashlib
+        date=m.iso(dt.datetime.now(dt.timezone.utc)-dt.timedelta(days=1))
+        prior_article={"title":"Approved robot learning","source":source[0],"url":"https://www.therobotreport.com/approved","published_at":date}
+        candidate={"id":"new","title":"New robot deployment candidate","source":source[0],"url":"https://www.therobotreport.com/candidate","published_at":date,"topic":"Robotics industry"}
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d);prior=p/"prior.json";prior.write_text(json.dumps({"articles":[prior_article]}));out=p/"preview"
+            with patch.object(m,"download",return_value=b"fixture"),patch.object(m,"parse_feed",return_value=[candidate]):
+                self.assertEqual(m.collect(prior,out,weekly=True),0)
+            self.assertIn("candidate",(out/"feed.json").read_text())
+            self.assertNotIn("New robot deployment candidate",(out/"newsletter-draft.md").read_text())
+            manifest=json.loads((out/"editorial-review.json").read_text())
+            self.assertEqual(manifest["article_count"],1)
+            self.assertEqual(manifest["reviewed_feed_sha256"],hashlib.sha256(prior.read_bytes()).hexdigest())
+            self.assertFalse(manifest["sent"]);self.assertFalse(manifest["posted"])
+    def test_empty_reviewed_edition_holds(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d);m.reviewed_drafts(p/"missing.json",p/"preview",now)
+            manifest=json.loads((p/"preview/editorial-review.json").read_text())
+            self.assertEqual(manifest["status"],"hold_no_stories")
+            self.assertEqual(json.loads((p/"preview/x-drafts.json").read_text())["posts"],[])
 if __name__=="__main__": unittest.main()

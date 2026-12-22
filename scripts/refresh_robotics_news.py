@@ -99,15 +99,15 @@ def approved_previous(path,now):
         url=canonical(a.get("url"),source[2]); title=clean_title(a.get("title"))
         if url and title and relevant(title,url,source):out.append({"id":hashlib.sha256(url.encode()).hexdigest()[:20],"title":title,"url":url,"source":source[0],"published_at":iso(date),"topic":topic(title,source[3])})
     return out
-def drafts(feed, output, now, edition_source='candidate'):
+def drafts(feed, output, now, edition_source='candidate', edition_sha256=None):
     # Plain-text links and publisher headlines only; a human editor adds original context.
     chosen=sorted((a for a in feed["articles"] if parse_date(a["published_at"])>=now-dt.timedelta(days=7)),key=lambda a:a["published_at"],reverse=True)[:8]
     text=["# LV Robotics Weekly Robotics Brief — EDITORIAL DRAFT","",f"Week ending {now.date().isoformat()}","","Review original articles, add original LV Robotics perspective, then approve before sending or publishing.",""]
-    text.extend([f"Source edition: {edition_source} — verify all links and dates before approval.",""])
+    text.extend([f"Source edition: {edition_source} — verify all links and dates before approval.","", "## Headlines to review", ""])
     for a in chosen:
         text.extend([f"- {a['title']} — {a['source']} ({a['published_at'][:10]})",f"  {a['url']}"])
     if not chosen:text.append("No eligible headlines this week; do not send.")
-    text.extend(["","More: https://www.lvrobotics.org/news/",""])
+    text.extend(["", "## LV Robotics perspective (editor to complete)", "- What practical deployment lesson is relevant to Southern Nevada?", "- What question should members discuss at the next meetup?", "", "More: https://www.lvrobotics.org/news/", ""])
     (output/"newsletter-draft.md").write_text("\n".join(text))
     li=["DRAFT — REVIEW REQUIRED","LV Robotics | Weekly robotics news",""]
     for a in chosen[:4]:li.append(f"• {a['title']} — {a['source']}\n{a['url']}")
@@ -122,6 +122,18 @@ def drafts(feed, output, now, edition_source='candidate'):
         headline=a["title"] if len(a["title"])<=budget else a["title"][:max(0,budget-1)].rstrip()+"…"
         x.append(prefix+headline+" "+a["url"])
     (output/"x-drafts.json").write_text(json.dumps({"status":"review_required","source_edition":edition_source,"posts":x},ensure_ascii=False,indent=2)+"\n")
+    manifest={"schema":1,"status":"review_required" if chosen else "hold_no_stories",
+              "source_edition":edition_source,"reviewed_feed_sha256":edition_sha256,
+              "week_ending":now.date().isoformat(),"article_count":len(chosen),
+              "publishers":sorted({a["source"] for a in chosen}),
+              "articles":[{"title":a["title"],"url":a["url"],"source":a["source"],"published_at":a["published_at"]} for a in chosen],
+              "approval_checklist":["Open original publisher links and verify facts/dates","Add original LV Robotics commentary","Confirm newsletter recipients have opted in","Approve LinkedIn and X copy separately","Verify live news page before distribution"],
+              "sent":False,"posted":False}
+    (output/"editorial-review.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n")
+def reviewed_drafts(previous,output,now,source_label="previous reviewed feed"):
+    output.mkdir(parents=True,exist_ok=True)
+    sha=hashlib.sha256(previous.read_bytes()).hexdigest() if previous.exists() else None
+    drafts({"articles":dedupe(approved_previous(previous,now))},output,now,source_label,sha)
 def collect(previous,output,weekly=False):
     now=dt.datetime.now(UTC);articles=[];health=[]
     for source in SOURCES:
@@ -138,13 +150,17 @@ def collect(previous,output,weekly=False):
     fresh=dedupe(articles)
     if not fresh:
         print("No eligible fresh items; existing edition must not be overwritten.",file=sys.stderr)
-        if weekly: drafts({"articles":approved_previous(previous,now)},output,now,"previous reviewed feed; collection unavailable")
+        if weekly: reviewed_drafts(previous,output,now,"previous reviewed feed; collection unavailable")
         return 2
     feed={"schema":1,"generated_at":iso(now),"sources":health,"articles":dedupe(fresh+approved_previous(previous,now))}
     (output/"feed.json").write_text(json.dumps(feed,ensure_ascii=False,indent=2)+"\n")
-    if weekly:drafts(feed,output,now)
+    if weekly:reviewed_drafts(previous,output,now)
     print(f"Collected {len(fresh)} fresh headlines; {len(feed['articles'])} in candidate.")
     return 0
 if __name__=="__main__":
-    p=argparse.ArgumentParser();p.add_argument("--previous",type=Path,default=Path("news/feed.json"));p.add_argument("--output",type=Path,default=Path("news-preview"));p.add_argument("--weekly",action="store_true")
-    args=p.parse_args();sys.exit(collect(args.previous,args.output,args.weekly))
+    p=argparse.ArgumentParser();p.add_argument("--previous",type=Path,default=Path("news/feed.json"));p.add_argument("--output",type=Path,default=Path("news-preview"));p.add_argument("--weekly",action="store_true");p.add_argument("--reviewed-only",action="store_true",help="Generate offline drafts from approved feed only")
+    args=p.parse_args()
+    if args.reviewed_only:
+        reviewed_drafts(args.previous,args.output,dt.datetime.now(UTC))
+        sys.exit(0)
+    sys.exit(collect(args.previous,args.output,args.weekly))
