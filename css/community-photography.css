@@ -51,3 +51,7 @@
  .lv-concept-b.lv-page-community .lv-photo-grid figcaption{padding:9px;overflow-wrap:anywhere;font-size:.8rem;}
  .lv-concept-b.lv-page-community .lv-photo-grid strong{font-size:.95rem;}
 }
+
+/* Supabase-rendered member cards use a direct thumbnail, not a media wrapper. */
+.lv-concept-b.lv-page-community .bulletin-page #bulletinPosts .post-thumbnail{height:145px!important;max-height:145px!important;object-fit:contain!important;}
+@media(max-width:560px){.lv-concept-b.lv-page-community .bulletin-page #bulletinPosts .post-thumbnail{height:135px!important;}}
