@@ -55,6 +55,18 @@ jobs:
           else
             exit "$rc"
           fi
+      - name: Weekly review summary
+        if: always()
+        run: |
+          if [ -f news-preview/editorial-review.json ]; then
+            python3 - <<'PYCODE'
+          import json, os
+          from pathlib import Path
+          m=json.loads(Path("news-preview/editorial-review.json").read_text())
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as f:
+              f.write(f"## Weekly newsroom review\n- Status: {m['status']}\n- Reviewed headlines: {m['article_count']}\n- Resend HTML draft: {'ready for review' if m['resend'] else 'held'}\n- No messages sent or posted. Download the editorial artifact.\n")
+          PYCODE
+          fi
       - name: Save editorial review package
         if: always()
         uses: actions/upload-artifact@v4
