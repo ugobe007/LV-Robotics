@@ -38,14 +38,13 @@
             <div class="membership-header">
                 <img src="images/lv-robotics-logo-2026.png" alt="LV Robotics" class="membership-logo">
                 <h1>Join <span class="highlight">LV Robotics</span></h1>
-                <p class="membership-intro">Become part of our growing community of 600+ robotics enthusiasts! Fill out the form below to create your member profile.</p>
+                <p class="membership-intro">Become part of our growing community of 600+ robotics enthusiasts! Online membership registration is temporarily paused while we verify our account system.</p>
             </div>
 
             <div class="membership-form-container">
-                <p><a href="members.html">Already a member? Visit the Member Center →</a></p><div id="formMessage" class="form-message" role="status" aria-live="polite">Loading signup…</div>
-                <noscript><p>Online signup needs JavaScript. Please contact <a href="mailto:info@lvrobotics.org">info@lvrobotics.org</a> for help.</p></noscript>
+                <p><a href="members.html">Already a member? Visit the Member Center →</a></p><div id="formMessage" class="form-message" role="status" aria-live="polite">Online signup is temporarily unavailable. Please contact <a href="mailto:info@lvrobotics.org">info@lvrobotics.org</a> for membership assistance, or <a href="https://www.meetup.com/las-vegas-robotics-meetup/">join our Meetup community</a>.</div>
                 
-                <form id="membershipForm" class="membership-form" method="post">
+                <form id="membershipForm" class="membership-form" method="post" hidden style="display:none"><fieldset disabled>
                     <!-- Personal Information -->
                     <div class="form-section">
                         <h2><i class="fas fa-user"></i> Personal Information</h2>
@@ -179,7 +178,7 @@
                     </div>
 
                     
-                </form>
+                </fieldset></form>
             </div>
         </div>
     </section>
@@ -222,8 +221,8 @@
         </div>
     </footer>
 
-    <script src="js/main.js?v=102" defer></script>
-    <script src="js/membership.js?v=3" defer></script>
+    <script src="js/main.js?v=104" defer></script>
+    <script src="js/membership.js?v=4" defer></script>
 </body>
 </html>
 
