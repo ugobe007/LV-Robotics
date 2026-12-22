@@ -1,0 +1,32 @@
+name: Editorial Engine verification
+on:
+  pull_request:
+    paths:
+      - 'scripts/editorial_engine.py'
+      - 'scripts/refresh_robotics_news.py'
+      - 'editorial/source-notes.json'
+      - 'tests/test_editorial_engine.py'
+      - '.github/workflows/news-refresh.yml'
+      - '.github/workflows/editorial-engine-verify.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Offline evidence and separation regression
+        run: |
+          python3 tests/test_editorial_engine.py
+          python3 tests/test_news.py
+          python3 tests/test_news_edition_diff.py
+          python3 scripts/editorial_engine.py --output editorial-preview
+      - name: Review artifacts only
+        uses: actions/upload-artifact@v4
+        with:
+          name: editorial-engine-preview
+          path: editorial-preview/
+          retention-days: 7

@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "status": "review_required",
+  "notes": [
+    {
+      "url": "https://www.pi.website/blog/pi1",
+      "source": "Physical Intelligence",
+      "published_at": "2026-12-16",
+      "section": "Physical AI",
+      "evidence_type": "developer research report",
+      "headline": "π₁: Expanding the Horizon of Physical Autonomy",
+      "observation": "The authors report longer task horizons in their evaluation, not proof of continuous production operation.",
+      "question": "How often does a robot require human intervention over a full shift?"
+    },
+    {
+      "url": "https://news.mit.edu/2026/new-form-memory-helps-robots-learn-complex-skills-1201",
+      "source": "MIT News",
+      "published_at": "2026-12-01",
+      "section": "LV Robotics Research",
+      "evidence_type": "university research report",
+      "headline": "A new form of memory helps robots learn complex skills",
+      "observation": "The work investigates spatial memory for robot tasks. It is not evidence of industrial reliability.",
+      "question": "Can retained spatial context reduce recovery time on repeated tasks?"
+    },
+    {
+      "url": "https://www.minebeamitsumi.com/english/news/press/2026/1211137_20895.html",
+      "source": "MinebeaMitsumi",
+      "published_at": "2026-12-22",
+      "section": "Humanoid Watch",
+      "evidence_type": "company announcement",
+      "headline": "MinebeaMitsumi plans a multi-fingered robot hand demonstration at CES",
+      "observation": "The announcement describes an upcoming exhibit, not independently verified performance.",
+      "question": "What are the repeatability, force sensing and recovery benchmarks?"
+    },
+    {
+      "url": "https://www.globenewswire.com/news-release/2026/12/22/3425941/0/en/nightfood-s-techforce-robotics-wins-first-place-at-nevada-hospitality-technology-competition-showcasing-subscription-based-automation.html",
+      "source": "TechForce Robotics via GlobeNewswire",
+      "published_at": "2026-12-22",
+      "section": "Las Vegas Robotics",
+      "evidence_type": "company announcement",
+      "headline": "Hospitality robotics receives local industry recognition",
+      "observation": "The company reports a competition award; the award is not a measure of productive uptime.",
+      "question": "Which hotel workflows can show measurable task completion and labor impact?"
+    },
+    {
+      "url": "https://www.reuters.com/technology/hyundai-backed-motional-launches-driverless-robotaxis-uber-las-vegas-2026-12-02/",
+      "source": "Reuters",
+      "published_at": "2026-12-02",
+      "section": "Robots at Work",
+      "evidence_type": "independent reporting",
+      "headline": "Motional launches driverless commercial rides through Uber in Las Vegas",
+      "observation": "Reuters reported limited initial commercial service; the eventual scale remains to be demonstrated.",
+      "question": "What changes in service coverage and reliability as the fleet grows?"
+    }
+  ]
+}
