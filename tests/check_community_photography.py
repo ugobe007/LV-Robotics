@@ -15,7 +15,17 @@ if out: Path(out).mkdir(parents=True,exist_ok=True)
 
 def verify_photo(img,width,fit="contain"):
     img.scroll_into_view_if_needed()
-    assert img.evaluate("el=>el.decode().then(()=>el.naturalWidth>0)")
+    # Scrolling starts native lazy loading, but it does not guarantee that
+    # the browser has selected and loaded the image's current source yet.
+    # Wait for the real image (not a fixed sleep or a suppressed error).
+    source=img.get_attribute("src")
+    handle=img.element_handle()
+    assert handle is not None,source
+    img.page.wait_for_function(
+        "el=>el.complete && el.naturalWidth>0 && el.naturalHeight>0",
+        arg=handle,timeout=10000,
+    )
+    assert img.evaluate("el=>el.decode().then(()=>el.naturalWidth>0)"),source
     assert img.evaluate("el=>getComputedStyle(el).objectFit")==fit
     box=img.bounding_box()
     assert box["x"]>=-1 and box["x"]+box["width"]<=width+1,box
