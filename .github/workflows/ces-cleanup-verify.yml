@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - '*.html'
+      - 'css/member-center.css'
+      - 'js/membership.js'
+      - 'tests/member-center.test.cjs'
       - 'css/home-live.css'
       - 'js/home-live.js'
       - 'tests/home-live.test.cjs'
@@ -38,6 +41,8 @@ jobs:
       - name: Static regression
         run: |
           python3 tests/test_research_pages.py
+          node --check js/membership.js
+          node --test tests/member-center.test.cjs
           node --check js/home-live.js
           node --test tests/home-live.test.cjs
           python3 tests/test_news.py
@@ -55,7 +60,9 @@ jobs:
           base=http://127.0.0.1:8080
           test "$(curl -s -o /dev/null -w '%{http_code}' "$base/news")" = 301
           test "$(curl -s -o /dev/null -w '%{http_code}' "$base/news/missing")" = 404
-          for path in / /about.html /community.html /contact.html /sponsorship.html /membership.html /robots.html /vision.html /research/ /news/ /news/feed.json /css/site-polish.css /css/home-editorial.css /css/events-page.css /events.html /js/events-page.js /images/community-1.jpg /js/news.js; do curl -fsS "$base$path" >/dev/null; done
+          for path in / /about.html /community.html /contact.html /sponsorship.html /membership.html /members.html /css/member-center.css /js/membership.js /robots.html /vision.html /research/ /news/ /news/feed.json /css/site-polish.css /css/home-editorial.css /css/events-page.css /events.html /js/events-page.js /images/community-1.jpg /js/news.js; do curl -fsS "$base$path" >/dev/null; done
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$base/members")" = 301
+          curl -fsS "$base/members.html" | grep -F 'Request an affiliation letter'
           curl -fsS "$base/news/" | grep -F 'Robotics <span'
       - name: Bounded publisher smoke test
         run: |
@@ -92,6 +99,28 @@ jobs:
         run: |
           python3 -m pip install playwright==1.51.0
           python3 -m playwright install --with-deps chromium
+      - name: Member Center visual and signup safety checks
+        run: |
+          mkdir -p ces-screenshots
+          python3 - <<'PY'
+          from playwright.sync_api import sync_playwright, expect
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              for width in (1280,390,320):
+                  page = browser.new_page(viewport={"width":width,"height":900}, reduced_motion="reduce")
+                  page.route("https://**/*", lambda route: route.abort())
+                  page.goto("http://127.0.0.1:8080/members.html")
+                  expect(page.get_by_role("heading",name="Member Center")).to_be_visible()
+                  expect(page.get_by_role("link",name="Prepare an email request")).to_have_attribute("href",__import__('re').compile("^mailto:info@lvrobotics.org"))
+                  assert page.locator("main").bounding_box()["width"] <= width
+                  assert page.locator(".mc-ces").bounding_box()["x"] >= 0
+                  page.screenshot(path=f"ces-screenshots/member-center-{width}.png",full_page=True,animations="disabled")
+                  page.goto("http://127.0.0.1:8080/membership.html")
+                  expect(page.locator("#membershipForm button[type=submit]")).to_be_disabled()
+                  expect(page.locator("#formMessage")).to_contain_text("temporarily unavailable")
+                  page.close()
+              browser.close()
+          PY
       - name: Homepage photo and news interaction
         run: |
           mkdir -p ces-screenshots

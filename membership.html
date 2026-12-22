@@ -41,9 +41,10 @@
             </div>
 
             <div class="membership-form-container">
-                <div id="formMessage" class="form-message"></div>
+                <p><a href="members.html">Already a member? Visit the Member Center →</a></p><div id="formMessage" class="form-message" role="status" aria-live="polite">Loading signup…</div>
+                <noscript><p>Online signup needs JavaScript. Please contact <a href="mailto:info@lvrobotics.org">info@lvrobotics.org</a> for help.</p></noscript>
                 
-                <form id="membershipForm" class="membership-form" enctype="multipart/form-data">
+                <form id="membershipForm" class="membership-form" method="post">
                     <!-- Personal Information -->
                     <div class="form-section">
                         <h2><i class="fas fa-user"></i> Personal Information</h2>
@@ -76,16 +77,7 @@
                         </div>
                     </div>
 
-                    <!-- Profile Photo -->
-                    <div class="form-section">
-                        <h2><i class="fas fa-camera"></i> Profile Photo</h2>
-                        <div class="form-group">
-                            <label for="profilePhoto">Upload Your Photo (Optional)</label>
-                            <input type="file" id="profilePhoto" name="profilePhoto" accept="image/*">
-                            <div class="file-upload-hint">JPG, PNG, or GIF - Max 5MB</div>
-                        </div>
-                    </div>
-
+                    <!-- Profile photos are temporarily not collected pending storage privacy review. -->
                     <!-- About You -->
                     <div class="form-section">
                         <h2><i class="fas fa-info-circle"></i> About You</h2>
@@ -180,12 +172,12 @@
 
                     <!-- Submit Button -->
                     <div class="form-actions">
-                        <button type="submit" class="btn btn-primary btn-large">
+                        <button type="submit" class="btn btn-primary btn-large" disabled>
                             <i class="fas fa-rocket"></i> Join LV Robotics Community
                         </button>
                     </div>
 
-                    <div id="formMessage" class="form-message"></div>
+                    
                 </form>
             </div>
         </div>
@@ -230,7 +222,7 @@
     </footer>
 
     <script src="js/main.js?v=40" defer></script>
-    <script src="js/membership.js?v=2" defer></script>
+    <script src="js/membership.js?v=3" defer></script>
 </body>
 </html>
 
