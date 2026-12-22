@@ -50,3 +50,11 @@
 .mc-join-grid article .mc-primary{display:inline-block;background:var(--lv-electric);color:var(--lv-navy);padding:.75rem 1rem;margin-top:auto;border:0;font-weight:800}
 .mc-join-grid .mc-note{font-size:.85rem}
 @media(max-width:720px){.lv-concept-b .mc-account{grid-template-columns:1fr;padding:20px;gap:20px}.mc-account-help{border-left:0;border-top:1px solid var(--lv-line);padding:18px 0 0}.mc-account button{width:100%}}
+
+.lv-concept-b #mc-review[hidden]{display:none!important}
+.lv-concept-b #mc-review{grid-template-columns:1fr}
+.mc-consent{display:flex;gap:10px;align-items:flex-start;font-weight:400!important}
+.mc-account .mc-consent input{width:18px;min-width:18px;margin-top:4px}
+#mc-review-list{list-style:none;padding:0;margin:16px 0 0}
+#mc-review-list li{border-top:1px solid var(--lv-line);padding:14px 0;overflow-wrap:anywhere}
+#mc-review-list button{margin:4px 8px 4px 0}
