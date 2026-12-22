@@ -87,7 +87,7 @@ jobs:
           for path in / /about.html /community.html /contact.html /sponsorship.html /membership.html /members.html /css/member-center.css /js/membership.js /js/member-account.js /robots.html /vision.html /research/ /news/ /news/feed.json /css/site-polish.css /css/home-editorial.css /css/events-page.css /events.html /js/events-page.js /images/community-1.jpg /js/news.js /css/community-editorial.css /js/home-directory.js; do curl -fsS "$base$path" >/dev/null; done
           test "$(curl -s -o /dev/null -w '%{http_code}' "$base/members")" = 301
           curl -fsS "$base/members.html" | grep -F 'Request an affiliation letter'
-          curl -fsS "$base/news/" | grep -F 'Robotics <span'
+          curl -fsS "$base/news/" | grep -F 'id="news-title"'
       - name: Verify internal public links and anchors
         run: python3 scripts/check_public_links.py --origin http://127.0.0.1:8080
       - name: Bounded publisher smoke test
