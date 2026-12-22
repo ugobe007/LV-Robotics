@@ -26,3 +26,28 @@
   .lv-collection-portraits .lv-photo-grid {grid-template-columns:1fr;}
   .lv-concept-b .lv-community-hero .lv-collection-hero img {height: min(420px,110vw);}
 }
+
+/* Smaller, horizontal Community tiles. Keep images uncropped and posts readable. */
+.lv-concept-b.lv-page-community .lv-community-hero .lv-collection-hero img{height:clamp(180px,24vw,290px);}
+.lv-concept-b.lv-page-community .lv-community-hero-copy{padding:clamp(22px,3vw,40px);}
+.lv-concept-b.lv-page-community .bulletin-page .bulletin-container{grid-template-columns:minmax(0,1fr);}
+.lv-concept-b.lv-page-community .bulletin-page .post-form{padding:16px 20px;}
+.lv-concept-b.lv-page-community .bulletin-page .post-form textarea{min-height:80px;}
+.lv-concept-b.lv-page-community .bulletin-page .bulletin-posts{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start;}
+.lv-concept-b.lv-page-community .bulletin-posts .empty-post{grid-column:1/-1;}
+.lv-concept-b.lv-page-community .bulletin-page .bulletin-posts .post-media img{height:160px!important;max-height:160px!important;object-fit:contain!important;}
+.lv-concept-b.lv-page-community .bulletin-page .bulletin-posts .post-media video{width:100%;height:160px;max-height:160px;}
+.lv-concept-b.lv-page-community .lv-editorial-photos .lv-photo-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
+.lv-concept-b.lv-page-community .lv-editorial-photos .lv-photo-grid img{height:145px;object-fit:contain;}
+.lv-concept-b.lv-page-community .lv-collection-portraits .lv-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:420px;}
+.lv-concept-b.lv-page-community .lv-collection-portraits .lv-photo-grid img{height:145px;}
+@media(max-width:850px){
+ .lv-concept-b.lv-page-community .bulletin-page .bulletin-posts{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media(max-width:560px){
+ .lv-concept-b.lv-page-community .bulletin-page .bulletin-posts{grid-template-columns:minmax(0,1fr);}
+ .lv-concept-b.lv-page-community .lv-editorial-photos .lv-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+ .lv-concept-b.lv-page-community .lv-editorial-photos .lv-photo-grid img{height:112px;}
+ .lv-concept-b.lv-page-community .lv-photo-grid figcaption{padding:9px;overflow-wrap:anywhere;font-size:.8rem;}
+ .lv-concept-b.lv-page-community .lv-photo-grid strong{font-size:.95rem;}
+}
