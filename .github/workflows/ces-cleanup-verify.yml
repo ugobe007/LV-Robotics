@@ -343,7 +343,7 @@ jobs:
                       if page.locator("script[src*='js/main.js']").count():
                           page.locator('body[data-lv-chrome-ready="true"]').wait_for(timeout=8000)
                       assert page.locator(".site-nav, .bulletin-cta").count()==0,route
-                      assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(route,width)
+                      assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(route,width,page.evaluate("""Array.from(document.querySelectorAll("body *")).filter(e=>{const b=e.getBoundingClientRect();return b.right>innerWidth+1 && b.width>0 && getComputedStyle(e).visibility!=='hidden'}).slice(0,15).map(e=>[e.tagName,e.className?.baseVal??e.className,Math.round(e.getBoundingClientRect().right)])"""))
                       assert page.locator(".lv-public-header .lv-public-brand").is_visible(),route
                       assert page.locator(".lv-public-header .lv-public-brand span").evaluate("e=>getComputedStyle(e).color")=="rgb(255, 255, 255)",route
                       if width<800:
