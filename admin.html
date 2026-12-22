@@ -560,7 +560,12 @@
     </style>
 </head>
 <body>
-    <div class="admin-container">
+    <section id="adminAccessStatus" role="status" aria-live="polite" style="padding:2rem;max-width:42rem;margin:2rem auto;">
+        <h1>Administrator access</h1>
+        <p id="adminAccessMessage">Verifying administrator access…</p>
+        <p><a href="community.html" style="color:var(--admin-primary);">Return to Community to sign in</a></p>
+    </section>
+    <div class="admin-container" id="adminWorkspace" hidden style="display:none">
         <!-- Sidebar -->
         <aside class="admin-sidebar">
             <div class="admin-logo">
@@ -1142,8 +1147,6 @@
         const SUPABASE_URL = 'https://ubanpswucfkdvixityoe.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InViYW5wc3d1Y2ZrZHZpeGl0eW9lIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4NDk2MjgsImV4cCI6MjA5NjQyNTYyOH0.KogBL-y8tq5VkAucR6WABmr6D3yLXlx1vNvRJu7FpPY';
         
-        // Admin emails - hardcoded for now
-        const ADMIN_EMAILS = ['ugobe1@mac.com', 'ugobe07@gmail.com'];
         
         let sbClient = null;
         let currentUser = null;
@@ -1163,60 +1166,66 @@
             return false;
         }
 
-        // Initialize on page load
-        document.addEventListener('DOMContentLoaded', async () => {
-            // Wait for Supabase to be available
-            const supabaseReady = await waitForSupabase();
-            if (!supabaseReady) {
-                alert('Failed to load Supabase library. Please refresh the page.');
-                return;
-            }
-            
-            sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-            
-            // Check if user is logged in
-            const { data } = await sbClient.auth.getSession();
-            if (!data.session) {
-                alert('You must be logged in to access the admin panel.');
-                window.location.href = 'community.html';
-                return;
-            }
-
-            currentUser = data.session.user;
-            document.getElementById('userEmail').textContent = currentUser.email;
-
-            // Check if user is admin
-            await checkAdminStatus();
-            
-            if (!isAdmin) {
-                alert('You do not have permission to access the admin panel.');
-                window.location.href = 'index.html';
-                return;
-            }
-
-            // Load initial data
-            loadDashboard();
-            setupEventListeners();
-        });
-
-        // Check if user is admin
-        async function checkAdminStatus() {
+        // The browser verifies the server-authenticated user and that user's own role.
+        // Database grants and RLS, not this interface, authorize actual operations.
+        async function resolveAdminUser(client) {
             try {
-                // Check if user's email is in the admin list
-                isAdmin = ADMIN_EMAILS.includes(currentUser.email);
-                isSuperAdmin = isAdmin; // All admins are super admins for now
-
-                if (!isAdmin) {
-                    console.error('User not in admin list:', currentUser.email);
-                    return false;
-                }
-
-                return true;
-            } catch (err) {
-                console.error('Error checking admin status:', err);
-                return false;
+                const { data, error } = await client.auth.getUser();
+                const user = data?.user;
+                if (error || !user?.id) return null;
+                const result = await client.from('admin_users')
+                    .select('role').eq('user_id', user.id).maybeSingle();
+                return !result.error && result.data?.role === 'super_admin' ? user : null;
+            } catch {
+                return null;
             }
         }
+
+        function closeAdminAccess(message) {
+            currentUser = null;
+            isAdmin = false;
+            isSuperAdmin = false;
+            const workspace = document.getElementById('adminWorkspace');
+            workspace.hidden = true;
+            workspace.style.display = 'none';
+            document.getElementById('adminAccessStatus').hidden = false;
+            document.getElementById('adminAccessMessage').textContent = message;
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                if (!await waitForSupabase()) {
+                    closeAdminAccess('Administrator access could not be verified. Please try again.');
+                    return;
+                }
+                sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+                let authRevision = 0;
+                sbClient.auth.onAuthStateChange((event, session) => {
+                    if (event === 'SIGNED_OUT' || (currentUser && session?.user?.id !== currentUser.id)) {
+                        authRevision++;
+                        closeAdminAccess('Your session changed. Please sign in again and reload this page.');
+                    }
+                });
+                const revision = authRevision;
+                const user = await resolveAdminUser(sbClient);
+                if (!user || revision !== authRevision) {
+                    closeAdminAccess('A verified super-administrator account is required.');
+                    return;
+                }
+                currentUser = user;
+                isAdmin = true;
+                isSuperAdmin = true;
+                document.getElementById('userEmail').textContent = currentUser.email || '';
+                document.getElementById('adminAccessStatus').hidden = true;
+                const workspace = document.getElementById('adminWorkspace');
+                workspace.hidden = false;
+                workspace.style.removeProperty('display');
+                setupEventListeners();
+                loadDashboard();
+            } catch {
+                closeAdminAccess('Administrator access could not be verified. Please try again.');
+            }
+        });
 
         // Setup event listeners
         function setupEventListeners() {

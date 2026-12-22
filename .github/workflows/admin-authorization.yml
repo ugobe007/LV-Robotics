@@ -1,0 +1,27 @@
+name: Admin authorization checks
+on:
+  pull_request:
+    paths:
+      - 'admin.html'
+      - 'tests/admin-authorization.test.cjs'
+      - '.github/workflows/admin-authorization.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test tests/admin-authorization.test.cjs
+      - name: Validate inline script syntax
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          import subprocess
+          scripts = re.findall(r'<script>(.*?)</script>', Path('admin.html').read_text(), re.S)
+          assert scripts
+          for script in scripts:
+              subprocess.run(['node', '--check', '-'], input=script, text=True, check=True)
+          PY
