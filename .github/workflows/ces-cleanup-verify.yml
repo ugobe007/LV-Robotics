@@ -8,6 +8,8 @@ on:
       - 'tests/test_release.py'
       - 'DEPLOYMENT_RELEASE.md'
       - 'css/member-center.css'
+      - 'css/community-editorial.css'
+      - 'js/home-directory.js'
       - 'js/membership.js'
       - 'js/member-account.js'
       - 'supabase/MEMBER-CENTER-ACTIVATION.md'
@@ -59,6 +61,7 @@ jobs:
           bash -n scripts/release_site.sh
           node --check js/membership.js
           node --check js/member-account.js
+          node --check js/home-directory.js
           node --test tests/member-center.test.cjs
           node --check js/home-live.js
           node --test tests/home-live.test.cjs
@@ -81,7 +84,7 @@ jobs:
           base=http://127.0.0.1:8080
           test "$(curl -s -o /dev/null -w '%{http_code}' "$base/news")" = 301
           test "$(curl -s -o /dev/null -w '%{http_code}' "$base/news/missing")" = 404
-          for path in / /about.html /community.html /contact.html /sponsorship.html /membership.html /members.html /css/member-center.css /js/membership.js /js/member-account.js /robots.html /vision.html /research/ /news/ /news/feed.json /css/site-polish.css /css/home-editorial.css /css/events-page.css /events.html /js/events-page.js /images/community-1.jpg /js/news.js; do curl -fsS "$base$path" >/dev/null; done
+          for path in / /about.html /community.html /contact.html /sponsorship.html /membership.html /members.html /css/member-center.css /js/membership.js /js/member-account.js /robots.html /vision.html /research/ /news/ /news/feed.json /css/site-polish.css /css/home-editorial.css /css/events-page.css /events.html /js/events-page.js /images/community-1.jpg /js/news.js /css/community-editorial.css /js/home-directory.js; do curl -fsS "$base$path" >/dev/null; done
           test "$(curl -s -o /dev/null -w '%{http_code}' "$base/members")" = 301
           curl -fsS "$base/members.html" | grep -F 'Request an affiliation letter'
           curl -fsS "$base/news/" | grep -F 'Robotics <span'
@@ -151,7 +154,7 @@ jobs:
                   # SDK-present regression: mocked verified account, no real authentication calls.
                   page = browser.new_page(viewport={"width":width,"height":900}, reduced_motion="reduce")
                   page.route("https://**/*", lambda route: route.abort())
-                  page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0", lambda route: route.fulfill(content_type="application/javascript",body="""let signed=false,applied=false;window.supabase={createClient:()=>({rpc:async()=>({data:true}),auth:{signUp:async()=>({data:{session:null}}),getSession:async()=>({data:{session:signed?{}:null}}),getUser:async()=>({data:{user:{id:'fixture',email:'example@example.invalid',email_confirmed_at:'2026-01-01',is_anonymous:false}}}),signInWithPassword:async()=>{signed=true;return {data:{session:{}}}},signOut:async()=>{signed=false;return {}},onAuthStateChange:()=>({})},from:table=>({select:()=>({eq:()=>({limit:async()=>({data:applied?(table==='members'?[{user_id:'fixture'}]:table==='member_approvals'?[{user_id:'fixture',decision:'approved'}]:[]):[]})})}),insert:payload=>({select:()=>({single:async()=>{if(table!=='members'||payload.user_id!=='fixture'||payload.privacy_consent!==true)throw Error('unexpected insert');applied=true;return {data:{user_id:'fixture'}}}})})})})}"""))
+                  page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0", lambda route: route.fulfill(content_type="application/javascript",body="""let signed=false,applied=false;window.supabase={createClient:()=>({rpc:async()=>({data:true}),auth:{signUp:async()=>({data:{session:null}}),getSession:async()=>({data:{session:signed?{}:null}}),getUser:async()=>({data:{user:{id:'fixture',email:'example@example.invalid',email_confirmed_at:'2026-01-01',is_anonymous:false}}}),signInWithPassword:async()=>{signed=true;return {data:{session:{}}}},signOut:async()=>{signed=false;return {}},onAuthStateChange:()=>({})},from:table=>({select:()=>({eq:()=>({limit:async()=>({data:applied?(table==='members'?[{user_id:'fixture',first_name:'Fixture',last_name:'Member',created_at:'2026-12-22'}]:table==='member_approvals'?[{user_id:'fixture',decision:'approved'}]:[]):[]})})}),insert:payload=>({select:()=>({single:async()=>{if(table!=='members'||payload.user_id!=='fixture'||payload.privacy_consent!==true)throw Error('unexpected insert');applied=true;return {data:{user_id:'fixture'}}}})})})})}"""))
                   page.goto("http://127.0.0.1:8080/members.html")
                   expect(page.get_by_role("button",name="Sign in")).to_be_enabled()
                   expect(page.get_by_role("button",name="Create account")).to_be_enabled()
@@ -171,10 +174,17 @@ jobs:
                   page.get_by_role("button",name="Become a member").click()
                   expect(page.locator("#mc-account-status")).to_contain_text("You are an LV Robotics member")
                   expect(page.locator("#mc-enrollment")).to_be_hidden()
+                  expect(page.locator("#mc-dashboard")).to_be_visible()
+                  expect(page.locator("#mc-member-name")).to_have_text("Welcome, Fixture.")
+                  page.screenshot(path=f"ces-screenshots/member-dashboard-{width}.png",full_page=True,animations="disabled")
                   assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
                   page.get_by_role("button",name="Sign out").click()
                   expect(page.locator("#mc-account-detail")).to_have_text("")
+                  expect(page.locator("#mc-dashboard")).to_be_hidden()
                   expect(page.get_by_role("button",name="Sign in")).to_be_enabled()
+                  page.goto("http://127.0.0.1:8080/members.html?code=fixture-code")
+                  expect(page.locator("#mc-account-status")).to_contain_text("If you confirmed your email")
+                  expect(page.locator("#mc-signup")).to_be_hidden()
                   page.close()
               browser.close()
           PY
@@ -193,6 +203,9 @@ jobs:
                   page.route("**/*",block_external)
                   page.goto(origin+"/",wait_until="load")
                   page.locator("#hero-photo-controls").wait_for(state="visible")
+                  expect(page.locator("#home-directory-preview .lv-directory-card")).to_have_count(3)
+                  expect(page.locator("#home-directory-count")).to_have_text(__import__("re").compile(r"\d+ models"))
+                  assert page.locator("#home-directory-preview .lv-directory-card").first.get_attribute("href")=="robots.html#directory"
                   page.locator('body[data-lv-chrome-ready="true"]').wait_for(timeout=8000)
                   assert page.locator(".lv-public-header").count()==1
                   assert page.locator(".site-nav, .bulletin-cta").count()==0
@@ -265,7 +278,7 @@ jobs:
           with sync_playwright() as p:
               browser=p.chromium.launch()
               for width,height in [(1280,900),(390,844),(320,800)]:
-                  for name,path in [("home","/"),("sponsorship","/sponsorship.html"),("news","/news/"),("directory","/events.html")]:
+                  for name,path in [("home","/"),("sponsorship","/sponsorship.html"),("news","/news/"),("community","/community.html"),("directory","/events.html")]:
                       page=browser.new_page(viewport={"width":width,"height":height},reduced_motion="reduce")
                       # No production backends, analytics, auth, or external calls from the test browser.
                       page.route("**/*",lambda route: route.continue_() if route.request.url.startswith(origin+"/") and not route.request.url.startswith(origin+"/rfr-api/") else route.abort())
@@ -320,7 +333,11 @@ jobs:
                           assert page.get_by_text("No past events match these filters.").is_visible()
                           page.locator("#event-reset").click()
                           page.evaluate("window.scrollTo(0,0)")
+                      if name=="community":
+                          assert page.locator(".lv-community-hero").is_visible()
+                          assert page.locator("#bulletinPosts").count()==1
                       if name=="news":
+                          assert page.locator(".lv-news-masthead").is_visible()
                           page.wait_for_function("!document.getElementById('feed-status').textContent.includes('Checking')")
                           assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
                           page.locator("#news-search").fill("definitely-not-a-headline-12345")
@@ -329,7 +346,7 @@ jobs:
                       if name=="sponsorship":
                           assert page.locator(".stat-card").last.evaluate("el => el.getBoundingClientRect().right <= innerWidth+1")
                       page.evaluate("document.activeElement.blur()")
-                      page.screenshot(path=f"ces-screenshots/{name}-{width}.png",full_page=(name in ["news","directory"]),animations="disabled")
+                      page.screenshot(path=f"ces-screenshots/{name}-{width}.png",full_page=(name in ["news","community","directory"]),animations="disabled")
                       print(f"PASS {name} {width}")
                       page.close()
               # Deterministic populated view test: synthetic data never reaches site or candidate artifact.
@@ -337,7 +354,7 @@ jobs:
               fixture={"schema":1,"generated_at":"2026-12-21T00:00:00Z","articles":[{"title":"Fixture: robot learning","source":"Test publisher","url":"https://example.test/story","published_at":"2026-12-20T00:00:00Z","topic":"Physical AI"}]}
               page.route("**/news/feed.json",lambda route: route.fulfill(json=fixture))
               page.goto(origin+"/news/")
-              assert page.get_by_text("Fixture: robot learning").is_visible()
+              assert page.locator(".lv-story-lead").get_by_text("Fixture: robot learning").is_visible()
               page.locator("#news-source").select_option("Test publisher")
               assert page.get_by_text("Fixture: robot learning").is_visible()
               page.locator("#news-sort").select_option("oldest")
@@ -442,6 +459,7 @@ jobs:
       - name: Cleanup
         if: always()
         run: docker rm -f lv-ces-verify || true
+
 
 
 
