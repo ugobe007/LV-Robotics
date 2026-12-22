@@ -256,3 +256,14 @@ body.lv-concept-b {
  .lv-concept-b .community-eyebrow{max-width:100%;white-space:normal;}
  .lv-concept-b .social-links{flex-wrap:wrap;}
 }
+
+/* Sponsorship contact must shrink intrinsically, including long email addresses. */
+@media(max-width:800px){
+ .lv-concept-b .sponsorship-contact-section .contact-content,
+ .lv-concept-b .sponsorship-contact-section .form-row{grid-template-columns:minmax(0,1fr);}
+ .lv-concept-b .sponsorship-contact-section :is(.contact-info,.sponsorship-form,.form-group,.contact-item>div){min-width:0;max-width:100%;overflow-wrap:anywhere;}
+ .lv-concept-b .sponsorship-contact-section .download-kit{padding:1rem;}
+ .lv-concept-b .sponsorship-contact-section :is(input,select,textarea){min-width:0;max-width:100%;box-sizing:border-box;}
+}
+.lv-concept-b .sponsorship-contact-section :is(.contact-item strong,.sponsorship-form label){color:var(--lv-ink);}
+.lv-concept-b .sponsorship-contact-section .download-kit p{color:#e2e8f0;}

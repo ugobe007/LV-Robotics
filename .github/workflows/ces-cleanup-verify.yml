@@ -72,6 +72,8 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' "$base/members")" = 301
           curl -fsS "$base/members.html" | grep -F 'Request an affiliation letter'
           curl -fsS "$base/news/" | grep -F 'Robotics <span'
+      - name: Verify internal public links and anchors
+        run: python3 scripts/check_public_links.py --origin http://127.0.0.1:8080
       - name: Bounded publisher smoke test
         run: |
           set +e
