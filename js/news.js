@@ -18,9 +18,9 @@
     if (!found.length) {
       const p = document.createElement('p'); p.className='lv-muted'; p.textContent=articles.length?'No headlines match these filters.':'No news edition has been published yet.'; list.append(p);return;
     }
-    for (const a of found) {
+    for (const [index,a] of found.entries()) {
       const url = safeURL(a.url); if (!url) continue;
-      const card = document.createElement('article'); card.className='lv-story';
+      const card = document.createElement('article'); card.className=index===0?'lv-story lv-story-lead':'lv-story';
       const category=document.createElement('p'); category.className='lv-kicker'; category.textContent=a.topic;
       const heading=document.createElement('h2'); heading.textContent=a.title;
       const meta=document.createElement('p'); meta.textContent=a.source+' · '+date(a.published_at);
@@ -41,3 +41,4 @@
     render();
   }).catch(()=>{status.textContent='News temporarily unavailable. Please try again later.';render();});
 })();
+
