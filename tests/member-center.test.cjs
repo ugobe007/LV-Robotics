@@ -5,28 +5,40 @@ const vm = require("node:vm");
 const source = fs.readFileSync("js/membership.js","utf8");
 const read = p => fs.readFileSync(p,"utf8");
 
-function harness({available=true, error=null}={}) {
-  const events = {}, values = new Map([["firstName","Fixture"],["lastName","Member"],["email","fixture@example.invalid"],["emailConsent","on"],["privacyConsent","on"]]);
-  const button = {disabled:true}, message = {}, calls = [], redirects = [];
-  const form = {querySelector:()=>button,addEventListener:(n,fn)=>events[n]=fn,reportValidity:()=>true};
-  const window = {location:{assign:p=>redirects.push(p)},supabase:available?{createClient:()=>({from:table=>({insert:async rows=>{calls.push({table,rows});return {error};}})})}:undefined};
-  const ctx = vm.createContext({window,document:{addEventListener:(n,fn)=>events[n]=fn,getElementById:id=>id==="membershipForm"?form:message},FormData:class{get(k){return values.get(k)??null;}getAll(){return ["ai"];}}});
-  vm.runInContext('const SUPABASE_URL="existing"; const SUPABASE_ANON_KEY="existing";',ctx);
-  vm.runInContext(source,ctx);
+function harness(available) {
+  const events={}, button={disabled:false}, calls=[];
+  const form={querySelector:()=>button,addEventListener:(n,fn)=>events[n]=fn};
+  const window={supabase:available?{createClient:()=>{calls.push("client");throw Error("must not initialize");}}:undefined};
+  vm.runInNewContext(source,{window,document:{addEventListener:(n,fn)=>events[n]=fn,getElementById:()=>form}});
   events.DOMContentLoaded();
-  return {button,message,calls,redirects,submit:()=>events.submit({preventDefault(){}})};
+  return {button,calls,submit:()=>{let prevented=false;events.submit({preventDefault(){prevented=true;}});return prevented;}};
 }
-test("signup coexists with legacy globals and sends only insert",async()=>{
-  const h=harness(); assert.equal(h.button.disabled,false); await h.submit(); assert.equal(h.calls.length,1); assert.equal(h.calls[0].table,"members"); assert.equal(h.calls[0].rows[0].email,"fixture@example.invalid"); assert.equal(h.calls[0].rows[0].profile_photo_url,null); assert.deepEqual(h.redirects,["welcome.html"]);
+for(const available of [true,false]){
+  test("signup remains paused with SDK "+(available?"present":"absent"),()=>{
+    const h=harness(available); assert.equal(h.button.disabled,true); assert.equal(h.submit(),true); assert.deepEqual(h.calls,[]);
+  });
+}
+test("password sign-in never creates a new account",async()=>{
+  const main=read("js/main.js"), start=main.indexOf("async function signInWithPassword()"), end=main.indexOf("window.signInWithPassword = signInWithPassword;",start);
+  assert.ok(start>=0&&end>start);
+  const fn=main.slice(start,end), calls=[], alerts=[];
+  const button={disabled:false,textContent:"Continue"};
+  for(const error of [{message:"Invalid login credentials"},{message:"Email not confirmed"},{message:"Other error"}]){
+    calls.length=0;alerts.length=0;
+    const ctx=vm.createContext({sbClient:{auth:{signInWithPassword:async()=>{calls.push("signIn");return {error};},signUp:async()=>{calls.push("signUp");throw Error("must not create");}}},document:{getElementById:id=>({value:id==="modalAuthEmail"?"fixture@example.invalid":"fixture-password",focus(){}}),querySelector:()=>button},alert:s=>alerts.push(s),debugError(){},debugLog(){},setTimeout(){},closeSignInModal(){}});
+    await vm.runInContext(fn+"\n signInWithPassword()",ctx);
+    assert.deepEqual(calls,["signIn"]);assert.equal(button.disabled,false);assert.ok(alerts.length);
+  }
 });
-test("unavailable SDK fails closed, no writes",async()=>{
-  const h=harness({available:false}); assert.equal(h.button.disabled,true); await h.submit(); assert.equal(h.calls.length,0); assert.match(h.message.textContent,/unavailable/);
-});
-test("failed insert does not claim success or reveal server error",async()=>{
-  const h=harness({error:{message:"internal fixture details"}}); await h.submit(); assert.equal(h.redirects.length,0); assert.equal(h.button.disabled,false); assert.doesNotMatch(h.message.textContent,/internal fixture/);
+test("existing password sign-in still works",async()=>{
+  const main=read("js/main.js"), start=main.indexOf("async function signInWithPassword()"), end=main.indexOf("window.signInWithPassword = signInWithPassword;",start);
+  const calls=[], alerts=[], button={disabled:false,textContent:"Continue"};
+  const ctx=vm.createContext({sbClient:{auth:{signInWithPassword:async()=>{calls.push("signIn");return {data:{session:{user:{}}},error:null};},signUp:async()=>{calls.push("signUp");}}},document:{getElementById:id=>({value:id==="modalAuthEmail"?"fixture@example.invalid":"fixture-password",focus(){}}),querySelector:()=>button},alert:s=>alerts.push(s),debugError(){},debugLog(){},setTimeout(){},closeSignInModal(){calls.push("close");}});
+  await vm.runInContext(main.slice(start,end)+"\n signInWithPassword()",ctx);
+  assert.deepEqual(calls,["signIn","close"]);assert.match(alerts[0],/Welcome back/);
 });
 test("no duplicate message id, no default GET or public photo upload",()=>{
-  const m=read("membership.html"); assert.equal((m.match(/id="formMessage"/g)||[]).length,1); assert.match(m,/method="post"/); assert.match(m,/<button type="submit"[^>]*disabled/); assert.doesNotMatch(source,/getPublicUrl|\.select\(/);
+  const m=read("membership.html"); assert.equal((m.match(/id="formMessage"/g)||[]).length,1); assert.match(m,/method="post" hidden/); assert.match(m,/<fieldset disabled>/); assert.match(m,/Online signup is temporarily unavailable/); assert.match(m,/<button type="submit"[^>]*disabled/); assert.doesNotMatch(source,/getPublicUrl|\.select\(/);
 });
 test("Member Center links and review boundary",()=>{
   const m=read("members.html"); for(const link of ["community.html","events.html","research/","news/","membership.html","https://www.ces.tech/reginfo","mailto:info@lvrobotics.org?subject="]) assert.ok(m.includes(link),link);

@@ -137,6 +137,16 @@ jobs:
                   page.goto("http://127.0.0.1:8080/membership.html")
                   expect(page.locator("#membershipForm button[type=submit]")).to_be_disabled()
                   expect(page.locator("#formMessage")).to_contain_text("temporarily unavailable")
+                  expect(page.locator("#membershipForm")).to_be_hidden()
+                  page.close()
+                  # SDK-present regression: loading a client library must not reopen registration.
+                  page = browser.new_page(viewport={"width":width,"height":900}, reduced_motion="reduce")
+                  page.route("https://**/*", lambda route: route.abort())
+                  page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", lambda route: route.fulfill(content_type="application/javascript",body="window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:()=>({})}})}"))
+                  page.goto("http://127.0.0.1:8080/membership.html")
+                  expect(page.locator("#membershipForm button[type=submit]")).to_be_disabled()
+                  expect(page.locator("#membershipForm")).to_be_hidden()
+                  expect(page.locator("#formMessage")).to_contain_text("temporarily unavailable")
                   page.close()
               browser.close()
           PY

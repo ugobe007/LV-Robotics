@@ -643,58 +643,13 @@ async function signInWithPassword() {
         if (signInError) {
             debugError('Sign in error:', signInError);
             
-            // Handle email not confirmed - simplest solution is to use different email
-            if (signInError.message.toLowerCase().includes('email not confirmed')) {
-                alert('This email address needs confirmation.\n\nEasiest solution: Sign up with a different email address instead.\n\nOr check your inbox for the original confirmation email from Supabase.');
-                closeSignInModal();
-                // Clear the fields so they can try with a different email
-                if (emailInput) emailInput.value = '';
-                if (passwordInput) passwordInput.value = '';
-                // Show modal again for retry
-                setTimeout(() => showSignInModal(), 500);
-                return;
-            }
-            // Only create new account if the error is specifically about invalid credentials
-            // NOT if it's about unconfirmed email or other issues
-            else if (signInError.message.toLowerCase().includes('invalid') && 
-                signInError.message.toLowerCase().includes('credentials')) {
-                
-                // Try to sign up as a new user
-                debugLog('Attempting to create new account...');
-                const { data: signUpData, error: signUpError } = await sbClient.auth.signUp({
-                    email,
-                    password,
-                    options: {
-                        emailRedirectTo: window.location.href,
-                        data: {
-                            email: email
-                        }
-                    }
-                });
-                
-                if (signUpError) {
-                    debugError('Sign up error:', signUpError);
-                    throw signUpError;
-                }
-                
-                debugLog('Sign up response:', signUpData);
-                
-                // Check if we got a session (auto-confirmed)
-                if (signUpData?.session) {
-                    alert('✓ Welcome! Your account has been created and you\'re now signed in.');
-                    closeSignInModal();
-                    // Session is automatically set by Supabase
-                    debugLog('New account created with session');
-                } else if (signUpData?.user) {
-                    alert('✓ Account created! Please check your email to confirm your account, then sign in again.');
-                    closeSignInModal();
-                } else {
-                    throw new Error('Account creation did not return expected data');
-                }
+            // Sign-in never creates an account implicitly.
+            if (String(signInError.message || '').toLowerCase().includes('email not confirmed')) {
+                alert('Please confirm your existing email address before signing in, or contact info@lvrobotics.org.');
             } else {
-                // Some other error - show it to the user
-                throw signInError;
+                alert('Unable to sign in. Check your credentials or contact info@lvrobotics.org for help. New account registration is temporarily paused.');
             }
+            return;
         } else if (signInData?.session) {
             // Successful sign in with existing account
             debugLog('Sign in successful:', signInData);
