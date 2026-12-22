@@ -32,7 +32,9 @@ on:
       - 'tests/check_inquiry_browser.py'
       - 'tests/event-calendar.test.cjs'
       - 'scripts/refresh_robotics_news.py'
+      - 'scripts/news_edition_diff.py'
       - 'tests/test_news.py'
+      - 'tests/test_news_edition_diff.py'
       - Dockerfile
       - nginx.conf
       - '.github/workflows/ces-cleanup-verify.yml'
@@ -59,6 +61,7 @@ jobs:
           node --check js/home-live.js
           node --test tests/home-live.test.cjs
           python3 tests/test_news.py
+          python3 tests/test_news_edition_diff.py
           node --check js/news.js
           node --check js/events-page.js
           node --check js/event-calendar.js
@@ -425,4 +428,5 @@ jobs:
       - name: Cleanup
         if: always()
         run: docker rm -f lv-ces-verify || true
+
 
