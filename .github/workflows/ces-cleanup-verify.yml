@@ -344,7 +344,8 @@ jobs:
                           page.locator('body[data-lv-chrome-ready="true"]').wait_for(timeout=8000)
                       assert page.locator(".site-nav, .bulletin-cta").count()==0,route
                       assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(route,width)
-                      assert page.locator(".lv-public-brand").is_visible(),route
+                      assert page.locator(".lv-public-header .lv-public-brand").is_visible(),route
+                      assert page.locator(".lv-public-header .lv-public-brand span").evaluate("e=>getComputedStyle(e).color")=="rgb(255, 255, 255)",route
                       if width<800:
                           page.locator(".lv-mobile-menu summary").click()
                           assert page.locator(".lv-mobile-menu nav").get_by_text("Member Center",exact=True).is_visible(),route

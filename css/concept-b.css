@@ -239,3 +239,9 @@ body.lv-concept-b {
 .lv-concept-b .form-group :is(input,textarea,select){max-width:100%;min-width:0;}
 .lv-concept-b .form-section{border-color:var(--lv-line);}
 .lv-concept-b .lv-public-header .lv-join:focus-visible{outline-offset:3px;}
+
+/* Keep the mark readable even on routes that define a separate wordmark color. */
+.lv-concept-b .lv-public-header .lv-public-brand span{color:#fff!important;}
+.lv-concept-b :is(.sponsorship-hero,.hero,.vv-hero,.lv-dark-band,.event-hero) .page-title .highlight{color:var(--lv-electric)!important;}
+.lv-concept-b .sponsorship-hero .stat-number{color:var(--lv-electric);}
+.lv-concept-b.lv-events-page :is(#events,#past-events) .section-subtitle{text-align:left;margin-left:0;margin-right:0;max-width:75ch;}
