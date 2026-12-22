@@ -4,6 +4,9 @@ on:
     paths:
       - 'supabase/**'
       - 'tests/meetup-synchronizer.test.mjs'
+      - 'tests/test_meetup_preview.py'
+      - 'scripts/meetup_preview.py'
+      - '.github/workflows/meetup-autopilot.yml'
       - 'js/admin-events.js'
       - 'admin.html'
       - '.github/workflows/meetup-synchronizer.yml'
@@ -19,3 +22,4 @@ jobs:
         with:
           node-version: '24'
       - run: node --check js/admin-events.js && node --test tests/meetup-synchronizer.test.mjs
+      - run: python3 tests/test_meetup_preview.py

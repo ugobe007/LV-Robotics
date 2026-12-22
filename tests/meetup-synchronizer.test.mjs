@@ -93,5 +93,5 @@ test("upstream failure, incomplete inventory and conflict never claim success",a
 test("browser no longer invokes privileged sync; schedule does not embed keys",()=>{
   const browser=readFileSync("js/admin-events.js","utf8"),admin=readFileSync("admin.html","utf8"),schedule=readFileSync("supabase/schedule-meetup-sync.sql","utf8");
   assert.ok(!browser.includes("/functions/v1/meetup-sync"));assert.ok(admin.includes("Open Meetup calendar"));
-  assert.ok(!schedule.includes("<SERVICE_ROLE"));assert.match(schedule,/vault\.decrypted_secrets/);
+  assert.ok(!schedule.includes("<SERVICE_ROLE"));assert.ok(!schedule.includes("net.http_post"));assert.ok(!schedule.includes("vault.decrypted_secrets"));assert.ok(!schedule.includes("cron.schedule("));
 });
