@@ -99,6 +99,38 @@ def approved_previous(path,now):
         url=canonical(a.get("url"),source[2]); title=clean_title(a.get("title"))
         if url and title and relevant(title,url,source):out.append({"id":hashlib.sha256(url.encode()).hexdigest()[:20],"title":title,"url":url,"source":source[0],"published_at":iso(date),"topic":topic(title,source[3])})
     return out
+def resend_preview(chosen, output, now):
+    """Provider-ready review content only. No API calls or recipient data."""
+    path=output/"resend-broadcast.html"
+    if not chosen:
+        path.unlink(missing_ok=True)
+        return None
+    esc=lambda value: html.escape(str(value),quote=True)
+    cards=[]
+    for a in chosen:
+        source=next((s for s in SOURCES if s[0]==a.get("source")),None)
+        url=canonical(a.get("url"),source[2]) if source else None
+        if not url:
+            raise ValueError("Unapproved publisher link in newsletter")
+        cards.append(f'<tr><td style="padding:20px 0;border-bottom:1px solid #d5e1e5"><p style="margin:0 0 8px;color:#146356;font-size:13px;font-weight:bold">{esc(a["source"])} · {esc(a["published_at"][:10])}</p><h2 style="margin:0 0 10px;font-size:22px;line-height:1.3"><a style="color:#102338;text-decoration:underline" href="{esc(url)}">{esc(a["title"])}</a></h2></td></tr>')
+    subject=f"LV Robotics Weekly Brief | {now.date().isoformat()}"
+    # Inline email-safe styles; unresolved postal address intentionally gates human review.
+    body=f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(subject)}</title></head>
+<body style="margin:0;background:#eef2f4;font-family:Arial,sans-serif;color:#102338">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:16px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:640px;background:white">
+<tr><td style="background:#102338;color:white;padding:30px"><p style="margin:0;color:#aeeabe;font-size:14px;font-weight:bold">LV ROBOTICS · LAS VEGAS</p><h1 style="font-size:34px;line-height:1.1;margin:18px 0">The Weekly Robotics Brief</h1><p style="margin:0;color:#d7e6eb">Week ending {now.date().isoformat()}</p></td></tr>
+<tr><td style="padding:26px"><p style="margin:0 0 20px;background:#fff1d1;padding:12px;color:#654000">EDITORIAL DRAFT — remove this notice only after approval.</p><p>Recent robotics headlines from original publishers, selected from our reviewed news edition.</p>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0">{''.join(cards)}</table>
+<h2 style="font-size:20px;margin:26px 0 12px">From LV Robotics</h2><p>[Editor: add verified original analysis before approval.]</p>
+<p><a href="https://www.lvrobotics.org/news/" style="color:#146356;font-weight:bold">Explore robotics news</a> · <a href="https://www.lvrobotics.org/events.html" style="color:#146356">Events</a> · <a href="https://www.lvrobotics.org/research/" style="color:#146356">Research</a></p></td></tr>
+<tr><td style="background:#e7eef1;padding:24px;font-size:13px;color:#344e60"><p>LV Robotics · [Editor: insert valid organizational mailing address]</p><p>You are receiving this newsletter because you opted in to LV Robotics updates.</p><p><a style="color:#146356" href="{{{{{{RESEND_UNSUBSCRIBE_URL}}}}}}">Unsubscribe</a></p></td></tr>
+</table></td></tr></table></body></html>"""
+    path.write_text(body,encoding="utf-8")
+    return {"provider":"resend","kind":"broadcast_draft","subject":subject,
+            "html_file":path.name,"send":False,"requires_manual_import":True,
+            "required_before_send":["Verify LV Robotics-only opted-in segment and suppressions","Confirm verified sender and mailing address","Replace editor placeholders and approve content","Preview and test unsubscribe in Resend","Explicit owner approval before manual send"]}
+
 def drafts(feed, output, now, edition_source='candidate', edition_sha256=None):
     # Plain-text links and publisher headlines only; a human editor adds original context.
     chosen=sorted((a for a in feed["articles"] if parse_date(a["published_at"])>=now-dt.timedelta(days=7)),key=lambda a:a["published_at"],reverse=True)[:8]
@@ -122,13 +154,14 @@ def drafts(feed, output, now, edition_source='candidate', edition_sha256=None):
         headline=a["title"] if len(a["title"])<=budget else a["title"][:max(0,budget-1)].rstrip()+"…"
         x.append(prefix+headline+" "+a["url"])
     (output/"x-drafts.json").write_text(json.dumps({"status":"review_required","source_edition":edition_source,"posts":x},ensure_ascii=False,indent=2)+"\n")
+    resend=resend_preview(chosen,output,now)
     manifest={"schema":1,"status":"review_required" if chosen else "hold_no_stories",
               "source_edition":edition_source,"reviewed_feed_sha256":edition_sha256,
               "week_ending":now.date().isoformat(),"article_count":len(chosen),
               "publishers":sorted({a["source"] for a in chosen}),
               "articles":[{"title":a["title"],"url":a["url"],"source":a["source"],"published_at":a["published_at"]} for a in chosen],
               "approval_checklist":["Open original publisher links and verify facts/dates","Add original LV Robotics commentary","Confirm newsletter recipients have opted in","Approve LinkedIn and X copy separately","Verify live news page before distribution"],
-              "sent":False,"posted":False}
+              "resend":resend,"sent":False,"posted":False}
     (output/"editorial-review.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n")
 def reviewed_drafts(previous,output,now,source_label="previous reviewed feed"):
     output.mkdir(parents=True,exist_ok=True)
