@@ -119,7 +119,7 @@ try:
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(route,width)
                 if out: page.locator(".lv-collection-hero").screenshot(path=f"{out}/photo-{name}-{width}.png")
                 if name=="community":
-                    assert page.locator(".lv-community-hero img").get_attribute("src")=="images/hero/robot-vegas.jpg"
+                    assert page.locator(".lv-community-hero img").get_attribute("src")=="images/hero/community.jpg"
                     hero_box=page.locator(".lv-community-hero").bounding_box()
                     photo_box=page.locator(".lv-community-hero img").bounding_box()
                     assert abs(hero_box["width"]-width)<=2,hero_box
@@ -142,7 +142,7 @@ try:
                             row('d94dd9a7-dcfe-4bfc-8962-4f0a5f2b3ebb','a','images/community-1.jpg','From Scanners to Robots'),
                             row('first','a','images/community-collection/humanoid-demo.webp','Admin uploaded image'),
                             row('duplicate','b','https://lvrobotics.org/images/community-collection/humanoid-demo.webp?w=100'),
-                            row('reserved','a','images/hero/robot-vegas.jpg'),
+                            row('reserved','a','images/hero/community.jpg'),
                             row('second','private-uuid','images/community-collection/interview.webp','A robotics interview'),
                             row('third','a','images/community-collection/stage-talk.webp','Gallery: stage talk')
                         ];
