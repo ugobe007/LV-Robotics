@@ -76,7 +76,14 @@ try:
             if out:
                 page.locator("#events").screenshot(path=f"{out}/save-date-{width}.png")
                 page.locator(".past-events-grid").screenshot(path=f"{out}/event-tiles-{width}.png")
-            assert all(img.bounding_box()["height"]<=143 for img in page.locator(".lv-past-visual img").all()),width
+            # The live renderer adds .event-image, whose legacy min-height was 220px.
+            # Verify the actual computed and rendered height, rather than only the CSS declaration.
+            target_height=142 if width>800 else 132
+            for img in page.locator(".lv-past-visual img").all():
+                box=img.bounding_box()
+                styles=img.evaluate("el=>({height:getComputedStyle(el).height,minHeight:getComputedStyle(el).minHeight,maxHeight:getComputedStyle(el).maxHeight,fit:getComputedStyle(el).objectFit})")
+                assert abs(box["height"]-target_height)<=1,(width,box,styles)
+                assert styles["minHeight"]=="0px" and styles["fit"]=="contain",(width,styles)
             if width==1280:
                 cards=page.locator(".past-event-card.has-event-photo").all()
                 assert len(cards)==3
