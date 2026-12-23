@@ -15,6 +15,7 @@ COPY membership.html /usr/share/nginx/html/
 COPY members.html /usr/share/nginx/html/
 COPY welcome.html /usr/share/nginx/html/
 COPY community.html /usr/share/nginx/html/
+COPY photo-credits.html /usr/share/nginx/html/
 COPY bulletin.html /usr/share/nginx/html/
 COPY contact.html /usr/share/nginx/html/
 COPY sponsorship.html /usr/share/nginx/html/

@@ -22,3 +22,7 @@ Retrieved December 22, 2026. Images are Wikimedia-generated thumbnails (960px, e
 - Home: tighten section padding, stats and secondary research cards; retain carousel behavior and controls.
 - About, Vision, Sponsorship, Research, Join, Member Center, Welcome, Contact, Hackathon and partner pages: named sections use 18–34px spacing, selected cards use 12–18px; no global section reset, fonts and touch targets unchanged.
 - Existing logo repeats and directory product images may be intentional; no claims of pixel-level sitewide deduplication. Review screenshots before merge.
+
+## THE PHOTO LIBRARY — December 23, 2026
+
+New assets, original source, author, license, dimensions and SHA-256: [photo-assets.json](photo-assets.json). Public attribution: [photo-credits.html](photo-credits.html). Hero and carousel images unchanged.

@@ -11,6 +11,10 @@ on:
       - 'css/community-editorial.css'
       - 'css/first-edition.css'
       - 'images/editorial/**'
+      - 'images/photo-library/**'
+      - 'photo-assets.json'
+      - 'css/photo-library.css'
+      - 'tests/check_photo_library.py'
       - 'images/team/**'
       - 'tests/check_first_edition.py'
       - 'tests/check_editor_in_chief.py'
@@ -93,6 +97,7 @@ jobs:
           node --check js/inquiries.js
           node --test tests/inquiries.test.cjs
           node --test tests/event-calendar.test.cjs
+          python3 tests/check_photo_library.py
       - name: Nginx build and routes
         run: |
           docker build --build-arg LV_RELEASE_SHA="$GITHUB_SHA" -t lv-ces-verify .
