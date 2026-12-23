@@ -76,6 +76,32 @@ try:
             if out:
                 page.locator("#events").screenshot(path=f"{out}/save-date-{width}.png")
                 page.locator(".past-events-grid").screenshot(path=f"{out}/event-tiles-{width}.png")
+            assert all(img.bounding_box()["height"]<=143 for img in page.locator(".lv-past-visual img").all()),width
+            if width==1280:
+                cards=page.locator(".past-event-card.has-event-photo").all()
+                assert len(cards)==3
+                heights=[card.bounding_box()["height"] for card in cards]
+                assert max(heights)-min(heights)<=2,heights
+            page.goto(origin+"/news/")
+            for selector in (".lv-news-masthead",".lv-news-edition",".lv-newsroom-links"):
+                for section in page.locator(selector).all():
+                    padding=section.evaluate("el=>parseFloat(getComputedStyle(el).paddingTop)+parseFloat(getComputedStyle(el).paddingBottom)")
+                    assert padding<=2,(width,selector,padding)
+            assert page.locator(".lv-issue-actions a").first.get_attribute("href")=="briefs/2026-12-23.html"
+            expect(page.locator(".lv-news-subscribe a")).to_be_visible()
+            for img in page.locator("main img").all():
+                img.scroll_into_view_if_needed()
+                page.wait_for_function("el=>el.complete && el.naturalWidth>0",arg=img.element_handle(),timeout=10000)
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),width
+            if out:
+                page.locator(".lv-news-masthead").screenshot(path=f"{out}/final-news-hero-{width}.png")
+                page.locator(".lv-news-subscribe").screenshot(path=f"{out}/final-news-subscribe-{width}.png")
+                page.locator(".lv-newsroom-links").screenshot(path=f"{out}/final-news-links-{width}.png")
+            page.goto(origin+"/sponsorship.html")
+            for card in page.locator(".sponsorship-hero .stat-card").all():
+                assert card.evaluate("el=>parseFloat(getComputedStyle(el).paddingTop)")<=12
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),width
+            if out: page.locator(".sponsorship-hero").screenshot(path=f"{out}/final-sponsor-hero-{width}.png")
             for name,route in (("community","community.html"),("join","membership.html"),("members","members.html"),("research","research/")):
                 page.goto(origin+"/"+route)
                 verify_photo(page.locator(".lv-collection-hero img"),width)
