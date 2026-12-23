@@ -1,0 +1,17 @@
+name: Community Bridge verification
+on:
+  pull_request:
+    paths:
+      - scripts/community_bridge.py
+      - tests/test_community_bridge.py
+      - .github/workflows/community-bridge.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  private-intake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tests -p test_community_bridge.py -v
