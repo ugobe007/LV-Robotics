@@ -66,9 +66,10 @@
     'building humanoids':'images/community-collection/humanoid-demo.webp',
     'from prototype to production robot':'images/editorial/machining.jpg',
     'foundational models':'images/hero/community.jpg',
-    'robots at work':'images/hero/gxo-apollo-hero.png',
-    'robots in space':'images/editorial/valkyrie.jpg',
-    'robots in healthcare — ai embodied robots as care providers':'images/editorial/medical-arm.jpg'
+    'robots at work':'images/editorial/factory-palletizing.jpg',
+    'robot builders':'images/editorial/first-arena.jpg',
+    'robots in space':'images/editorial/perseverance.jpg',
+    'robots in healthcare — ai embodied robots as care providers':'images/editorial/surgical-xi.jpg'
   };
   function listingPhoto(e){
     if(typeof e.image_url!=='string')return '';
@@ -83,9 +84,16 @@
     u.hash='';return u.href;
   }
   function fallbackPhoto(e){return illustrativeByTitle[e.title.trim().toLowerCase()]||'';}
+  const illustrativeCredits={
+    'images/editorial/factory-palletizing.jpg':'KUKA / Bachmann · public domain',
+    'images/editorial/first-arena.jpg':'Gracielaaleon · CC0',
+    'images/editorial/perseverance.jpg':'NASA/JPL-Caltech/MSSS',
+    'images/editorial/surgical-xi.jpg':'Alvarogarciamd · CC BY-SA 4.0'
+  };
+  function fallbackLabel(url){return 'Illustrative robotics photo'+(illustrativeCredits[url]?' · '+illustrativeCredits[url]:'');}
   function eventPhoto(e){
     const url=listingPhoto(e),fallback=fallbackPhoto(e);
-    return url?{url,label:'Event listing image'}:fallback?{url:fallback,label:'Illustrative robotics photo'}:null;
+    return url?{url,label:'Event listing image'}:fallback?{url:fallback,label:fallbackLabel(fallback)}:null;
   }
   function planEventPhotos(events){
     const assigned=new Map(),used=new Set(reservedPhotos.map(photoKey));
@@ -94,7 +102,7 @@
       assigned.set(e,{url,label});used.add(photoKey(url));
     }
     for(const e of events)assign(e,listingPhoto(e),'Event listing image');
-    for(const e of events)assign(e,fallbackPhoto(e),'Illustrative robotics photo');
+    for(const e of events)assign(e,fallbackPhoto(e),fallbackLabel(fallbackPhoto(e)));
     return assigned;
   }
   function addVisual(visual,photo){
