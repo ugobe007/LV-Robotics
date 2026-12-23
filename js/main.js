@@ -920,7 +920,7 @@ async function addPost() {
     // If no media, show text preview in thumbnail
     if (!thumbnailHTML && postText) {
         const preview = postText.length > 50 ? postText.substring(0, 50) + '...' : postText;
-        thumbnailHTML = `<div class="post-text-preview">${preview}</div>`;
+        thumbnailHTML = `<div class="post-text-preview">${escapePostText(preview)}</div>`;
     }
     
     // Store full content in data attributes
@@ -928,11 +928,12 @@ async function addPost() {
     post.setAttribute('data-media', mediaHTML);
     const userId = sessionData?.session?.user?.id || 'User';
     post.setAttribute('data-user-id', userId);
+    post.dataset.displayAuthor = 'Your post';
     post.setAttribute('data-time', timeString);
     
     post.innerHTML = `
         ${thumbnailHTML}
-        <div class="post-author-badge">Member</div>
+        <div class="post-author-badge">Your post</div>
     `;
     wirePostMediaErrorHandlers(post);
     
@@ -989,6 +990,56 @@ async function addPost() {
     isSubmittingPost = false;
 }
 
+// Public gallery exclusions are presentation-only; original posts remain intact.
+const HIDDEN_COMMUNITY_POST = 'd94dd9a7-dcfe-4bfc-8962-4f0a5f2b3ebb';
+function postMediaUrl(value, type) {
+    if (!value || typeof value !== 'string') return '';
+    if (/^data:(image|video)\/[a-z0-9.+-]+;base64,/i.test(value) && type !== 'link') return value;
+    if (/^\/?images\/[a-z0-9_./-]+$/i.test(value) && !value.split('/').includes('..')) return '/' + value.replace(/^\//,'');
+    if (type === 'image' && /^\d{10,}-[a-z0-9]+$/i.test(value))
+        return 'https://images.unsplash.com/photo-' + value + '?w=800&q=80';
+    try {
+        const url = new URL(value, 'https://www.lvrobotics.org/');
+        if (url.protocol === 'https:' && !url.username && !url.password) return url.href;
+    } catch {}
+    return '';
+}
+function postMediaKey(value, type) {
+    const media = postMediaUrl(value, type);
+    if (!media || media.startsWith('data:')) return media;
+    const url = new URL(media, 'https://www.lvrobotics.org/');
+    if (['lvrobotics.org','www.lvrobotics.org','lv-robotics.fly.dev'].includes(url.hostname)) {
+        url.hostname = 'www.lvrobotics.org';
+        if (type !== 'link') url.search = '';
+    }
+    if (type !== 'link' && (url.hostname === 'images.unsplash.com' || url.pathname.includes('/storage/v1/object/public/'))) url.search = '';
+    url.hash = '';
+    return url.href;
+}
+function reservedCommunityMedia() {
+    return Array.from(document.querySelectorAll('.lv-community-hero img, .lv-community-paths img, .lv-editorial-photos img'), img => img.getAttribute('src'));
+}
+function visibleCommunityPosts(rows, reserved = []) {
+    const seen = new Set(reserved.map(value => 'media:' + postMediaKey(value, 'image')));
+    return rows.filter(p => {
+        const key = postMediaKey(p.media_url, p.media_type);
+        if (p.id === HIDDEN_COMMUNITY_POST || key.includes('/post_1789591850403_fkh08ixs69b.mp4')) return false;
+        const content = String(p.text || '').trim();
+        if (!content && !key) return false;
+        const identity = key ? 'media:' + key : 'text:' + (p.user_id || '') + ':' + content;
+        if (seen.has(identity)) return false;
+        seen.add(identity);
+        return true;
+    });
+}
+function communityPostLabel(p, currentUserId) {
+    if (/^(Admin uploaded image|Gallery:)/i.test(String(p.text || '').trim())) return 'Photo archive';
+    return currentUserId && p.user_id === currentUserId ? 'Your post' : 'Community post';
+}
+function escapePostText(value) {
+    return String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+
 // Update post counter
 function updatePostCounter() {
     const postsContainer = document.getElementById('bulletinPosts');
@@ -997,7 +1048,7 @@ function updatePostCounter() {
     const totalPosts = postsContainer.querySelectorAll('.bulletin-post:not(.empty-post)').length;
     const galleryTitle = document.querySelector('.gallery-title');
     if (galleryTitle) {
-        galleryTitle.textContent = `Latest Community Posts (${totalPosts}/50)`;
+        galleryTitle.textContent = `Latest Community Posts (${totalPosts})`;
     }
 }
 
@@ -1029,7 +1080,7 @@ function renderSavedPosts() {
     const postsContainer = document.getElementById('bulletinPosts');
     if (!postsContainer) return;
 
-    const saved = getSavedPosts();
+    const saved = visibleCommunityPosts(getSavedPosts().map(p => ({...p, media_url:p.media, media_type:p.mediaType})), reservedCommunityMedia());
     if (!saved.length) return;
 
     // Clear existing non-empty posts but keep empty placeholders for later removal as we fill
@@ -1056,17 +1107,18 @@ function renderSavedPosts() {
 
         if (!thumbnailHTML && p.text) {
             const preview = p.text.length > 50 ? p.text.substring(0, 50) + '...' : p.text;
-            thumbnailHTML = `<div class="post-text-preview">${preview}</div>`;
+            thumbnailHTML = `<div class="post-text-preview">${escapePostText(preview)}</div>`;
         }
 
         post.setAttribute('data-text', p.text || '');
         post.setAttribute('data-media', mediaHTML);
         post.setAttribute('data-user-id', p.user_id || 'User');
+        post.dataset.displayAuthor = 'Local draft';
         post.setAttribute('data-time', p.time || '');
 
         post.innerHTML = `
             ${thumbnailHTML}
-            <div class="post-author-badge">Member</div>
+            <div class="post-author-badge">Local draft</div>
         `;
 
         post.addEventListener('click', () => openPostModal(post));
@@ -1277,15 +1329,7 @@ async function renderPostsFromSupabase() {
         const { data: sessionData } = await sbClient.auth.getSession();
         const currentUserId = sessionData?.session?.user?.id;
 
-        // Deduplicate by (user_id, media_url or text), keeping latest due to sort
-        const seenKeys = new Set();
-        const unique = [];
-        (data || []).forEach(p => {
-            const key = `${p.user_id || ''}|${p.media_url || p.text || ''}`;
-            if (seenKeys.has(key)) return;
-            seenKeys.add(key);
-            unique.push(p);
-        });
+        const unique = visibleCommunityPosts(data || [], reservedCommunityMedia());
 
         unique.forEach(p => {
             debugLog('Rendering post:', p); // Debug: see the post data
@@ -1297,28 +1341,20 @@ async function renderPostsFromSupabase() {
             let mediaHTML = '';
             let thumbnailHTML = '';
             
-            // Helper function to convert photo IDs to full Unsplash URLs
-            const getImageUrl = (url) => {
-                if (!url) return url;
-                if (url.startsWith('http')) return url;
-                if (url.startsWith('/')) return url; // Support local/relative paths
-                // If it doesn't start with http or /, assume it's an Unsplash photo ID
-                return `https://images.unsplash.com/photo-${url}?w=800&q=80`;
-            };
-            
-            if (p.media_url && p.media_type === 'image') {
-                const imageUrl = getImageUrl(p.media_url);
+            const safeMedia = escapePostText(postMediaUrl(p.media_url, p.media_type));
+            if (safeMedia && p.media_type === 'image') {
+                const imageUrl = safeMedia;
                 // Add error handler for images that fail to load
                 mediaHTML = `<img src="${imageUrl}" alt="Post image">
                               <div class="media-error" style="display:none; padding:1rem; background:#fee; text-align:center; color:#c00;">⚠️ Image failed to load</div>`;
                 thumbnailHTML = `<img src="${imageUrl}" alt="Post thumbnail" class="post-thumbnail" style="background: #f0f0f0;">`;
                 debugLog('Image post - URL:', imageUrl); // Debug
-            } else if (p.media_url && p.media_type === 'video') {
+            } else if (safeMedia && p.media_type === 'video') {
                 // Add error handler for videos that fail to load
-                mediaHTML = `<video controls src="${p.media_url}"></video>
+                mediaHTML = `<video controls src="${safeMedia}"></video>
                               <div class="media-error" style="display:none; padding:1rem; background:#fee; text-align:center; color:#c00;">⚠️ Video failed to load</div>`;
-                thumbnailHTML = `<video src="${p.media_url}" class="post-thumbnail" muted></video>`;
-            } else if (p.media_url && p.media_type === 'link') {
+                thumbnailHTML = `<video src="${safeMedia}" class="post-thumbnail" muted></video>`;
+            } else if (safeMedia && p.media_type === 'link') {
                 // Validate and display URL
                 let displayUrl = p.media_url;
                 try {
@@ -1327,22 +1363,23 @@ async function renderPostsFromSupabase() {
                 } catch (e) {
                     debugLog('Invalid URL format:', p.media_url);
                 }
-                mediaHTML = `<a href="${p.media_url}" target="_blank" rel="noopener noreferrer">🔗 ${displayUrl}</a>`;
+                mediaHTML = `<a href="${safeMedia}" target="_blank" rel="noopener noreferrer">🔗 ${escapePostText(displayUrl)}</a>`;
                 thumbnailHTML = `<div class="post-text-preview">🔗 Link</div>`;
             }
             if (!thumbnailHTML && p.text) {
                 const preview = p.text.length > 50 ? p.text.substring(0, 50) + '...' : p.text;
-                thumbnailHTML = `<div class="post-text-preview">${preview}</div>`;
+                thumbnailHTML = `<div class="post-text-preview">${escapePostText(preview)}</div>`;
             }
             debugLog('MediaHTML:', mediaHTML); // Debug: see what media HTML is created
             post.setAttribute('data-text', p.text || '');
             post.setAttribute('data-media', mediaHTML);
             post.setAttribute('data-user-id', p.user_id || 'User');
             post.setAttribute('data-time', new Date(p.created_at).toLocaleString());
+            post.dataset.displayAuthor = communityPostLabel(p, currentUserId);
             const canDelete = currentUserId && p.user_id === currentUserId;
             post.innerHTML = `
                 ${thumbnailHTML}
-                <div class="post-author-badge">Member${canDelete ? ' · <button class="media-btn" data-delete="1">Delete</button>' : ''}</div>
+                <div class="post-author-badge">${communityPostLabel(p, currentUserId)}${canDelete ? ' · <button class="media-btn" data-delete="1">Delete</button>' : ''}</div>
             `;
             wirePostMediaErrorHandlers(post);
             
@@ -1385,7 +1422,7 @@ function openPostModal(postElement) {
     debugLog('Opening modal for post:', postElement);
     const text = postElement.getAttribute('data-text');
     const media = postElement.getAttribute('data-media');
-    const author = postElement.getAttribute('data-user-id');
+    const author = postElement.dataset.displayAuthor || 'Community post';
     const time = postElement.getAttribute('data-time');
     
     debugLog('Post data:', { text, media, author, time });
@@ -1432,7 +1469,7 @@ function openPostModal(postElement) {
         mediaDiv.innerHTML = media;
         wirePostMediaErrorHandlers(mediaDiv);
     }
-    modal.querySelector('.modal-text').textContent = text || '';
+    modal.querySelector('.modal-text').textContent = author === 'Photo archive' ? '' : (text || '');
     
     debugLog('Showing modal');
     modal.classList.add('active');

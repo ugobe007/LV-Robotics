@@ -33,7 +33,7 @@ test('no-js HTML has all verified links and no visitor-triggered sync',()=>{
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
  const main=fs.readFileSync(path.join(root,'js/main.js'),'utf8');
  for(const e of c.archive){assert.ok(html.includes(c.detailsUrl(e)));assert.ok(html.includes(e.title));}
- assert.match(html,/event-calendar\.js\?v=4/);
+ assert.match(html,/event-calendar\.js\?v=5/);
  assert.doesNotMatch(main,/functions\/v1\/meetup-sync/);
 });
 
@@ -42,3 +42,34 @@ test('dedicated event page uses existing public configuration without writes',()
 
 test('save the date expires at Las Vegas midnight and yields to a published event',()=>{assert.equal(c.showSaveDate([],now),true);assert.equal(c.showSaveDate([],Date.parse('2027-01-22T07:59:00Z')),true);assert.equal(c.showSaveDate([],Date.parse('2027-01-22T08:00:00Z')),false);const e={title:'Confirmed',status:'published',start_date:'2027-01-22T01:00:00Z'};assert.equal(c.showSaveDate([e],now),false);assert.equal(c.showSaveDate([{...e,status:'draft'}],now),true);});
 test('illustrative photos are distinguished from listing photos',()=>{assert.equal(c.eventPhoto(c.archive[0]).label,'Illustrative robotics photo');assert.equal(c.eventPhoto({...c.archive[0],image_url:'https://example.org/photo.jpg'}).label,'Event listing image');assert.equal(c.eventPhoto({...c.archive[0],image_url:'javascript:alert(1)'}).label,'Illustrative robotics photo');});
+
+test('photos are assigned once before archive filtering and unknown topics get no false portrait',()=>{
+ const events=[...c.archive,{title:'Robots at Work',image_url:'https://www.lvrobotics.org/images/editorial/machining.jpg?w=200'},{title:'Rise of the Robot',image_url:'/images/editorial/machining.jpg'},{title:'RobotLAB Happy Hour'},{title:'Robots in Space'},{title:'Lunar Robots'}];
+ const photos=c.planEventPhotos(events);
+ assert.equal(photos.get(events[3]).label,'Event listing image');
+ assert.equal(photos.has(events[1]),false);
+ assert.equal(photos.has(events[4]),false);
+ assert.equal(photos.has(events[5]),false);
+ assert.equal(photos.has(events[6]),true);
+ assert.equal(photos.has(events[7]),false);
+ assert.equal(new Set([...photos.values()].map(p=>p.url)).size,photos.size);
+});
+test('community renderer hides the marked post and deduplicates media across authors, including static placements',()=>{
+ const vm=require('node:vm');
+ const main=fs.readFileSync(path.join(__dirname,'../js/main.js'),'utf8');
+ const start=main.indexOf('const HIDDEN_COMMUNITY_POST'),end=main.indexOf('// Update post counter',start);
+ const helpers=vm.runInNewContext(main.slice(start,end)+'\n({visibleCommunityPosts,communityPostLabel,escapePostText})',{URL});
+ const rows=[
+ {id:'d94dd9a7-dcfe-4bfc-8962-4f0a5f2b3ebb',text:'removed'},
+ {id:'a',user_id:'a',media_type:'image',media_url:'images/robot.jpg',text:'Admin uploaded image'},
+ {id:'b',user_id:'b',media_type:'image',media_url:'https://lvrobotics.org/images/robot.jpg?width=300'},
+ {id:'c',user_id:'c',media_type:'image',media_url:'/images/static.jpg'},
+ {id:'d',user_id:'d',text:'Actual discussion'}
+ ];
+ const result=helpers.visibleCommunityPosts(rows,['images/static.jpg']);
+ assert.deepEqual(Array.from(result,r=>r.id),['a','d']);
+ assert.equal(helpers.communityPostLabel(rows[1]),'Photo archive');
+ assert.equal(helpers.communityPostLabel(rows[4]),'Community post');
+ assert.equal(helpers.communityPostLabel(rows[4],'d'),'Your post');
+ assert.equal(helpers.escapePostText('<script>'),'&lt;script&gt;');
+});

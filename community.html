@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="css/concept-b.css?v=1">
 <link rel="stylesheet" href="css/community-editorial.css?v=2">
 <link rel="stylesheet" href="css/first-edition.css?v=1">
-<link rel="stylesheet" href="css/community-photography.css?v=3">
+<link rel="stylesheet" href="css/community-photography.css?v=4">
 </head>
 <body class="lv-public-page lv-concept-b lv-page-community">
 <header class="lv-public-header"><a class="lv-skip" href="#main-content">Skip to content</a><div class="lv-public-nav"><a class="lv-public-brand" href="index.html"><img src="images/lv-robotics-mark.png?v=1" width="38" height="38" alt=""><span>LV Robotics</span></a><nav class="lv-desktop-links" aria-label="Main navigation"><a href="events.html">Events</a><a href="research/">Research</a><a href="news/">News</a><a href="community.html" aria-current="page">Community</a><a href="vision.html">Vision 2040</a><details class="lv-more"><summary>More</summary><div class="lv-more-panel"><a href="index.html">Home</a><a href="robots.html">Robot Intelligence</a><a href="sponsorship.html">Partnerships</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="members.html">Member Center</a><a href="hackathon.html">Hack-a-thon</a></div></details></nav><a href="membership.html" class="lv-join">Join</a><details class="lv-mobile-menu"><summary>Menu</summary><nav aria-label="Mobile navigation"><a href="index.html">Home</a><a href="events.html">Events</a><a href="research/">Research</a><a href="news/">News</a><a href="community.html" aria-current="page">Community</a><a href="vision.html">Vision 2040</a><a href="robots.html">Robot Intelligence</a><a href="sponsorship.html">Partnerships</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="members.html">Member Center</a><a href="hackathon.html">Hack-a-thon</a></nav></details></div></header>
@@ -42,8 +42,8 @@
             <p>Share your builds, demos and questions. Find the people making robotics happen in Las Vegas.</p>
             <div class="lv-community-actions"><a class="lv-community-primary" href="membership.html">Join LV Robotics →</a><a class="lv-community-outline" href="#community-discussion">Explore posts</a></div>
             <div class="lv-community-stats"><span><strong>600+</strong> community members</span><span><strong>18</strong> events hosted</span></div>
-        </div><figure class="lv-collection-hero"><img src="images/community-collection/student-robot.webp" alt="A group presenting a blue competition robot" width="900" height="1200"><figcaption>Hands-on robotics · LV Robotics photo collection</figcaption></figure></div>
-        <section class="lv-newsroom-links lv-community-paths" aria-label="Ways to participate"><div class="lv-newsroom-intro"><h2>Find your people.</h2><p>Meet, learn and build with the Southern Nevada robotics community.</p></div><a href="events.html"><img src="images/hero/community.jpg" alt="" loading="lazy"><div><h3>Meet in person</h3><p>Talks, demos and workshops.</p><span>Find events →</span></div></a><a href="research/"><img src="images/hero/gxo-apollo-hero.png" alt="" loading="lazy"><div><h3>Learn together</h3><p>Research and practical robotics insights.</p><span>Explore research →</span></div></a><a href="news/"><img src="images/hero/unitree-running.jpg" alt="" loading="lazy"><div><h3>Stay informed</h3><p>Follow the latest robotics industry headlines.</p><span>Read the news →</span></div></a></section>
+        </div><figure class="lv-collection-hero"><img src="images/hero/community.jpg" alt="Engineers working together on a robotic arm"><figcaption>Robotics collaboration · illustrative photo</figcaption></figure></div>
+        <section class="lv-newsroom-links lv-community-paths" aria-label="Ways to participate"><div class="lv-newsroom-intro"><h2>Find your people.</h2><p>Meet, learn and build with the Southern Nevada robotics community.</p></div><a href="events.html"><img src="images/community-collection/student-robot.webp" alt="" loading="lazy"><div><h3>Meet in person</h3><p>Talks, demos and workshops.</p><span>Find events →</span></div></a><a href="research/"><img src="images/hero/gxo-apollo-hero.png" alt="" loading="lazy"><div><h3>Learn together</h3><p>Research and practical robotics insights.</p><span>Explore research →</span></div></a><a href="news/"><img src="images/hero/unitree-running.jpg" alt="" loading="lazy"><div><h3>Stay informed</h3><p>Follow the latest robotics industry headlines.</p><span>Read the news →</span></div></a></section>
         <div id="community-discussion" class="lv-community-heading"><div><h2>Community bulletin</h2><p>Show what you're building, ask for advice, or share a demo.</p></div><a href="members.html">Member Center →</a></div>
         <div class="bulletin-auth">
             <div id="authSignedOut">
@@ -57,23 +57,23 @@
         <div class="container">
             <div class="bulletin-container">
                 <div class="post-form">
-                    <h3>Share with the Community</h3>
-                    <textarea id="bulletinText" placeholder="What's happening in robotics?"></textarea>
-                    <div class="media-controls">
+                    <h3>Share with the community</h3>
+                    <textarea id="bulletinText" aria-label="Write a community post" placeholder="What's happening in robotics?"></textarea>
+                    <div class="lv-compose-toolbar"><div class="media-controls">
                         <button data-action="select-image" class="media-btn">
-                            📷 Add Image
+                            Image
                         </button>
                         <button data-action="select-video" class="media-btn">
-                            🎥 Add Video
+                            Video
                         </button>
                         <button data-action="add-link" class="media-btn">
-                            🔗 Add Link
+                            Link
                         </button>
                     </div>
+                    <button data-action="add-post" class="btn btn-primary">Post</button></div>
                     <input type="file" id="imageUpload" class="media-input" accept="image/*">
                     <input type="file" id="videoUpload" class="media-input" accept="video/*">
                     <div id="mediaPreview"></div>
-                    <button data-action="add-post" class="btn btn-primary">Post</button>
                 </div>
                 
                 <div class="gallery-section">
@@ -172,7 +172,7 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="js/main.js?v=104" defer></script>
+    <script src="js/main.js?v=105" defer></script>
 </body>
 </html>
 

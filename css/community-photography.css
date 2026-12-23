@@ -57,3 +57,29 @@
 /* Supabase-rendered member cards use a direct thumbnail, not a media wrapper. */
 .lv-concept-b.lv-page-community .bulletin-page #bulletinPosts .post-thumbnail{height:145px!important;max-height:145px!important;object-fit:contain!important;}
 @media(max-width:560px){.lv-concept-b.lv-page-community .bulletin-page #bulletinPosts .post-thumbnail{height:135px!important;}}
+
+/* Compact community landing and composer, aligned with the feed. */
+.lv-concept-b.lv-page-community .bulletin-page{padding-top:clamp(14px,2vw,26px);}
+.lv-concept-b.lv-page-community .lv-community-hero{margin-bottom:0;}
+.lv-concept-b.lv-page-community .lv-community-hero-copy{padding:clamp(16px,2.4vw,30px);}
+.lv-concept-b.lv-page-community .lv-community-hero h1{font-size:clamp(2rem,4vw,3.5rem)!important;line-height:1.04!important;margin-bottom:12px;}
+.lv-concept-b.lv-page-community .lv-community-hero-copy p{margin-bottom:12px;}
+.lv-concept-b.lv-page-community .lv-community-hero .lv-collection-hero img{height:clamp(180px,23vw,300px);}
+.lv-concept-b.lv-page-community .lv-community-hero .lv-collection-hero figcaption{padding:6px 12px;}
+.lv-concept-b.lv-page-community .lv-community-paths{padding-block:0!important;margin-top:24px!important;margin-bottom:24px!important;}
+.lv-concept-b.lv-page-community .lv-community-heading{margin-block:20px 8px;}
+.lv-concept-b.lv-page-community .bulletin-page .bulletin-container{width:100%;max-width:1200px;gap:16px;padding:0;}
+.lv-concept-b.lv-page-community .bulletin-page .post-form{width:100%;max-width:none;margin:0;padding:14px 16px;border-radius:10px;}
+.lv-concept-b.lv-page-community .bulletin-page .post-form h3{font-size:1.15rem;margin:0 0 8px;}
+.lv-concept-b.lv-page-community .bulletin-page .post-form textarea{min-height:64px;height:64px;margin:0 0 8px;padding:10px;font-size:.95rem;}
+.lv-concept-b.lv-page-community .lv-compose-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.lv-concept-b.lv-page-community .post-form .media-controls{display:flex;gap:6px;flex-wrap:wrap;margin:0;}
+.lv-concept-b.lv-page-community .lv-compose-toolbar :is(.btn,.media-btn){min-height:38px;padding:8px 13px;font-size:.9rem;margin:0;}
+.lv-concept-b.lv-page-community .bulletin-auth .btn{min-height:36px;padding:8px 14px;font-size:.9rem;}
+.lv-concept-b.lv-page-community .bulletin-auth{margin-block:0 10px;}
+.lv-concept-b.lv-page-community #bulletinPosts .post-author-badge{font-size:.82rem;font-weight:600;color:#33495b;padding:8px;}
+@media(max-width:560px){.lv-concept-b.lv-page-community .lv-community-paths{margin-top:16px!important;}.lv-concept-b.lv-page-community .bulletin-page .post-form{padding:12px;}}
+
+.lv-concept-b.lv-page-community .lv-community-actions{margin:8px 0 12px;}
+.lv-concept-b.lv-page-community .lv-community-stats{padding-top:12px;}
+.lv-concept-b.lv-page-community .lv-community-paths>a:first-of-type img{object-fit:contain;background:#e9eff3;}

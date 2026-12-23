@@ -91,22 +91,35 @@ try:
                         verify_photo(img,width)
                         assert img.bounding_box()["height"]<=145.5
                     feed=page.locator("#bulletinPosts")
-                    feed.evaluate("""el=>{
-                        el.replaceChildren(...Array.from({length:3},(_,index)=>{
-                            const card=document.createElement('article');
-                            card.className='bulletin-post';
-                            const media=document.createElement('div');
-                            media.className='post-media';
-                            const img=document.createElement('img');
-                            img.src='images/community-collection/student-robot.webp';
-                            img.alt='Test robotics photo';
-                            img.className='post-thumbnail';
-                            // Cover both live direct thumbnails and wrapped media.
-                            if(index===1){media.append(img);card.append(media);}
-                            else card.append(img);
-                            return card;
-                        }));
+                    page.evaluate("""async () => {
+                        const row=(id,user_id,media_url,text='Robot photo')=>({id,user_id,media_url,text,media_type:'image',created_at:'2026-12-21T00:00:00Z'});
+                        const rows=[
+                            row('d94dd9a7-dcfe-4bfc-8962-4f0a5f2b3ebb','a','images/community-1.jpg','From Scanners to Robots'),
+                            row('first','a','images/community-collection/humanoid-demo.webp','Admin uploaded image'),
+                            row('duplicate','b','https://lvrobotics.org/images/community-collection/humanoid-demo.webp?w=100'),
+                            row('reserved','a','images/hero/community.jpg'),
+                            row('second','private-uuid','images/community-collection/interview.webp','A robotics interview'),
+                            row('third','a','images/community-collection/stage-talk.webp','Gallery: stage talk')
+                        ];
+                        sbClient={from:()=>({select:()=>({order:()=>({limit:async()=>({data:rows,error:null})})})}),auth:{getSession:async()=>({data:{session:null}})}};
+                        await renderPostsFromSupabase();
                     }""")
+                    expect(feed.locator(".bulletin-post")).to_have_count(3)
+                    expect(page.locator(".gallery-title")).to_have_text("Latest Community Posts (3)")
+                    assert feed.locator(".post-author-badge").all_text_contents()==["Photo archive","Community post","Photo archive"]
+                    assert not feed.locator("[data-post-id=duplicate], [data-post-id=reserved]").count()
+                    feed.locator("[data-post-id=second]").click()
+                    expect(page.locator(".modal-author")).to_have_text("Community post")
+                    page.locator(".modal-close").click()
+                    hero=page.locator(".lv-community-hero").bounding_box()
+                    paths=page.locator(".lv-community-paths").bounding_box()
+                    assert paths["y"]-hero["y"]-hero["height"]<=40,(hero,paths)
+                    composer=page.locator(".post-form").bounding_box()
+                    gallery_box=page.locator(".gallery-section").bounding_box()
+                    assert abs(composer["width"]-gallery_box["width"])<=2,(composer,gallery_box)
+                    if out:
+                        page.locator(".lv-community-hero").screenshot(path=f"{out}/community-hero-{width}.png")
+                        page.locator(".post-form").screenshot(path=f"{out}/composer-{width}.png")
                     columns=feed.evaluate("el=>getComputedStyle(el).gridTemplateColumns.split(' ')")
                     expected=3 if width>850 else 2 if width>560 else 1
                     assert len(columns)==expected,(width,columns)
