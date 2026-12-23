@@ -1,0 +1,97 @@
+/* Keep the existing photographs and content; integrate them into the panel. */
+.lv-concept-b.lv-page-community .bulletin-page { padding-top:0; }
+.lv-concept-b.lv-page-community .lv-community-hero {
+  position:relative; isolation:isolate;
+  display:grid; grid-template-columns:minmax(0,1fr);
+  width:calc(100% + 2 * clamp(12px,3vw,36px));
+  max-width:none; margin-inline:calc(-1 * clamp(12px,3vw,36px));
+  min-height:clamp(340px,32vw,430px);
+  border-radius:0; box-shadow:none; background:#0b1828;
+}
+.lv-concept-b.lv-page-community .lv-community-hero-copy {
+  position:relative; z-index:1; align-self:center;
+  width:min(100%,690px); max-width:100%; min-width:0;
+  padding:30px clamp(18px,5vw,76px) 44px;
+}
+.lv-concept-b.lv-page-community .lv-community-hero .lv-collection-hero {
+  position:absolute; inset:0 0 0 auto; z-index:-1;
+  display:block; width:72%; height:100%; min-height:0;
+  margin:0; background:transparent; overflow:hidden;
+}
+.lv-concept-b.lv-page-community .lv-community-hero .lv-collection-hero img {
+  display:block; width:100%; height:100%; min-height:0;
+  object-fit:cover; object-position:50% 42%; aspect-ratio:auto;
+}
+.lv-concept-b.lv-page-community .lv-community-hero .lv-collection-hero::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(90deg,#0b1828 0%,#0b1828f5 18%,#0b1828bd 40%,#0b182840 68%,transparent 100%),linear-gradient(0deg,#0b1828aa,transparent 30%);
+}
+.lv-concept-b.lv-page-community .lv-community-hero .lv-collection-hero figcaption {
+  position:absolute; z-index:1; left:auto; right:14px; bottom:9px;
+  padding:0; background:transparent; text-shadow:0 1px 4px #000;
+  color:#fff; font-size:.75rem;
+}
+.lv-concept-b.lv-page-community .lv-community-stats {padding-top:12px;}
+.lv-concept-b.lv-page-community .lv-community-actions {margin:10px 0 14px;}
+@media(max-width:800px) {
+ .lv-concept-b.lv-page-community .lv-community-hero {
+   min-height:0;
+ }
+ .lv-concept-b.lv-page-community .lv-community-hero .lv-collection-hero {width:100%;}
+ .lv-concept-b.lv-page-community .lv-community-hero .lv-collection-hero img {object-position:50% 32%;}
+ .lv-concept-b.lv-page-community .lv-community-hero .lv-collection-hero::after {
+   background:linear-gradient(0deg,#0b1828 0%,#0b1828fa 33%,#0b1828e0 58%,#0b182840 100%);
+ }
+ .lv-concept-b.lv-page-community .lv-community-hero-copy {
+   width:100%; align-self:end; padding:clamp(120px,32vw,210px) 20px 36px!important;
+ }
+ .lv-concept-b.lv-page-community .lv-community-hero .lv-collection-hero figcaption {font-size:.68rem;}
+}
+
+/* Homepage: one continuous, edge-to-edge photographic surface. */
+.lv-page-index.lv-editorial-home .lv-home-hero-grid {
+  display:grid; grid-template-columns:minmax(0,1fr);
+  min-height:clamp(350px,32vw,450px); height:auto; overflow:hidden;
+  background:#0b1828;
+}
+.lv-page-index.lv-editorial-home .lv-home-copy {
+  grid-area:1/1; z-index:1; align-self:center; width:min(100%,690px);
+  max-width:100%; padding:32px clamp(18px,5vw,76px) 76px;
+  background:transparent; pointer-events:none;
+}
+.lv-page-index.lv-editorial-home .lv-home-copy a {pointer-events:auto;}
+.lv-page-index.lv-editorial-home .lv-home-carousel {
+  position:absolute; inset:0; display:block; width:100%; height:100%;
+  min-height:0; z-index:0; margin:0; background:#0b1828;
+}
+.lv-page-index.lv-editorial-home .lv-home-carousel img {
+  display:block; width:75%; height:100%; margin-left:auto;
+  object-fit:cover; object-position:85% 25%; background:transparent;
+}
+.lv-page-index.lv-editorial-home .lv-home-carousel::after {
+  display:block;
+  background:linear-gradient(90deg,#0b1828 0%,#0b1828 25%,#0b1828e8 35%,#0b18289c 52%,#0b182820 76%,transparent 100%),linear-gradient(0deg,#0b1828c9,transparent 25%);
+}
+.lv-page-index.lv-editorial-home .lv-home-carousel figcaption {
+  position:absolute; bottom:0; left:0; right:0; min-height:0;
+  background:transparent; border:0; z-index:2; padding:8px clamp(14px,4vw,56px);
+}
+@media(max-width:800px) {
+  .lv-page-index.lv-editorial-home .lv-home-hero-grid {min-height:0;}
+  .lv-page-index.lv-editorial-home .lv-home-copy {
+    width:100%; align-self:end; padding:clamp(132px,38vw,210px) 20px 82px;
+  }
+  .lv-page-index.lv-editorial-home .lv-home-carousel img {
+    width:100%; height:72%; margin:0;
+  }
+  .lv-page-index.lv-editorial-home .lv-home-carousel::after {
+    background:linear-gradient(0deg,#0b1828 0%,#0b1828 29%,#0b1828ed 42%,#0b182897 63%,transparent 100%);
+  }
+  .lv-page-index.lv-editorial-home .lv-home-carousel figcaption {flex-wrap:wrap;}
+  .lv-concept-b.lv-page-community .lv-community-hero .lv-collection-hero img {height:72%;}
+}
+@media(max-width:560px) {
+  .lv-page-index.lv-editorial-home .lv-home-copy {
+    padding:clamp(132px,38vw,210px) 18px 110px;
+  }
+}
