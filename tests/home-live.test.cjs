@@ -15,7 +15,7 @@ test('preview selects three newest approved-publisher headlines, rejecting unsaf
 });
 test('no-JS homepage exposes a first photo, a news archive link, and no fake headlines',()=>{
  const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
- assert.equal(photos[0].src,"images/hero/robot-vegas.jpg"); assert.equal(photos[0].fit,"cover"); assert.ok(html.includes('src="images/hero/robot-vegas.jpg"')); assert.ok(html.includes('href="images/editorial/valkyrie.jpg"')); assert.ok(html.includes(photos[0].alt)); assert.ok(html.includes(photos[0].caption)); assert.equal(photos.filter(p=>p.src.includes("robot-vegas.jpg")).length,1); assert.match(html,/src="images\/community-1.jpg"/);assert.match(html,/id="home-news-list" class="lv-headline-grid"><\/div>/);
+ assert.equal(photos[0].src,"images/hero/robot-vegas.jpg"); assert.equal(photos[0].fit,"cover"); assert.ok(html.includes('src="images/hero/robot-vegas.jpg"')); assert.ok(html.includes('rel="preload" as="image" href="images/hero/robot-vegas.jpg"')); assert.ok(html.includes(photos[0].alt)); assert.ok(html.includes(photos[0].caption)); assert.equal(photos.filter(p=>p.src.includes("robot-vegas.jpg")).length,1); assert.match(html,/src="images\/community-1.jpg"/);assert.match(html,/id="home-news-list" class="lv-headline-grid"><\/div>/);
  assert.match(html,/href="news\/"[^>]*>All robotics news/);
 });
 
@@ -32,5 +32,6 @@ test('the original community photo has one homepage placement, with distinct rep
   assert.ok(match,p); replacements.push(match[1]);
  }
  assert.equal(new Set(replacements).size,5);
+ assert.ok(!photos.some(p=>p.src===replacements[1]),"Community hero must not be repeated in homepage gallery");
  for(const asset of replacements) assert.ok(fs.existsSync(path.join(__dirname,'..',asset)),asset);
 });
