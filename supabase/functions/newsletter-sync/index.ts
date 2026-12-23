@@ -1,13 +1,11 @@
-import {PROJECT,synchronize} from './sync.mjs';
+import {PROJECT,synchronize,synchronizeFirst,authorizeSync} from './sync.mjs';
 const response=(status:number,data:object)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
-function equal(a:string,b:string){if(a.length!==b.length)return false;let x=0;for(let i=0;i<a.length;i++)x|=a.charCodeAt(i)^b.charCodeAt(i);return x===0;}
 Deno.serve(async req=>{
- if(req.method!=='POST')return response(405,{ok:false,code:'post_required'});
- const token=Deno.env.get('NEWSLETTER_SYNC_TOKEN')??'';
- if(!/^[a-f0-9]{64}$/.test(token)||!equal(req.headers.get('x-newsletter-sync-token')??'',token))return response(403,{ok:false,code:'forbidden'});
+ const expected=Deno.env.get('NEWSLETTER_SYNC_TOKEN')??'';
+ const state=Deno.env.get('NEWSLETTER_SYNC_APPLY')??'';
  const mode=req.headers.get('x-newsletter-sync-mode');
- if(mode!=='preview'&&mode!=='apply')return response(400,{ok:false,code:'invalid_mode'});
- if(mode==='apply'&&Deno.env.get('NEWSLETTER_SYNC_APPLY')!=='enabled')return response(403,{ok:false,code:'apply_disabled'});
+ const denied=authorizeSync(req.method,req.headers.get('x-newsletter-sync-token')??'',expected,mode,state);
+ if(denied)return response(denied.status,{ok:false,code:denied.code});
  const url=Deno.env.get('SUPABASE_URL'),db=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'),key=Deno.env.get('NEWSLETTER_RESEND_CONTACT_KEY');
  if(url!=='https://'+PROJECT+'.supabase.co'||!db||!key)return response(503,{ok:false,code:'not_configured'});
  const deadline=Date.now()+90000;
@@ -24,9 +22,11 @@ Deno.serve(async req=>{
  };
  const lease_token=crypto.randomUUID();let locked=false;
  try{
-  if(mode==='apply'){locked=await rpc('lock',{lease_token})===true;if(!locked)return response(409,{ok:false,code:'busy'});}
-  const result=await synchronize(api,()=>rpc('consent'),mode==='apply',deadline);
+  if(mode==='apply'||mode==='first'){locked=await rpc('lock',{lease_token})===true;if(!locked)return response(409,{ok:false,code:'busy'});}
+  const consent=()=>rpc('consent');
+  const result=mode==='first'?await synchronizeFirst(api,consent,deadline):await synchronize(api,consent,mode==='apply',deadline);
   return response(200,{ok:true,...result});
  }catch{return response(503,{ok:false,code:'sync_incomplete'});}
  finally{if(locked){try{await rpc('unlock',{lease_token});}catch{/* lease expires; no retry */}}}
 });
+

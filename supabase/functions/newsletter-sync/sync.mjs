@@ -61,3 +61,37 @@ export async function synchronize(api, consent, apply=false, deadline=Date.now()
   const final=await snapshot(api,consent);
   return {mode:'apply',counts:counts(final.plan),changed};
 }
+
+
+// Pure guard shared by the live endpoint and offline tests. Preflight never
+ // enters the upstream path, even if the owner accidentally enables writes.
+export function authorizeSync(method,provided,expected,mode,state) {
+  const deny=(status,code)=>({status,code});
+  if(method!=='POST')return deny(405,'post_required');
+  if(!/^[a-f0-9]{64}$/.test(expected)||provided.length!==expected.length)return deny(403,'forbidden');
+  let diff=0;for(let i=0;i<expected.length;i++)diff|=provided.charCodeAt(i)^expected.charCodeAt(i);
+  if(diff!==0)return deny(403,'forbidden');
+  if(!['preview','apply','first','preflight'].includes(mode))return deny(400,'invalid_mode');
+  if(mode==='preflight')return state==='disabled'?deny(403,'apply_disabled'):deny(409,'writes_not_disabled');
+  if(mode==='apply'&&state!=='enabled')return deny(403,'apply_disabled');
+  if(mode==='first'&&state!=='first-only')return deny(403,'first_disabled');
+  return null;
+}
+
+// One consented address, exactly two bounded writes (create then segment add).
+// If the reviewed plan has changed or any step is partial, stop; no retries.
+export async function synchronizeFirst(api,consent,deadline=Date.now()+90000) {
+  const only=(p,kind,e)=>Object.entries(p).every(([k,v])=>k===kind?v.length===1&&v[0]===e:v.length===0);
+  const checkConsent=async e=>{const raw=await consent();assert(raw?.project===PROJECT&&Array.isArray(raw.emails));const a=set(raw.emails);assert(a.size===1&&a.has(e)&&Date.now()<deadline);};
+  const initial=await snapshot(api,consent);
+  const e=initial.plan.create[0];assert(e&&only(initial.plan,'create',e));
+  await checkConsent(e);
+  await api('POST','/contacts',{email:e});
+  const after=await snapshot(api,consent);
+  assert(only(after.plan,'add',e));
+  await checkConsent(e);
+  await api('POST','/contacts/'+after.global.get(e).id+'/segments/'+SEGMENT);
+  const final=await snapshot(api,consent);
+  assert(only(final.plan,'keep',e));
+  return {mode:'first',counts:counts(final.plan),changed:{created:1,added:1,removed:0}};
+}
