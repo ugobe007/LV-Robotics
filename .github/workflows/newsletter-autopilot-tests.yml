@@ -1,0 +1,19 @@
+name: Newsletter autopilot security tests
+on:
+  pull_request:
+    paths:
+      - 'supabase/functions/newsletter-sync/**'
+      - 'scripts/newsletter_sync_dispatch.py'
+      - 'tests/newsletter_autopilot.test.mjs'
+      - 'tests/test_newsletter_autopilot.py'
+      - '.github/workflows/newsletter*.yml'
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test tests/newsletter_autopilot.test.mjs
+      - run: python3 tests/test_newsletter_autopilot.py
