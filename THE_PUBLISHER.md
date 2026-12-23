@@ -108,3 +108,23 @@ The verified Resend segment is `defb6ebf-adc3-4b02-92f7-342e6ea17ff7`.
 The previous identifier was incorrect. The last observed segment was empty;
 verify current consent, suppressions and recipient count before a subsequent
 separately authorized broadcast. No member/contact sync or send is part of this PR.
+
+
+## THE FIRST BROADCAST — December 23 editorial revision
+
+This separately reviewed correction replaces the December 23 issue in place,
+preserving its public edition URL, and updates the archive/featured metadata and
+both review-only social drafts. The 14-day countdown is specific to December 23;
+recheck it on the actual posting date. The President's Perspective remains
+proposed until Bob specifically approves the wording. The repository source
+stays unapproved, so it cannot be used directly to send a test or marketing email.
+
+Scheduled reconciliation run 51433831772 completed in apply mode at
+20:44 UTC on December 23: create=0, add=0, remove=0, keep=1, suppressed=0.
+This is historical evidence, not a current audience count or send permit.
+After approving the editorial revision, merge and deploy the exact reviewed
+commit, verify all three domains, create a fresh private approved edition copy,
+and obtain a new exact-content owner test (do not reuse any receipt from the
+prior revision). Follow the existing Publisher gate and verify current provider
+suppressions, consent and actual recipient count. No broadcast or social
+publication is authorized by this PR.

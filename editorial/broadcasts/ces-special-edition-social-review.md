@@ -1,23 +1,42 @@
 # CES special edition — review drafts only
 
-Do not post until the issue is live and Bob authorizes each channel.
+Do not post until the refreshed issue is live and Bob authorizes each channel. The 14-day countdown is dated December 23, 2026; recheck it if posting later.
 
 ## LinkedIn
 
-At CES 2027, let's look beyond the robot demo.
+🤖 14 DAYS UNTIL CES 2027 | Beyond the Robot Demo
 
-The next chapter of Physical AI is not just about what robots can demonstrate, but what they can reliably do in the real world. Can they complete useful work, recover from mistakes and create measurable value?
+The global robotics industry is coming to Las Vegas.
 
-In our CES special edition, LV Robotics explores robot learning and recovery, digital twins, humanoid dexterity, real-world reliability, local hospitality automation and our research on matching robots to tasks.
+Humanoid robots. Physical AI. Intelligent automation. Robots learning to perform increasingly complex tasks.
 
-Las Vegas is a unique testbed. What robot task would you like to see evaluated here?
+But the most important question isn't how impressive a robot looks in a demonstration. It's whether that robot can reliably do useful work.
 
-Read the Weekly Brief: https://www.lvrobotics.org/news/briefs/2026-12-23.html
+At LV Robotics, we're exploring five critical questions:
+• Can robots perform reliably in real environments?
+• Can they recover from unexpected failures?
+• How much human intervention is required?
+• What is the economic return?
+• Can the technology scale commercially?
+
+Our CES Special Edition explores humanoid robotics, Physical AI research, commercial deployments and Southern Nevada's emerging robotics opportunities.
+
+CES 2027 | January 6–9 | Las Vegas
+
+Read our special edition: https://www.lvrobotics.org/news/briefs/2026-12-23.html
 Research: https://www.lvrobotics.org/research/robot-task-matching/
+Join the LV Robotics community: https://www.lvrobotics.org/
 
-#CES2027 #Robotics #PhysicalAI #HumanoidRobots #Automation #LasVegas #LVRobotics
+#CES2027 #LVRobotics #PhysicalAI #Robotics #HumanoidRobots #Automation #LasVegas #RobotEconomics #Innovation
 
 ## X
 
-At CES 2027, look beyond the robot demo. Can robots reliably do useful work, recover from errors and create value? Our LV Robotics CES special edition: https://www.lvrobotics.org/news/briefs/2026-12-23.html
-#CES2027 #Robotics #PhysicalAI #LVRobotics
+🤖 14 days until #CES2027!
+
+Beyond the demo: Can robots do real work, recover from failures and create value?
+
+Read our CES Special Edition.
+
+https://www.lvrobotics.org/news/briefs/2026-12-23.html
+
+#Robotics #PhysicalAI #HumanoidRobots #LVRobotics #LasVegas
