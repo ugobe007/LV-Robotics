@@ -44,6 +44,35 @@ def live_issue(issue, commit, reader):
     return ORIGIN + route
 
 
+def social_drafts(issue, url):
+    """Produce review-only drafts; no social API calls."""
+    headline = issue["title"]
+    if issue["date"] == "2026-12-23" and headline == "CES 2027: Beyond the Robot Demo":
+        linkedin = (
+            "At CES 2027, let's look beyond the robot demo.\n\n"
+            "The next chapter of Physical AI is not just about what robots can demonstrate, "
+            "but what they can reliably do in the real world. Can they complete useful work, "
+            "recover from mistakes and create measurable value?\n\n"
+            "In our CES special edition, LV Robotics explores robot learning and recovery, "
+            "digital twins, humanoid dexterity, real-world reliability, local hospitality "
+            "automation and our research on matching robots to tasks.\n\n"
+            "Las Vegas is a unique testbed. What robot task would you like to see evaluated here?\n\n"
+            "Read the Weekly Brief: " + url + "\n"
+            "Research: https://www.lvrobotics.org/research/robot-task-matching/\n\n"
+            "#CES2027 #Robotics #PhysicalAI #HumanoidRobots #Automation #LasVegas #LVRobotics\n"
+        )
+        x = (
+            "At CES 2027, look beyond the robot demo. Can robots reliably do useful work, "
+            "recover from errors and create value? Our LV Robotics CES special edition: "
+            + url + "\n#CES2027 #Robotics #PhysicalAI #LVRobotics\n"
+        )
+    else:
+        linkedin = headline + "\n\nLV Robotics Weekly Brief: original editorial analysis, evidence labels and source links. In this edition:\n" + "\n".join("- " + s["title"] for s in issue["stories"]) + "\n\nRead the edition: " + url + "\n\n#Robotics #PhysicalAI #Automation #LVRobotics\n"
+        x = "LV Robotics Weekly Brief: " + headline + "\nRead the edition: " + url + "\n#Robotics #PhysicalAI #LVRobotics\n"
+    require(len(x) <= 280, "X draft too long; shorten edition title")
+    return linkedin, x
+
+
 def build(issue, consent, audience, receipt, delivery_id, provider_count, address, commit, operator_reviewed, reader=fetch, clock=None):
     clock = clock or (lambda: dt.datetime.now(dt.timezone.utc))
     # Rendering requires actual editorial approval. The local approval flag alone
@@ -67,9 +96,7 @@ def build(issue, consent, audience, receipt, delivery_id, provider_count, addres
     bridge.reconcile(consent, audience, clock())  # recheck freshness after live read
     marketing = marketing.replace('href="' + broadcast.ARCHIVE + '"', 'href="' + url + '"').replace("Explore the Weekly Brief archive", "Read this Weekly Brief edition")
     headline = issue["title"]
-    linkedin = headline + "\n\nLV Robotics Weekly Brief: original editorial analysis, evidence labels and source links. In this edition:\n" + "\n".join("- " + s["title"] for s in issue["stories"]) + "\n\nRead the edition: " + url + "\n"
-    x = "LV Robotics Weekly Brief: " + headline + "\nRead the edition: " + url + "\n"
-    require(len(x) <= 280, "X draft too long; shorten edition title")
+    linkedin, x = social_drafts(issue, url)
     files = {"newsletter.html": marketing, "linkedin-draft.txt": linkedin, "x-draft.txt": x}
     report = {
         "schema": 1, "state": "review_packet_only_not_send_authorization",

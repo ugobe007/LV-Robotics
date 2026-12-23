@@ -8,7 +8,7 @@ import re
 import sys
 
 PROJECT = "ubanpswucfkdvixityoe"
-SEGMENT = "07598b82-401b-4e53-896b-07f132a3e32f"
+SEGMENT = "defb6ebf-adc3-4b02-92f7-342e6ea17ff7"
 MAX_AGE = dt.timedelta(minutes=30)
 
 

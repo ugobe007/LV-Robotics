@@ -48,6 +48,29 @@ class Publisher(unittest.TestCase):
         for name, value in files.items():
             self.assertEqual(report["draft_sha256"][name], p.sha(value))
 
+    def test_ces_public_edition_and_social_copy(self):
+        root = Path(__file__).resolve().parents[1]
+        source = json.loads((root / "editorial/broadcasts/ces-special-edition-source.json").read_text())
+        self.assertFalse(source["approved"])
+        self.assertEqual(len(source["stories"]), 8)
+        self.assertIn("Robert Christopher", source["perspective"])
+        self.assertEqual((root / "news/briefs/2026-12-23.html").read_text(), issue_html(source))
+        url = p.ORIGIN + "/news/briefs/2026-12-23.html"
+        linkedin, x = p.social_drafts(source, url)
+        review = (root / "editorial/broadcasts/ces-special-edition-social-review.md").read_text()
+        for draft in (linkedin, x):
+            self.assertIn(draft, review)
+            self.assertIn(url, draft)
+            for tag in ("#CES2027", "#Robotics", "#PhysicalAI", "#LVRobotics"):
+                self.assertIn(tag, draft)
+        self.assertLessEqual(len(x), 280)
+        self.assertIn("https://www.lvrobotics.org/research/robot-task-matching/", linkedin)
+        self.assertIn("2026-12-23.html", (root / "news/briefs/index.html").read_text())
+        self.assertIn("The First Edition", (root / "news/briefs/index.html").read_text())
+        self.assertEqual(json.loads((root / "news/briefs/featured.json").read_text())["path"], "2026-12-23.html#story-1")
+        with self.assertRaises(ValueError):
+            b.render(source, marketing=True, mailing_address="LV Office, 100 Example Street, Las Vegas, NV")
+
     def test_reject_before_live(self):
         for field, value in [("operator_reviewed", False),("provider_count", 0),("provider_count", 2),("delivery_id","wrong"),("address","placeholder"),("receipt",{})]:
             with self.subTest(field=field), self.assertRaises(ValueError):
