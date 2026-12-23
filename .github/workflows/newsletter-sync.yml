@@ -4,7 +4,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [preview, apply]
+        options: [preview, preflight, first]
         default: preview
   schedule:
     - cron: '12,42 * * * *'
@@ -17,7 +17,7 @@ jobs:
   sync:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.LV_NEWSLETTER_SYNC_ENABLED == 'true')
     runs-on: ubuntu-24.04
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - name: Reconcile fixed newsletter segment
@@ -26,3 +26,4 @@ jobs:
           NEWSLETTER_GATEWAY_JWT: ${{ secrets.LV_MEETUP_GATEWAY_ANON_JWT }}
           NEWSLETTER_TOKEN: ${{ secrets.LV_NEWSLETTER_SYNC_TOKEN }}
         run: python3 scripts/newsletter_sync_dispatch.py
+
