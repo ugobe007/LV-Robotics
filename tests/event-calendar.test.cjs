@@ -33,7 +33,7 @@ test('no-js HTML has all verified links and no visitor-triggered sync',()=>{
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
  const main=fs.readFileSync(path.join(root,'js/main.js'),'utf8');
  for(const e of c.archive){assert.ok(html.includes(c.detailsUrl(e)));assert.ok(html.includes(e.title));}
- assert.match(html,/event-calendar\.js\?v=6/);
+ assert.match(html,/event-calendar\.js\?v=8/);
  assert.doesNotMatch(main,/functions\/v1\/meetup-sync/);
 });
 
@@ -41,17 +41,17 @@ test('archive filters use title, venue, and Las Vegas local year',()=>{const row
 test('dedicated event page uses existing public configuration without writes',()=>{const root=path.join(__dirname,'..');const main=fs.readFileSync(path.join(root,'js/main.js'),'utf8');const dedicated=fs.readFileSync(path.join(root,'js/events-page.js'),'utf8');for(const key of ['SUPABASE_URL','SUPABASE_ANON_KEY']){const re=new RegExp("const "+key+" = '([^']+)'");assert.equal(dedicated.match(re)[1],main.match(re)[1]);}assert.match(dedicated,/method:'GET'/);assert.doesNotMatch(dedicated,/functions\/v1|service_role|method:'POST'/);const html=fs.readFileSync(path.join(root,'events.html'),'utf8');for(const e of c.archive)assert.ok(html.includes(c.detailsUrl(e)));});
 
 test('save the date expires at Las Vegas midnight and yields to a published event',()=>{assert.equal(c.showSaveDate([],now),true);assert.equal(c.showSaveDate([],Date.parse('2027-01-22T07:59:00Z')),true);assert.equal(c.showSaveDate([],Date.parse('2027-01-22T08:00:00Z')),false);const e={title:'Confirmed',status:'published',start_date:'2027-01-22T01:00:00Z'};assert.equal(c.showSaveDate([e],now),false);assert.equal(c.showSaveDate([{...e,status:'draft'}],now),true);});
-test('illustrative photos are distinguished from listing photos',()=>{assert.equal(c.eventPhoto(c.archive[0]).label,'Illustrative robotics photo');assert.equal(c.eventPhoto({...c.archive[0],image_url:'https://example.org/photo.jpg'}).label,'Event listing image');assert.equal(c.eventPhoto({...c.archive[0],image_url:'javascript:alert(1)'}).label,'Illustrative robotics photo');});
+test('illustrative photos are distinguished from listing photos',()=>{assert.match(c.eventPhoto(c.archive[0]).label,/^Illustrative robotics photo · /);assert.equal(c.eventPhoto({...c.archive[0],image_url:'https://example.org/photo.jpg'}).label,'Event listing image');assert.match(c.eventPhoto({...c.archive[0],image_url:'javascript:alert(1)'}).label,/^Illustrative robotics photo · /);});
 
 test('photos are assigned once before archive filtering and unknown topics get no false portrait',()=>{
- const events=[...c.archive,{title:'Robots at Work',image_url:'https://www.lvrobotics.org/images/editorial/machining.jpg?w=200'},{title:'Rise of the Robot',image_url:'/images/editorial/machining.jpg'},{title:'RobotLAB Happy Hour'},{title:'Robots in Space'},{title:'Lunar Robots'}];
+ const events=[...c.archive,{title:'Robots at Work',image_url:'https://www.lvrobotics.org/images/photo-library/staubli.jpg?w=200'},{title:'Rise of the Robot',image_url:'/images/photo-library/staubli.jpg'},{title:'RobotLAB Happy Hour'},{title:'Robots in Space'},{title:'Lunar Robots'}];
  const photos=c.planEventPhotos(events);
  assert.equal(photos.get(events[3]).label,'Event listing image');
  assert.equal(photos.has(events[1]),false);
  assert.equal(photos.has(events[4]),false);
  assert.equal(photos.has(events[5]),false);
  assert.equal(photos.has(events[6]),true);
- assert.equal(photos.has(events[7]),false);
+ assert.equal(photos.has(events[7]),true);
  assert.equal(new Set([...photos.values()].map(p=>p.url)).size,photos.size);
 });
 test('community renderer hides the marked post and deduplicates media across authors, including static placements',()=>{

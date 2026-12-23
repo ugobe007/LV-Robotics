@@ -61,11 +61,13 @@
     return localDay(now)<=day && !rows.some(e=>e.status==='published' && Number.isFinite(eventDate(e)) && localDay(eventDate(e))===day);
   }
   // Assign each image once across the complete calendar, before filtering.
-  const reservedPhotos=['images/community-collection/stage-talk.webp','images/community-collection/student-robot.webp'];
+  const reservedPhotos=["images/community-1.jpg", "images/community-collection/humanoid-demo.webp", "images/community-collection/interview.webp", "images/community-collection/research-conversation.webp", "images/community-collection/stage-talk.webp", "images/community-collection/student-robot.webp", "images/community-collection/ted-larson.webp", "images/community-collection/todd.webp", "images/editorial/atlas.jpg", "images/editorial/first-robot.jpg", "images/editorial/mobile-manipulator.jpg", "images/editorial/spot.jpg", "images/editorial/unitree-g1.jpg", "images/editorial/valkyrie.jpg", "images/hero/community.jpg", "images/hero/gxo-apollo-hero.png", "images/hero/robot-vegas.jpg", "images/hero/unitree-running.jpg", "images/photo-library/ameca.jpg", "images/photo-library/androids.webp", "images/photo-library/bellabot.jpg", "images/photo-library/carton-line.webp", "images/photo-library/delivery-miami.jpg", "images/photo-library/dexterous-testbed.jpg", "images/photo-library/factory-machine.jpg", "images/photo-library/figure-kitchen.webp", "images/photo-library/food-packaging.webp", "images/photo-library/food-service.webp", "images/photo-library/humanoid-handling.webp", "images/photo-library/humanoid-line.webp", "images/photo-library/industrial-arm.jpg", "images/photo-library/kuka-production.webp", "images/photo-library/mercedes-workstation.webp", "images/photo-library/mobility-expo.jpg", "images/photo-library/nao.jpg", "images/photo-library/packaging-arm.webp", "images/photo-library/pepper.jpg", "images/photo-library/precision-tool.jpg", "images/photo-library/reem-c.jpg", "images/photo-library/robot-expo-2.jpg", "images/photo-library/science-festival.jpg", "images/photo-library/student-competition.jpg", "images/photo-library/unitree-goodwood.jpg", "images/photo-library/waymo.jpg"];
   const illustrativeByTitle={
-    'building humanoids':'images/community-collection/humanoid-demo.webp',
-    'from prototype to production robot':'images/editorial/machining.jpg',
-    'foundational models':'images/hero/community.jpg',
+    'lunar robots':'images/photo-library/lunabotics.jpg',
+    'robots in the sky':'images/photo-library/drone-test.jpg',
+    'building humanoids':'images/photo-library/humanoid-fleet.webp',
+    'from prototype to production robot':'images/photo-library/staubli.jpg',
+    'foundational models':'images/photo-library/humanoid-programming.jpg',
     'robots at work':'images/editorial/factory-palletizing.jpg',
     'robot builders':'images/editorial/first-arena.jpg',
     'robots in space':'images/editorial/perseverance.jpg',
@@ -85,6 +87,11 @@
   }
   function fallbackPhoto(e){return illustrativeByTitle[e.title.trim().toLowerCase()]||'';}
   const illustrativeCredits={
+    'images/photo-library/staubli.jpg':'Clemenspool · CC0 1.0',
+    'images/photo-library/lunabotics.jpg':'NASA / Cory S Huston · public domain',
+    'images/photo-library/drone-test.jpg':'Natasha L. / Lupinia Studios · CC0',
+    'images/photo-library/humanoid-fleet.webp':'Courtesy of LV Robotics',
+    'images/photo-library/humanoid-programming.jpg':'ZhanatKappassov · CC0 1.0',
     'images/editorial/factory-palletizing.jpg':'KUKA / Bachmann · public domain',
     'images/editorial/first-arena.jpg':'Gracielaaleon · CC0',
     'images/editorial/perseverance.jpg':'NASA/JPL-Caltech/MSSS',

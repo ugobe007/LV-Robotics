@@ -11,6 +11,10 @@ on:
       - 'css/community-editorial.css'
       - 'css/first-edition.css'
       - 'images/editorial/**'
+      - 'images/photo-library/**'
+      - 'photo-assets.json'
+      - 'css/photo-library.css'
+      - 'tests/check_photo_library.py'
       - 'images/team/**'
       - 'tests/check_first_edition.py'
       - 'tests/check_editor_in_chief.py'
@@ -93,6 +97,7 @@ jobs:
           node --check js/inquiries.js
           node --test tests/inquiries.test.cjs
           node --test tests/event-calendar.test.cjs
+          python3 tests/check_photo_library.py
       - name: Nginx build and routes
         run: |
           docker build --build-arg LV_RELEASE_SHA="$GITHUB_SHA" -t lv-ces-verify .
@@ -141,9 +146,22 @@ jobs:
           print(json.dumps(report))
           PYCODE
       - name: Install Chromium
+        timeout-minutes: 4
         run: |
           python3 -m pip install playwright==1.51.0
-          python3 -m playwright install --with-deps chromium
+          # The hosted Ubuntu runner already ships browser runtime libraries.
+          # Avoid a full apt dependency/font upgrade on every PR. Verify the
+          # pinned Playwright headless browser really launches before testing.
+          python3 -m playwright install --only-shell chromium
+          python3 - <<'PYCODE'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              page = browser.new_page()
+              page.set_content("<title>Chromium smoke test</title>")
+              assert page.title() == "Chromium smoke test"
+              browser.close()
+          PYCODE
       - name: Editor-in-Chief authorization, review and export browser checks
         run: |
           EDITORIAL_SCREENSHOTS="$PWD/ces-screenshots" python3 tests/check_editor_in_chief.py
