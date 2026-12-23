@@ -42,18 +42,22 @@ try:
             page.goto(origin+"/")
             expect(page.locator("#hero-photo-count")).to_have_text("1 / 5")
             lead=page.locator(".lv-home-carousel img")
-            assert lead.get_attribute("src")=="images/editorial/valkyrie.jpg"
-            verify_photo(lead,width)
+            assert lead.get_attribute("src")=="images/hero/robot-vegas.jpg"
+            verify_photo(lead,width,"cover")
             copy_box=page.locator(".lv-home-copy").bounding_box()
             photo_box=lead.bounding_box()
-            if width>=801:
-                assert copy_box["x"]+copy_box["width"]<=photo_box["x"]+1
-            else:
-                assert copy_box["y"]+copy_box["height"]<=photo_box["y"]+1
+            hero_box=page.locator(".lv-home-hero-grid").bounding_box()
+            assert abs(hero_box["width"]-width)<=2,hero_box
+            assert abs(photo_box["y"]-hero_box["y"])<=2,photo_box
+            assert photo_box["width"]>=width*.7,photo_box
+            assert photo_box["x"]+photo_box["width"]>=width-2,photo_box
+            assert copy_box["y"]<photo_box["y"]+photo_box["height"],(copy_box,photo_box)
+            assert page.locator(".lv-home-carousel").evaluate("el=>getComputedStyle(el,'::after').display")!="none"
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),width
             if out: page.locator(".lv-home-hero").screenshot(path=f"{out}/hero-lead-{width}.png")
             page.locator("#hero-photo-next").click()
             expect(page.locator("#hero-photo-count")).to_have_text("2 / 5")
-            verify_photo(page.locator(".lv-home-carousel img"),width)
+            verify_photo(page.locator(".lv-home-carousel img"),width,"cover")
             if out: page.locator(".lv-home-carousel").screenshot(path=f"{out}/photo-carousel-{width}.png")
             page.locator("#hero-photo-next").click()
             expect(page.locator("#hero-photo-count")).to_have_text("3 / 5")
@@ -111,11 +115,18 @@ try:
             if out: page.locator(".sponsorship-hero").screenshot(path=f"{out}/final-sponsor-hero-{width}.png")
             for name,route in (("community","community.html"),("join","membership.html"),("members","members.html"),("research","research/")):
                 page.goto(origin+"/"+route)
-                verify_photo(page.locator(".lv-collection-hero img"),width)
+                verify_photo(page.locator(".lv-collection-hero img"),width,"cover" if name=="community" else "contain")
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(route,width)
                 if out: page.locator(".lv-collection-hero").screenshot(path=f"{out}/photo-{name}-{width}.png")
                 if name=="community":
                     assert page.locator(".lv-community-hero img").get_attribute("src")=="images/hero/robot-vegas.jpg"
+                    hero_box=page.locator(".lv-community-hero").bounding_box()
+                    photo_box=page.locator(".lv-community-hero img").bounding_box()
+                    assert abs(hero_box["width"]-width)<=2,hero_box
+                    assert abs(photo_box["y"]-hero_box["y"])<=2,photo_box
+                    assert photo_box["width"]>=width*.7,photo_box
+                    assert photo_box["x"]+photo_box["width"]>=width-2,photo_box
+                    assert "linear-gradient" in page.locator(".lv-community-hero figure").evaluate("el=>getComputedStyle(el,'::after').backgroundImage")
                     portraits=page.locator(".lv-collection-portraits img")
                     assert portraits.count()==2
                     for img in portraits.all(): verify_photo(img,width)
