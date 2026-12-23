@@ -27,12 +27,22 @@ global unsubscribe flags. Do not create a contact solely because it received a t
    gateway JWT verification enabled. Do not use --no-verify-jwt. Configure
    LV_NEWSLETTER_SYNC_TOKEN as GitHub Actions secret with matching token; reuse
    LV_MEETUP_GATEWAY_ANON_JWT for gateway only.
-3. Verify missing/wrong token, GET and apply-disabled rejection. Dispatch
-   newsletter-sync.yml mode preview; confirm correct counts before any writes.
-4. After explicit approval, set Edge NEWSLETTER_SYNC_APPLY=enabled, run one
-   owner dispatch apply, and run preview again. If any create/add/remove remain,
-   inspect before retrying. Counts only, no identities or raw upstream errors.
-5. After successful rehearsal, enable LV_NEWSLETTER_SYNC_ENABLED=true for a
+3. Deploy the reviewed two-file Edge Function update with JWT verification enabled.
+   Keep the GitHub schedule disabled and Edge state literally disabled. Dispatch
+   newsletter-sync.yml mode preflight: no JWT, missing/wrong token, GET, invalid
+   mode and disabled-write state must all reject. Its special preflight mode
+   exits before any upstream I/O even if writes are accidentally enabled (fails
+   with writes_not_disabled). It tests the shared state guard, not a real apply.
+   Dispatch preview and confirm exactly create=1, add=remove=keep=suppressed=0.
+4. After explicit owner approval, set Edge NEWSLETTER_SYNC_APPLY=first-only,
+   dispatch mode first once. This state forbids normal apply, including scheduled
+   apply; the first mode requires exactly one eligible absent contact, no other
+   changes, and revalidates the same sole consent before create and segment add.
+   A changed plan or partial run stops; no automatic retries. Set Edge state
+   back to disabled immediately, dispatch preview, and confirm keep=1 with
+   create=add=remove=suppressed=0. Inspect partial writes privately before any retry.
+5. After successful rehearsal and separate owner approval, set Edge
+   NEWSLETTER_SYNC_APPLY=enabled and enable LV_NEWSLETTER_SYNC_ENABLED=true for a
    30-minute scheduled reconciliation. Disable by setting the variable false AND
    Edge NEWSLETTER_SYNC_APPLY=disabled. Remove the dedicated key if retiring it.
    No automatic sends, no unsubscribe override, no global contact deletion.
@@ -50,3 +60,4 @@ state. Large audiences may exceed the deadline/cap and need batching redesign.
 Do not broadcast while membership changes or reconciliation is incomplete. Immediately
 before a manual broadcast, refresh and run the existing Publisher gate, and independently
 check provider suppressions and final recipient count. No automation can authorize a send.
+
