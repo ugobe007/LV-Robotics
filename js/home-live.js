@@ -6,7 +6,7 @@
    {src:'images/community-collection/humanoid-demo.webp',alt:'Two people examining a humanoid robot with exposed components',caption:'Getting hands-on with humanoid robotics.',position:'center 30%',fit:'cover'},
    {src:'images/hero/gxo-apollo-hero.png',alt:'A humanoid robot carrying a cardboard box in a warehouse',caption:'Robots at work: warehouse automation.',position:'center'},
    {src:'images/hero/unitree-running.jpg',alt:'Two humanoid robots running across an outdoor crosswalk',caption:'Humanoid robots in motion.',position:'center'},
-   {src:'images/hero/community.jpg',alt:'Engineers collaborating around a robotic arm in a workshop',caption:'Collaboration around real robotics systems.',position:'50% 38%'}
+   {src:'images/editorial/valkyrie.jpg',alt:'NASA Valkyrie humanoid robot in a dark blue studio',caption:'NASA Valkyrie · NASA / Stafford, Blair, Geeseman, 2013',position:'center 25%',fit:'cover'}
  ];
  const hosts={
   'The Robot Report':['therobotreport.com','www.therobotreport.com'],
