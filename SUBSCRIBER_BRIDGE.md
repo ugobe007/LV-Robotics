@@ -18,7 +18,7 @@
 - Only verified accounts explicitly clicking Subscribe are included. No legacy, membership, Meetup, or Mailchimp list import.
 - Website unsubscribe removes eligibility immediately in Supabase. It is reflected in Resend at the next manual synchronization; no sends between the final reconciliation and publication except the approved, reconciled issue.
 - Resend's native unsubscribe remains authoritative even if website preference says subscribed. Do not edit a contact's global unsubscribe flag or delete/recreate a suppressed contact. A future provider-side consent restoration flow must be separately designed.
-- Dedicated segment: **LV Robotics Newsletter**, ID `07598b82-401b-4e53-896b-07f132a3e32f`. Do not change General or other segments. No global deletes. Never use the SMTP/auth sending key for contact administration.
+- Dedicated segment: **LV Robotics Newsletter**, ID `defb6ebf-adc3-4b02-92f7-342e6ea17ff7`. Do not change General or other segments. No global deletes. Never use the SMTP/auth sending key for contact administration.
 - No full-access API key is required for the manual workflow. The offline script does not connect to Resend. Keep identities out of CI, repository files, logs and chat. The plan contains only addresses, not names or membership metadata.
 - A removed contact stays in the global audience with its existing unsubscribe setting; only segment membership is changed. Global unsubscribes are never overridden. Also honor any additional Resend provider suppression or bounce state; do not attempt to bypass it.
 
@@ -28,7 +28,7 @@ Prepare a second private local JSON file using the current full Resend Contacts 
 Example shape, entirely synthetic:
 ```json
 {
-  "segment_id": "07598b82-401b-4e53-896b-07f132a3e32f",
+  "segment_id": "defb6ebf-adc3-4b02-92f7-342e6ea17ff7",
   "segment_name": "LV Robotics Newsletter",
   "generated_at": "2026-12-22T18:00:00Z",
   "complete": true,

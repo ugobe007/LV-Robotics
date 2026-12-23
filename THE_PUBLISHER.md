@@ -90,3 +90,21 @@ call is made. The two social drafts are generated suggestions, not approved post
 No schema changes, live sends, production site changes, memberships, contacts,
 credentials or social posts are part of this tooling PR. The existing daily news
 and weekly draft schedules are unchanged.
+
+## CES 2027 special edition (December 23, Las Vegas time)
+
+The publishing PR includes the proposed public edition and archive/featured entries.
+Do not deploy before December 23 Pacific time. The public editorial source
+`editorial/broadcasts/ces-special-edition-source.json` deliberately retains
+`approved: false`; it is not a private approved release and cannot be sent as-is.
+After approving the PR and verifying the publication date, the owner can copy
+that source outside the repository, explicitly set `approved: true` in the
+private copy, and run the exact-edition private inbox test. The prior five-story
+test receipt does not authorize this expanded edition. The social review file
+matches the two generated drafts and includes the direct issue URL and hashtags.
+The next event is a save-the-date only; no venue, time or theme is claimed.
+
+The verified Resend segment is `defb6ebf-adc3-4b02-92f7-342e6ea17ff7`.
+The previous identifier was incorrect. The last observed segment was empty;
+verify current consent, suppressions and recipient count before a subsequent
+separately authorized broadcast. No member/contact sync or send is part of this PR.

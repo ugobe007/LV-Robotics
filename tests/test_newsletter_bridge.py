@@ -20,7 +20,8 @@ class BridgeTest(unittest.TestCase):
         self.assertEqual(reconcile(self.consent,self.audience,self.now), {
             "create":["new@example.org"],"add_existing":["exist@example.org"],"remove_from_segment":["no@example.org","withdrawn@example.org"],"suppressed":["no@example.org"],"keep":["keep@example.org"]})
     def test_wrong_target(self):
-        self.audience["segment_id"]="other"
+        self.assertEqual(SEGMENT, "defb6ebf-adc3-4b02-92f7-342e6ea17ff7")
+        self.audience["segment_id"]="07598b82-401b-4e53-896b-07f132a3e32f"
         with self.assertRaises(ValueError): reconcile(self.consent,self.audience,self.now)
     def test_incomplete(self):
         self.audience["complete"]=False
