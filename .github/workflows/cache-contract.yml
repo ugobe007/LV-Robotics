@@ -1,0 +1,33 @@
+name: Website cache contract
+on:
+  pull_request:
+    paths:
+      - 'nginx.conf'
+      - 'Dockerfile'
+      - '.github/workflows/cache-contract.yml'
+permissions:
+  contents: read
+jobs:
+  headers:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --build-arg LV_RELEASE_SHA=${{ github.sha }} -t lv-cache-test .
+      - run: docker run -d --name lv-cache-test -p 8080:8080 lv-cache-test
+      - name: Verify HTML, scripts, CSS, image and release revalidate
+        run: |
+          python3 - <<'PY'
+          import urllib.request,time
+          for i in range(20):
+              try:
+                  urllib.request.urlopen('http://localhost:8080/release.json',timeout=2).close()
+                  break
+              except Exception: time.sleep(1)
+          for path in ('/','/community.html','/events.html','/news/','/css/compact-layout.css','/images/hero/robot-vegas.jpg','/release.json'):
+              with urllib.request.urlopen('http://localhost:8080'+path,timeout=5) as r:
+                  assert r.status==200, path
+                  assert 'no-cache' in r.headers.get('Cache-Control',''), (path,r.headers.get('Cache-Control'))
+                  assert 'immutable' not in r.headers.get('Cache-Control',''), path
+                  assert r.headers.get('Content-Security-Policy'), path
+                  print('PASS',path)
+          PY
