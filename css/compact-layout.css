@@ -1,0 +1,54 @@
+/* Compact public-page rhythm, without shrinking text, controls or hero image content. */
+.lv-concept-b{--lv-section-space:clamp(18px,2.5vw,34px);--lv-panel-space:clamp(12px,1.5vw,18px);}
+.lv-concept-b :is(.vv-section,.why-sponsor-section,.impact-section,.sponsorship-contact-section,.partner-section,.membership-benefits,.lv-home-library,.lv-community-feature,.lv-vision-feature,.lv-directory-feature,.lv-event-involve,.mc-resources,.mc-account,.mc-newsletter,.mc-ces){padding-block:var(--lv-section-space);}
+.lv-concept-b :is(.vv-hero,.sponsorship-hero){min-height:0;padding-block:clamp(24px,3.6vw,46px);}
+.lv-concept-b .vv-showcase{min-height:clamp(210px,32vh,340px);}
+.lv-concept-b .vv-cta{padding-block:clamp(24px,3vw,40px)!important;}
+.lv-concept-b .vv-section :is(.vv-card,.about-card,.vv-stat,.vv-pillar,.vv-step,.about-value),.lv-concept-b .why-sponsor-section .benefit-card,.lv-concept-b .impact-item{padding:var(--lv-panel-space);min-height:0;}
+.lv-concept-b :is(.vv-grid,.vv-stats,.benefits-grid,.impact-grid){gap:14px;}
+.lv-concept-b .why-sponsor-section .benefit-icon{margin-bottom:8px;}
+.lv-concept-b .lv-dark-band{padding-block:var(--lv-section-space)!important;}
+.lv-concept-b:is(.lv-page-partner-community,.lv-page-partner-companies,.lv-page-partner-educators) section{padding-block:var(--lv-section-space)!important;}
+.lv-concept-b:is(.lv-page-partner-community,.lv-page-partner-companies,.lv-page-partner-educators) .hero{min-height:0!important;padding-block:32px!important;}
+.lv-concept-b.lv-page-contact .welcome-section{padding-top:var(--lv-section-space)!important;}
+.lv-concept-b .lv-founders{padding-block:var(--lv-section-space);gap:20px;}
+.lv-concept-b.research-body .research-hero{padding-block:var(--lv-section-space);}
+.lv-concept-b.research-body :is(.research-library,.research-next){padding-block:var(--lv-section-space);}
+.lv-concept-b.lv-events-page :is(#events,#past-events,.lv-events-hero){padding-block:var(--lv-section-space);}
+.lv-concept-b.lv-events-page .lv-events-intro{gap:18px;}
+.lv-concept-b.lv-events-page .past-events-grid{gap:12px;}
+.lv-concept-b.lv-events-page .past-event-card{gap:9px;padding-bottom:12px;}
+.lv-concept-b.lv-events-page .lv-past-visual img{height:142px;}
+.lv-concept-b.lv-events-page .lv-event-filters{padding:10px;gap:8px;}
+.lv-concept-b .lv-event-photo-credits{margin-block:6px 16px;font-size:.8rem;color:#40566a;}
+.lv-concept-b .lv-event-photo-credits summary{cursor:pointer;padding:8px 0;font-weight:650;}
+.lv-concept-b .lv-event-photo-credits ul{padding-left:20px;}
+.lv-concept-b.lv-page-index .stats-band-grid{padding-block:14px;}
+.lv-concept-b.lv-page-index .lv-home-headlines{padding-block:18px 14px;}
+.lv-concept-b.lv-page-index .lv-event-layout{padding-block:var(--lv-section-space);gap:clamp(18px,3vw,42px);}
+.lv-concept-b.lv-page-index .lv-home-section-head{margin-bottom:14px;}
+.lv-concept-b.lv-page-index .lv-home-research-grid{gap:14px;}
+.lv-concept-b.lv-news main{padding-block:16px 28px;}
+.lv-concept-b.lv-news .lv-news-masthead{margin-bottom:16px;}
+.lv-concept-b.lv-news .lv-news-masthead>div{padding:clamp(16px,2.4vw,30px)!important;}
+.lv-concept-b.lv-news .lv-news-masthead .lv-feed-status{margin-top:10px;padding-top:8px;}
+.lv-concept-b.lv-news .lv-news-masthead figure{min-height:0;display:flex;flex-direction:column;justify-content:center;}
+.lv-concept-b.lv-news .lv-news-masthead figure img{min-height:0;height:clamp(180px,25vw,300px);width:100%;object-fit:contain;background:#0b1828;}
+.lv-concept-b.lv-news .lv-news-masthead figcaption{position:static;flex-shrink:0;padding:8px 12px;background:#0b1828;line-height:1.35;}
+.lv-concept-b.lv-news .lv-news-masthead figcaption a{color:#bde7d0;}
+.lv-concept-b.lv-news .lv-first-issue{margin-block:20px 26px;}
+.lv-concept-b.lv-news :is(.lv-story,.lv-issue-story,.lv-issue-lead){padding:var(--lv-panel-space);min-height:0;}
+.lv-concept-b.lv-news .lv-story-lead{min-height:0;}
+.lv-concept-b.lv-news .lv-newsroom-links{margin-block:22px;gap:12px;}
+.lv-concept-b .lv-newsroom-links>a>div{padding:12px;gap:5px;}
+.lv-concept-b .lv-newsroom-links>a span{padding-top:5px;}
+.lv-concept-b.lv-page-community .lv-editorial-photos{margin-top:22px;}
+.lv-concept-b.lv-page-community .lv-editorial-photos .lv-photo-grid{gap:10px;}
+.lv-concept-b.lv-page-community .lv-photo-grid figcaption{padding:8px 10px;font-size:.78rem;line-height:1.38;}
+.lv-concept-b.lv-page-community .lv-photo-grid strong{font-size:.95rem;}
+.lv-concept-b.lv-page-community .bulletin-page .gallery-section{padding:12px;}
+.lv-concept-b.lv-page-robots #brief .ri-brief-card{padding:14px;min-height:0;}
+.lv-concept-b.lv-page-robots #brief .ri-brief-grid{gap:12px;}
+.lv-concept-b .mc-hero{padding-block:var(--lv-section-space);}
+.lv-concept-b :is(.footer,.lv-home-footer){padding-block:22px 14px;}
+@media(max-width:800px){.lv-concept-b.lv-news .lv-news-masthead figure{height:auto;}.lv-concept-b.lv-news .lv-news-masthead figure img{height:200px;}.lv-concept-b.lv-events-page .lv-past-visual img{height:132px;}}

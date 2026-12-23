@@ -33,7 +33,7 @@ test('no-js HTML has all verified links and no visitor-triggered sync',()=>{
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
  const main=fs.readFileSync(path.join(root,'js/main.js'),'utf8');
  for(const e of c.archive){assert.ok(html.includes(c.detailsUrl(e)));assert.ok(html.includes(e.title));}
- assert.match(html,/event-calendar\.js\?v=5/);
+ assert.match(html,/event-calendar\.js\?v=6/);
  assert.doesNotMatch(main,/functions\/v1\/meetup-sync/);
 });
 
@@ -72,4 +72,26 @@ test('community renderer hides the marked post and deduplicates media across aut
  assert.equal(helpers.communityPostLabel(rows[4]),'Community post');
  assert.equal(helpers.communityPostLabel(rows[4],'d'),'Your post');
  assert.equal(helpers.escapePostText('<script>'),'&lt;script&gt;');
+});
+
+test('licensed topic images are specific and uniquely attributed',()=>{
+ const topics=['Robots at Work','Robot Builders','Robots in Space','Robots in Healthcare — AI Embodied Robots as Care Providers'];
+ const expected=['factory-palletizing.jpg','first-arena.jpg','perseverance.jpg','surgical-xi.jpg'];
+ const events=topics.map(title=>({title}));const photos=c.planEventPhotos(events);
+ events.forEach((e,i)=>{const p=photos.get(e);assert.ok(p.url.endsWith(expected[i]));assert.match(p.label,/^Illustrative robotics photo · /);});
+ assert.equal(new Set([...photos.values()].map(p=>p.url)).size,4);
+});
+
+
+test('editorial photo library and compact CSS are present on the public pages',()=>{
+ const root=path.join(__dirname,'..');
+ for(const file of ["index.html","community.html","events.html","robots.html","about.html","vision.html","sponsorship.html","membership.html","research/index.html","news/index.html","contact.html","members.html","welcome.html","hackathon.html","partner-community.html","partner-companies.html","partner-educators.html"]) {
+  assert.match(fs.readFileSync(path.join(root,file),'utf8'),/compact-layout\.css\?v=1/);
+ }
+ const community=fs.readFileSync(path.join(root,'community.html'),'utf8');
+ const gallery=community.match(/<section class="lv-editorial-photos"[^>]*>[\s\S]*?<\/section>/)[0];
+ const urls=[...gallery.matchAll(/<img src="([^"]+)"/g)].map(m=>m[1]);
+ assert.equal(urls.length,6);assert.equal(new Set(urls).size,6);
+ for(const p of ["images/editorial/unitree-g1.jpg","images/editorial/spot.jpg","images/editorial/first-robot.jpg","images/editorial/surgical-xi.jpg","images/editorial/atlas.jpg","images/editorial/perseverance.jpg","images/editorial/factory-palletizing.jpg","images/editorial/first-arena.jpg","images/editorial/mobile-manipulator.jpg","images/editorial/cobot.png"]) assert.ok(fs.statSync(path.join(root,p)).size>1000,p);
+ assert.match(gallery,/not LV Robotics event photographs or member posts/);
 });
