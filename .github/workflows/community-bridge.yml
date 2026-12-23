@@ -4,6 +4,8 @@ on:
     paths:
       - scripts/community_bridge.py
       - tests/test_community_bridge.py
+      - scripts/community_reconcile.py
+      - tests/test_community_reconcile.py
       - .github/workflows/community-bridge.yml
   workflow_dispatch:
 permissions:
@@ -15,3 +17,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 -m unittest discover -s tests -p test_community_bridge.py -v
+      - run: python3 -m unittest discover -s tests -p test_community_reconcile.py -v
