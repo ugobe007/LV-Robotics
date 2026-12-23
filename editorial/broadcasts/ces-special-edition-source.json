@@ -4,28 +4,38 @@
   "date": "2026-12-23",
   "title": "CES 2027: Beyond the Robot Demo",
   "approved": false,
-  "feature": "https://arxiv.org/abs/2612.34118",
-  "perspective": "As we approach CES 2027, I believe the robotics industry is entering an important new phase.\n\nFor decades, we have watched impressive robotic demonstrations. Today, advances in Physical AI offer the possibility of robots that learn, adapt and perform increasingly complex tasks in real environments.\n\nBut the fundamental question remains: can these robots reliably do useful work?\n\nWe need to look beyond the demonstration and evaluate what happens when a robot is installed in a factory, warehouse, hotel or other commercial environment. How often does it complete the task? How does it recover from mistakes? What level of human intervention is necessary? And does the system create measurable economic value?\n\nLas Vegas offers an extraordinary opportunity to explore these questions. Our hospitality, entertainment, logistics and technology industries provide a diverse environment in which robotics can address real operational challenges.\n\nThrough LV Robotics and VisionVegas 2040, we want to bring together the engineers, researchers, entrepreneurs, educators and business leaders who will help shape this future.\n\nAt CES, let's look beyond what robots can demonstrate and discover what robots can actually do.\n\nRobert Christopher\nPresident, LV Robotics",
+  "feature": "https://www.ces.tech/articles/meet-the-robots-a-robotics-sample-itinerary-for-ces-2027/",
+  "perspective": "For decades, we have watched impressive robotic demonstrations. Today, advances in Physical AI offer robots the possibility of learning, adapting and performing increasingly complex tasks.\n\nThe fundamental question remains: can these robots reliably do useful work?\n\nAt CES 2027, I want us to look beyond the demonstration. How reliably can a robot complete a task? How does it recover from failure? How much human intervention does it require? And what economic value does it create?\n\nLas Vegas has an extraordinary opportunity to become a testing ground for commercial robotics across hospitality, logistics, entertainment and manufacturing.\n\nLet's discover not just what robots can demonstrate, but what robots can actually do.\n\nRobert Christopher\nPresident, LV Robotics",
   "stories": [
     {
-      "title": "Physical AI: Teach the robot to recover, not just repeat",
-      "url": "https://arxiv.org/abs/2612.34118",
-      "source": "Hiratsuka, Yamamori and Morimoto | arXiv",
-      "date": "2026-12-21",
-      "section": "Physical AI",
-      "evidence": "Research preprint; author-reported benchmark, not a commercial deployment",
+      "title": "CES 2027: Your robotics itinerary",
+      "url": "https://www.ces.tech/articles/meet-the-robots-a-robotics-sample-itinerary-for-ces-2027/",
+      "source": "CES | Official robotics itinerary",
+      "date": "2026-12-23",
+      "section": "Las Vegas Robotics",
+      "evidence": "Official CES event guidance; LV Robotics evaluation recommendations",
       "background": false,
-      "analysis": "The HATSUNE researchers focus policy adaptation on short portions of a task where a pretrained robot policy fails, instead of rehearsing the entire task. Their reported LIBERO-Plus experiments suggest this can reduce human reset requirements. For robotics builders, the question is whether the same recovery strategy works across real workstations, unseen objects and changing conditions. Track resets, intervention minutes and rejected work alongside task success."
+      "analysis": "CES is 14 days away, with exhibits open January 6–9. Start with Physical AI in the Las Vegas Convention Center North Hall, then explore enabling components in South Hall 3. Robotics exhibitors span multiple halls. Plan your route and ask each exhibitor to show task repeatability, safe recovery, human intervention and evidence of actual customer use."
     },
     {
-      "title": "Robots at work: Is your digital twin ready for the real facility?",
-      "url": "https://roboticsandautomationnews.com/2026/12/16/lyte-brings-real-facilities-into-robot-simulation-names-coo/108820/",
-      "source": "Robotics & Automation News",
-      "date": "2026-12-16",
-      "section": "Robots at Work",
-      "evidence": "Reported company workflow announcement; operational results not independently established",
+      "title": "Humanoid Watch: Digit 5 at CES",
+      "url": "https://www.agilityrobotics.com/content/agility-robotics-to-showcase-next-generation-humanoid-robot-digit-5-at-ces-2027",
+      "source": "Agility Robotics",
+      "date": "2026-12-15",
+      "section": "Humanoid Watch",
+      "evidence": "Earlier manufacturer announcement; planned prototype demonstrations, not witnessed deployment results",
       "background": true,
-      "analysis": "Lyte describes converting physical facility captures into simulation environments, with some physical properties estimated rather than measured. A useful digital twin can expose layout and traffic constraints before installation. The next step is to validate predictions against the real site: test friction, payload, clearance and exception handling before trusting a deployment plan."
+      "analysis": "Agility Robotics plans to show its next-generation humanoid prototype in North Hall, booth 10502. Ask how well the robot handles repetitive commercial tasks, how much intervention is required, and how results from the prototype compare with earlier deployed systems. A show-floor demonstration is not proof of production readiness."
+    },
+    {
+      "title": "Robots at Work: Solar construction at scale",
+      "url": "https://arstechnica.com/ai/2026/12/robots-build-solar-farms-as-us-solar-power-growth-faces-labor-shortage/",
+      "source": "Ars Technica | Interview with Maximo Robotics",
+      "date": "2026-12-21",
+      "section": "Robots at Work",
+      "evidence": "Reported field performance; company CEO claim for some days, not independently verified average",
+      "background": false,
+      "analysis": "Maximo Robotics reports that its machines have positioned more than 600 solar modules per robot on some production days, supported by a human worker who attaches the panels. This illustrates the value of task-specific robots working alongside people. To evaluate commercial impact, measure throughput over complete shifts, total crew effort, downtime, safety and cost per finished installation."
     },
     {
       "title": "Humanoid watch: Dexterity is on display at CES",
@@ -38,14 +48,14 @@
       "analysis": "Astribot plans air-hockey and beverage-preparation demonstrations using its cable-driven robots. These are interesting tests of responsiveness and coordinated manipulation. At CES, ask whether the robot can repeat the task with unfamiliar objects, how it recovers from a failed grasp, and how much maintenance the transmission needs. A successful staged demonstration is a starting point, not proof of shift-length reliability."
     },
     {
-      "title": "Engineering desk: Vision failure is not always an AI failure",
-      "url": "https://roboticsandautomationnews.com/2026/12/21/why-vision-guided-robots-need-more-than-fast-cameras/109197/",
-      "source": "Robotics & Automation News",
+      "title": "Physical AI: Teach the robot to recover, not just repeat",
+      "url": "https://arxiv.org/abs/2612.34118",
+      "source": "Hiratsuka, Yamamori and Morimoto | arXiv",
       "date": "2026-12-21",
-      "section": "LV Robotics Research",
-      "evidence": "Industry technical commentary; not a controlled independent study",
+      "section": "Physical AI",
+      "evidence": "Research preprint; author-reported benchmark, not a commercial deployment",
       "background": false,
-      "analysis": "The article highlights physical data transmission as a possible weak point in vision-guided pick-and-place systems. Robotics teams should instrument the chain from image capture through controller to motion. An intermittent connector, delayed frame or electrical interference can masquerade as a model problem. Establish a baseline for dropped frames, timing jitter and fault recovery before retraining a model."
+      "analysis": "The HATSUNE researchers focus policy adaptation on short portions of a task where a pretrained robot policy fails, instead of rehearsing the entire task. Their reported LIBERO-Plus experiments suggest this can reduce human reset requirements. For robotics builders, the question is whether the same recovery strategy works across real workstations, unseen objects and changing conditions. Track resets, intervention minutes and rejected work alongside task success."
     },
     {
       "title": "Las Vegas: Hospitality is a practical robotics testbed",
@@ -66,16 +76,6 @@
       "evidence": "Background research; editorial review December 22, not an independently validated deployment study",
       "background": true,
       "analysis": "A useful robot evaluation begins with a specific task, the operating environment and the capabilities needed to complete it. The LV Robotics research, with attribution to ReadyForRobots, explores task-to-robot matching. A proposed evaluation should record successful cycles, exceptions, human intervention and economic value. Treat a match as a hypothesis to test, rather than proof of deployment readiness."
-    },
-    {
-      "title": "CES 2027: A field guide for robotics builders",
-      "url": "https://www.ces.tech/plan-your-visit/dates-and-hours/",
-      "source": "CES | Official schedule",
-      "date": "2026-12-22",
-      "section": "Las Vegas Robotics",
-      "evidence": "Official event schedule reviewed December 22; evaluation questions are LV Robotics editorial recommendations",
-      "background": false,
-      "analysis": "CES takes place in Las Vegas on January 6–9, 2027. Look for robot systems that can repeat a useful task, handle unexpected inputs, recover safely and show credible deployment evidence. Ask exhibitors what is measured, what still requires a person, and whether customers are operating the system outside a demonstration."
     },
     {
       "title": "Save the date: LV Robotics, January 21",
