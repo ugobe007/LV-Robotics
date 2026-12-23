@@ -1,0 +1,21 @@
+name: Newsletter subscriber sync verification
+on:
+  pull_request:
+    paths:
+      - 'supabase/functions/newsletter-sync/**'
+      - 'supabase/newsletter-sync-activation.sql'
+      - 'scripts/newsletter_sync_dispatch.py'
+      - 'tests/newsletter-sync.test.mjs'
+      - '.github/workflows/newsletter-sync*.yml'
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/newsletter-sync.test.mjs
+      - run: python3 -m py_compile scripts/newsletter_sync_dispatch.py
