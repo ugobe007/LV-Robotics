@@ -1,0 +1,28 @@
+name: Newsletter subscriber sync
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [preview, apply]
+        default: preview
+  schedule:
+    - cron: '12,42 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: lv-newsletter-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.LV_NEWSLETTER_SYNC_ENABLED == 'true')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconcile fixed newsletter segment
+        env:
+          NEWSLETTER_MODE: ${{ github.event_name == 'schedule' && 'apply' || inputs.mode }}
+          NEWSLETTER_GATEWAY_JWT: ${{ secrets.LV_MEETUP_GATEWAY_ANON_JWT }}
+          NEWSLETTER_TOKEN: ${{ secrets.LV_NEWSLETTER_SYNC_TOKEN }}
+        run: python3 scripts/newsletter_sync_dispatch.py
