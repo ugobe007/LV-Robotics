@@ -172,8 +172,9 @@ try:
                         const row=(id,user_id,media_url,text='Robot photo')=>({id,user_id,media_url,text,media_type:'image',created_at:'2026-12-21T00:00:00Z'});
                         const rows=[
                             row('d94dd9a7-dcfe-4bfc-8962-4f0a5f2b3ebb','a','images/community-1.jpg','From Scanners to Robots'),
-                            row('first','a','images/photo-library/humanoid-exhibition.jpg','Admin uploaded image'),
-                            row('duplicate','b','https://lvrobotics.org/images/photo-library/humanoid-exhibition.jpg?w=100'),
+                            row('first','a','images/editorial/cobot.png','Admin uploaded image'),
+                            row('duplicate','b','https://lvrobotics.org/images/editorial/cobot.png?w=100'),
+                            row('events-hero-reserved','a','images/photo-library/humanoid-exhibition.jpg'),
                             row('reserved','a','images/hero/community.jpg'),
                             row('carousel-reserved','a','images/community-collection/humanoid-demo.webp'),
                             row('event-reserved','a','images/photo-library/humanoid-fleet.webp'),
@@ -186,7 +187,7 @@ try:
                     expect(feed.locator(".bulletin-post")).to_have_count(3)
                     expect(page.locator(".gallery-title")).to_have_text("Latest Community Posts (3)")
                     assert feed.locator(".post-author-badge").all_text_contents()==["Photo archive","Community post","Photo archive"]
-                    assert not feed.locator("[data-post-id=duplicate], [data-post-id=reserved]").count()
+                    assert not feed.locator("[data-post-id=duplicate], [data-post-id=reserved], [data-post-id=events-hero-reserved]").count()
                     feed.locator("[data-post-id=second]").click()
                     expect(page.locator(".modal-author")).to_have_text("Community post")
                     page.locator(".modal-close").click()
