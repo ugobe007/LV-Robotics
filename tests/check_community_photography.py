@@ -62,6 +62,25 @@ try:
             page.locator("#hero-photo-next").click()
             expect(page.locator("#hero-photo-count")).to_have_text("3 / 5")
             verify_photo(page.locator(".lv-home-carousel img"),width,"cover")
+            # A credit link inside an outer anchor used to split this grid into
+            # four separate browser-repaired children and leave an empty row.
+            editorial=page.locator(".lv-news-editorial")
+            expect(editorial.locator(":scope > *")).to_have_count(2)
+            feature=editorial.locator(":scope > article.lv-feature-story")
+            expect(feature.locator("figure figcaption a")).to_have_attribute("href","photo-credits.html#owner-supplied")
+            expect(feature.locator(".lv-feature-link")).to_have_attribute("href","research/robot-task-matching/")
+            verify_photo(feature.locator("img"),width,"cover")
+            headlines=editorial.locator("#home-news-list")
+            expect(headlines.locator(".lv-headline-card").first).to_be_visible()
+            fbox, hbox=feature.bounding_box(),headlines.bounding_box()
+            if width>800:
+                assert abs(fbox["y"]-hbox["y"])<=3,(fbox,hbox)
+                assert fbox["x"]+fbox["width"]<=hbox["x"],(fbox,hbox)
+                assert fbox["height"]<290,fbox
+            else:
+                assert 0<=hbox["y"]-fbox["y"]-fbox["height"]<=20,(fbox,hbox)
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+            if out: page.locator(".lv-home-headlines").screenshot(path=f"{out}/panel-headlines-{width}.png")
             directory=page.locator(".lv-directory-feature")
             expect(directory.locator("#home-directory-count")).to_have_text(" · 211 models")
             assert directory.locator(".lv-directory-card").count()==3
@@ -69,6 +88,19 @@ try:
             for img in directory.locator("img").all(): verify_photo(img,width,"contain")
             if out: directory.screenshot(path=f"{out}/directory-{width}.png")
             page.goto(origin+"/events.html")
+            event_hero=page.locator(".lv-events-hero")
+            event_photo=event_hero.locator(".lv-events-photo")
+            event_img=event_photo.locator("img")
+            assert event_img.get_attribute("src")=="images/photo-library/humanoid-exhibition.jpg"
+            verify_photo(event_img,width,"cover")
+            eb,pb=event_hero.bounding_box(),event_photo.bounding_box()
+            assert abs(eb["width"]-width)<=2 and abs(eb["y"]-pb["y"])<=2,(eb,pb)
+            assert abs(eb["height"]-pb["height"])<=2 and pb["x"]+pb["width"]>=width-2,(eb,pb)
+            assert event_photo.evaluate("el=>getComputedStyle(el).borderWidth")=="0px"
+            assert "linear-gradient" in event_photo.evaluate("el=>getComputedStyle(el,'::after').backgroundImage")
+            expect(event_hero.get_by_role("link",name="Open Meetup calendar")).to_be_visible()
+            assert event_hero.get_by_role("link",name="Browse past events").evaluate("el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}") 
+            if out: event_hero.screenshot(path=f"{out}/panel-events-hero-{width}.png")
             expect(page.locator(".lv-save-date")).to_be_visible()
             expect(page.locator(".lv-save-date")).to_contain_text("Theme, venue and time to be announced.")
             expect(page.locator(".past-event-card")).to_have_count(3)
