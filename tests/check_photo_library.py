@@ -44,9 +44,13 @@ for _,p in mapped:
     assert (ROOT/p).is_file(),p
     assert all(x=='events.html' for x in seen.get(p,[])),p
 placements=set(seen)|{p for _,p in mapped}
-assert all(a['path'] in placements for a in manifest), 'Unused new photo'
+assert all(a['path'] in placements for a in manifest if a.get('active',True)), 'Unused active photo'
+assert all(a['path'] not in placements for a in manifest if not a.get('active',True)), 'Retired photo reused'
+assert len({hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in placements|set(re.findall(r"src:'([^']+)'",(ROOT/'js/home-live.js').read_text().split('const photos = [',1)[1].split('];',1)[0]))})==len(placements|set(re.findall(r"src:'([^']+)'",(ROOT/'js/home-live.js').read_text().split('const photos = [',1)[1].split('];',1)[0]))), 'Duplicate image bytes'
+reservations=json.loads(re.search(r'return (\[.*?\])\.concat', (ROOT/'js/main.js').read_text()).group(1))
+assert placements <= set(reservations), 'Missing reserved editorial media'
 carousel=(ROOT/'js/home-live.js').read_text().split('const photos = [',1)[1].split('];',1)[0]
 for p in re.findall(r"src:'([^']+)'",carousel):
     assert all(x=='index.html' for x in seen.get(p,[])),p
     if p!='images/hero/robot-vegas.jpg':assert p not in seen,p
-print(f'PASS: {len(manifest)} new unique licensed files; {len(placements)} distinct editorial image paths, event mappings, source credits and protected carousel')
+print(f'PASS: {len(manifest)} unique credited files; {len(placements)} distinct editorial image paths, event mappings, source credits and protected carousel')

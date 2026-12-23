@@ -33,7 +33,7 @@ test('no-js HTML has all verified links and no visitor-triggered sync',()=>{
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
  const main=fs.readFileSync(path.join(root,'js/main.js'),'utf8');
  for(const e of c.archive){assert.ok(html.includes(c.detailsUrl(e)));assert.ok(html.includes(e.title));}
- assert.match(html,/event-calendar\.js\?v=7/);
+ assert.match(html,/event-calendar\.js\?v=8/);
  assert.doesNotMatch(main,/functions\/v1\/meetup-sync/);
 });
 
@@ -44,7 +44,7 @@ test('save the date expires at Las Vegas midnight and yields to a published even
 test('illustrative photos are distinguished from listing photos',()=>{assert.match(c.eventPhoto(c.archive[0]).label,/^Illustrative robotics photo · /);assert.equal(c.eventPhoto({...c.archive[0],image_url:'https://example.org/photo.jpg'}).label,'Event listing image');assert.match(c.eventPhoto({...c.archive[0],image_url:'javascript:alert(1)'}).label,/^Illustrative robotics photo · /);});
 
 test('photos are assigned once before archive filtering and unknown topics get no false portrait',()=>{
- const events=[...c.archive,{title:'Robots at Work',image_url:'https://www.lvrobotics.org/images/editorial/machining.jpg?w=200'},{title:'Rise of the Robot',image_url:'/images/editorial/machining.jpg'},{title:'RobotLAB Happy Hour'},{title:'Robots in Space'},{title:'Lunar Robots'}];
+ const events=[...c.archive,{title:'Robots at Work',image_url:'https://www.lvrobotics.org/images/photo-library/staubli.jpg?w=200'},{title:'Rise of the Robot',image_url:'/images/photo-library/staubli.jpg'},{title:'RobotLAB Happy Hour'},{title:'Robots in Space'},{title:'Lunar Robots'}];
  const photos=c.planEventPhotos(events);
  assert.equal(photos.get(events[3]).label,'Event listing image');
  assert.equal(photos.has(events[1]),false);

@@ -140,11 +140,13 @@ try:
                         const row=(id,user_id,media_url,text='Robot photo')=>({id,user_id,media_url,text,media_type:'image',created_at:'2026-12-21T00:00:00Z'});
                         const rows=[
                             row('d94dd9a7-dcfe-4bfc-8962-4f0a5f2b3ebb','a','images/community-1.jpg','From Scanners to Robots'),
-                            row('first','a','images/community-collection/humanoid-demo.webp','Admin uploaded image'),
-                            row('duplicate','b','https://lvrobotics.org/images/community-collection/humanoid-demo.webp?w=100'),
+                            row('first','a','images/photo-library/humanoid-exhibition.jpg','Admin uploaded image'),
+                            row('duplicate','b','https://lvrobotics.org/images/photo-library/humanoid-exhibition.jpg?w=100'),
                             row('reserved','a','images/hero/community.jpg'),
-                            row('second','private-uuid','images/community-collection/interview.webp','A robotics interview'),
-                            row('third','a','images/community-collection/stage-talk.webp','Gallery: stage talk')
+                            row('carousel-reserved','a','images/community-collection/humanoid-demo.webp'),
+                            row('event-reserved','a','images/photo-library/humanoid-fleet.webp'),
+                            row('second','private-uuid','images/photo-library/icub-lab.jpg','A robotics interview'),
+                            row('third','a','images/editorial/machining.jpg','Gallery: stage talk')
                         ];
                         sbClient={from:()=>({select:()=>({order:()=>({limit:async()=>({data:rows,error:null})})})}),auth:{getSession:async()=>({data:{session:null}})}};
                         await renderPostsFromSupabase();
