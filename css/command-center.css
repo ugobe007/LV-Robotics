@@ -542,3 +542,38 @@ a:focus-visible {
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+/* Mobile workspace: natural document flow */
+
+@media (max-width: 768px) {
+
+    #adminWorkspace:not([hidden]) {
+        display: block !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+    }
+
+    #adminWorkspace > .cc-workspace-masthead,
+    #adminWorkspace > .admin-sidebar,
+    #adminWorkspace > .admin-main {
+        position: static !important;
+        display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+        margin: 0 !important;
+        overflow: visible !important;
+        transform: none !important;
+    }
+
+    #adminWorkspace .admin-nav {
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+    }
+
+    #adminWorkspace .admin-header {
+        position: static !important;
+    }
+}
