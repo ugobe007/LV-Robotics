@@ -112,6 +112,23 @@
     if (result.error || !result.data?.session) throw Error("sign_in_failed");
     return inspectAccount(client);
   }
+  const RESET_URL="https://www.lvrobotics.org/members.html";
+  async function requestPasswordReset(client,email) {
+    email=email.trim();
+    if(!email||email.length>254)throw Error("invalid_email");
+    const session=await client.auth.getSession();
+    if(session.error||session.data?.session)throw Error("sign_out_required");
+    // Do not disclose whether a supplied address is registered.
+    try {await client.auth.resetPasswordForEmail(email,{redirectTo:RESET_URL});}catch {}
+  }
+  async function completePasswordReset(client,recovery,password,confirmation,stillCurrent=()=>true) {
+    if(!recovery?.userId||!recovery?.token||password.length<12||password.length>128||password!==confirmation)throw Error("invalid_recovery");
+    const user=await verifiedUser(client);
+    const current=await client.auth.getSession();
+    if(!stillCurrent()||user.id!==recovery.userId||current.error||current.data?.session?.user?.id!==recovery.userId||current.data?.session?.access_token!==recovery.token)throw Error("identity_changed");
+    const result=await client.auth.updateUser({password});
+    if(result.error||result.data?.user?.id!==recovery.userId)throw Error("reset_not_confirmed");
+  }
   function mount(doc, sdk) {
     const form=doc.getElementById("mc-sign-in");
     if (!form || !sdk || typeof sdk.createClient !== "function") return;
@@ -141,7 +158,14 @@
     let client;
     try {client=sdk.createClient(PROJECT,ANON,{auth:{flowType:"pkce",detectSessionInUrl:true}});}
     catch {status.textContent="Account service unavailable. Please contact LV Robotics.";return;}
-    let revision=0, busy=false, open=false;
+    let revision=0, busy=false, open=false, recovery=null;
+    const requestWrap=doc.getElementById("mc-recovery-request-wrap");
+    const requestForm=doc.getElementById("mc-recovery-request");
+    const requestFields=requestForm.querySelector("fieldset");
+    const requestStatus=doc.getElementById("mc-recovery-status");
+    const changeForm=doc.getElementById("mc-recovery-change");
+    const changeFields=changeForm.querySelector("fieldset");
+    const newPassword=doc.getElementById("mc-new-password"),confirmPassword=doc.getElementById("mc-confirm-password");
     const newsletterStatus=doc.getElementById("mc-newsletter-status");
     const newsletterControls=doc.getElementById("mc-newsletter-controls");
     const subscribeButton=doc.getElementById("mc-subscribe"), unsubscribeButton=doc.getElementById("mc-unsubscribe");
@@ -169,10 +193,14 @@
       if(!saved&&newsletterUser===owner&&id+1===revision)newsletterStatus.textContent="Preference change was not confirmed. Check your subscription before retrying.";
     });
     const render = (result,message) => {
+      if(recovery)return;
       clearNewsletter();detail.textContent="";dashboard.hidden=true;memberName.textContent="";memberSince.textContent="";profileEdit.reset();profileFields.disabled=true;
       enrollment.hidden=true;enrollFields.disabled=true;reviewPanel.hidden=true;reviewList.replaceChildren();reviewStatus.textContent="";
       const signedOut=result.state==="signed_out";
       form.hidden=!signedOut;
+      requestWrap.hidden=!signedOut;
+      requestFields.disabled=!signedOut||busy;
+      changeForm.hidden=true;changeFields.disabled=true;changeForm.reset();
       signup.hidden=!signedOut||!open||authReturn;
       signupFields.disabled=!signedOut||!open||busy||authReturn;
       if(!signedOut)signupStatus.textContent="";
@@ -255,10 +283,46 @@
       }catch{busy=false;await refresh();if(!dashboard.hidden)status.textContent="Profile update was not confirmed. Check your profile before retrying.";}
     });
     async function refresh() {
+      if(recovery)return;
       const id=++revision;
       try {const ready=await enrollmentReady(client);const next=await inspectAccount(client);if(id===revision&&!busy){open=ready;render(next);}}
       catch {if(id===revision&&!busy) render({state:"unavailable"});}
     }
+    requestForm.addEventListener("submit",async event=>{
+      event.preventDefault();
+      if(busy||recovery||requestWrap.hidden)return;
+      if(root.location.origin!==new URL(RESET_URL).origin){
+        requestStatus.textContent="Use the www.lvrobotics.org Member Center to request your reset link.";
+        return;
+      }
+      busy=true;++revision;requestFields.disabled=true;fieldset.disabled=true;signupFields.disabled=true;
+      try {
+        await requestPasswordReset(client,doc.getElementById("mc-recovery-email").value);
+        requestForm.reset();
+        requestStatus.textContent="If your account can receive a reset link, check your inbox and spam. Open it in this browser.";
+      }catch {requestStatus.textContent="Unable to start recovery. Sign out or reload before trying again.";}
+      finally {busy=false;await refresh();}
+    });
+    changeForm.addEventListener("submit",async event=>{
+      event.preventDefault();
+      if(busy||!recovery||changeForm.hidden)return;
+      const expected=recovery;
+      busy=true;changeFields.disabled=true;logout.disabled=true;
+      status.textContent="Saving new password…";
+      let saved=false;
+      try {
+        await completePasswordReset(client,expected,newPassword.value,confirmPassword.value,()=>recovery===expected);
+        saved=true;
+        const result=await client.auth.signOut({scope:"local"});
+        if(result.error)throw Error("signout_failed");
+        recovery=null;busy=false;render({state:"signed_out"},"Password changed. Sign in using your new password.");
+      }catch {
+        busy=false;
+        if(saved){recovery=null;await refresh();status.textContent="Password changed. Please sign out before signing in again.";}
+        else if(recovery===expected){changeFields.disabled=false;logout.disabled=false;status.textContent="Password change not confirmed. Check that both passwords match and have at least 12 characters. If the link expired, sign out and request another.";}
+        else await refresh();
+      }finally {changeForm.reset();}
+    });
     signup.addEventListener("submit",async event=>{
       event.preventDefault();
       if(busy||!open||signup.hidden)return;
@@ -277,7 +341,7 @@
     });
     form.addEventListener("submit",async event=>{
       event.preventDefault();
-      if(busy)return;
+      if(busy||recovery||form.hidden)return;
       busy=true;fieldset.disabled=true;status.textContent="Signing in…";detail.textContent="";
       const id=++revision;
       try {
@@ -298,20 +362,32 @@
         if(result.error)throw Error("signout_failed");
         busy=false;email.value="";password.value="";
         if(id===revision)render({state:"signed_out"}, "Signed out.");else await refresh();
-      } catch {busy=false;render({state:"unavailable"},"Sign-out could not be confirmed. Try again.");}
+      } catch {busy=false;if(recovery){logout.disabled=false;changeFields.disabled=false;status.textContent="Sign-out could not be confirmed. Try again.";}else render({state:"unavailable"},"Sign-out could not be confirmed. Try again.");}
     });
-    client.auth.onAuthStateChange((event)=>{
+    client.auth.onAuthStateChange((event,session)=>{
+      if(event==="PASSWORD_RECOVERY"&&session?.user?.id&&session?.access_token){
+        recovery={userId:session.user.id,token:session.access_token};
+        ++revision;clearPrivate();form.hidden=true;fieldset.disabled=true;signup.hidden=true;signupFields.disabled=true;
+        requestWrap.hidden=true;requestFields.disabled=true;changeForm.reset();changeForm.hidden=false;changeFields.disabled=busy;
+        logout.hidden=false;logout.disabled=busy;status.textContent="Choose a new password for your existing account.";
+        return;
+      }
       if(event==="SIGNED_OUT") {
+        recovery=null;changeForm.reset();changeForm.hidden=true;changeFields.disabled=true;
         ++revision;clearPrivate();enrollment.reset();password.value="";
         if(!busy)render({state:"signed_out"});
       } else if(event==="SIGNED_IN"||event==="USER_UPDATED"||event==="TOKEN_REFRESHED") {
         // Do not call Supabase APIs inside the auth callback.
+        if(recovery){
+          if(session?.user?.id===recovery.userId&&session?.access_token===recovery.token)return;
+          recovery=null;changeForm.reset();changeForm.hidden=true;changeFields.disabled=true;
+        }
         if(!busy) {++revision;clearPrivate();root.setTimeout(refresh,0);}
       }
     });
     refresh();
   }
-  if(typeof module==="object"&&module.exports)module.exports={inspectAccount,passwordSignIn,submitEnrollment,requireAdmin,listApplications,reviewApplication,enrollmentReady,registerAccount,updateOwnProfile,newsletterPreference,saveNewsletter};
+  if(typeof module==="object"&&module.exports)module.exports={inspectAccount,passwordSignIn,submitEnrollment,requireAdmin,listApplications,reviewApplication,enrollmentReady,registerAccount,updateOwnProfile,newsletterPreference,saveNewsletter,requestPasswordReset,completePasswordReset};
   if(root.document)root.document.addEventListener("DOMContentLoaded",()=>mount(root.document,root.supabase));
 })(typeof window==="undefined"?globalThis:window);
 
