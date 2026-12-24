@@ -39,8 +39,9 @@ test("existing password sign-in still works",async()=>{
 });
 test("join path offers self enrollment without collecting personal data",()=>{
   const m=read("membership.html");
-  assert.match(m,/No invitation or join code required/);
-  assert.match(m,/Open Member Center/);
+  assert.match(m,/No invitation code or payment information required/);
+  assert.match(m,/<a class="mc-primary" href="members\.html#account">Join LV Robotics<\/a>/);
+  assert.match(m,/<a class="mc-primary" href="members\.html#account">Create your account<\/a>/);
   assert.match(m,/https:\/\/www.meetup.com\/las-vegas-robotics-meetup\//);
   assert.doesNotMatch(m,/<form|<script|type="password"|type="tel"/);
 });
