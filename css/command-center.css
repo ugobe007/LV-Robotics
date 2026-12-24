@@ -460,3 +460,85 @@ a:focus-visible {
     display: block;
     flex-shrink: 0;
 }
+
+/* THE DIRECTORY — Responsive navigation repair */
+
+@media (max-width: 768px) {
+
+    #adminWorkspace:not([hidden]) {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto auto;
+        align-content: start;
+        height: auto;
+        overflow: visible;
+    }
+
+    #adminWorkspace .cc-workspace-masthead {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    #adminWorkspace .admin-sidebar {
+        grid-column: 1;
+        grid-row: 2;
+        position: relative;
+        width: 100%;
+        height: auto;
+        min-width: 0;
+        overflow: visible;
+    }
+
+    #adminWorkspace .admin-main {
+        grid-column: 1;
+        grid-row: 3;
+        position: relative;
+        width: 100%;
+        min-width: 0;
+        height: auto;
+        margin: 0;
+        overflow: visible;
+    }
+
+    #adminWorkspace .admin-header {
+        position: relative;
+        width: 100%;
+        flex-wrap: wrap;
+        overflow-wrap: anywhere;
+    }
+
+    #adminWorkspace .admin-user-info {
+        flex-wrap: wrap;
+        min-width: 0;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    #adminWorkspace .admin-nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4px;
+    }
+
+    #adminWorkspace .admin-nav li {
+        min-width: 0;
+    }
+
+    #adminWorkspace .admin-nav button.nav-btn {
+        width: 100%;
+        min-height: 44px;
+        padding: 10px;
+        font-size: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    #adminWorkspace .admin-content {
+        min-width: 0;
+        padding: 20px 16px;
+    }
+}
+
+@media (max-width: 360px) {
+    #adminWorkspace .admin-nav {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
