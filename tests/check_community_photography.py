@@ -163,7 +163,7 @@ try:
                     assert photo_box["x"]+photo_box["width"]>=width-2,photo_box
                     assert "linear-gradient" in page.locator(".lv-community-hero figure").evaluate("el=>getComputedStyle(el,'::after').backgroundImage")
                     portraits=page.locator(".lv-collection-portraits img")
-                    assert portraits.count()==2
+                    assert portraits.count()==3
                     for img in portraits.all(): verify_photo(img,width)
                     gallery=page.locator(".lv-editorial-photos:not(.lv-collection-portraits) .lv-photo-grid")
                     assert len(gallery.evaluate("el=>getComputedStyle(el).gridTemplateColumns.split(' ')"))==(3 if width>560 else 2)

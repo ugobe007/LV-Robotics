@@ -24,9 +24,10 @@ test('the original community photo has one homepage placement, with distinct rep
  const pages=['index.html','community.html','membership.html','members.html','research/index.html'];
  assert.equal(pages.map(p=>read(p)).join('\n').match(/community-1\.jpg/g).length,1);
  assert.ok(!photos.some(p=>p.src.includes('community-1.jpg')));
- const demo=photos.find(p=>p.src.endsWith('/humanoid-demo.webp'));
- assert.equal(demo.fit,'cover');
- const replacements=[demo.src];
+ const demo='images/community-collection/humanoid-demo.webp';
+ assert.ok(!photos.some(p=>p.src===demo));
+ assert.equal(read('community.html').split(demo).length-1,1,'Local photo keeps one placement');
+ const replacements=[demo];
  for(const p of pages.slice(1)){
   const match=p==="members.html"
    ? read(p).match(/<img\s+class="mc-integrated-photo"\s+src="([^"]+)"/)
