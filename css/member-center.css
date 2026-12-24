@@ -172,3 +172,20 @@
         height: 200px;
     }
 }
+
+/* THE FRONT DOOR: integrated photography and clear membership actions. */
+.lv-concept-b.lv-page-membership .mc-join-hero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);align-items:center;min-height:350px;gap:0;padding:0;margin:0 0 24px;background:#0b1828;overflow:hidden;color:#fff}
+.lv-concept-b.lv-page-membership .mc-join-hero>div{position:relative;z-index:2;max-width:650px;padding:clamp(24px,5vw,64px)}
+.lv-concept-b.lv-page-membership .mc-join-hero figure{position:absolute;inset:0 0 0 30%;border:0;border-radius:0;margin:0;background:#0b1828}
+.lv-concept-b.lv-page-membership .mc-join-hero figure img{width:100%;height:100%;object-fit:cover;object-position:center 35%}
+.lv-concept-b.lv-page-membership .mc-join-hero figure::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b1828 0%,rgba(11,24,40,.86) 30%,rgba(11,24,40,.18) 100%)}
+.lv-concept-b.lv-page-membership .mc-join-hero h1,.lv-concept-b.lv-page-membership .mc-join-hero p:not(.lv-kicker){color:#fff}
+.lv-concept-b.lv-page-membership .mc-join-hero h1 span,.lv-concept-b.lv-page-membership .mc-join-hero .lv-kicker{color:#a1e6b9}
+.lv-concept-b.lv-page-membership .mc-join-hero .mc-secondary{color:#fff;border-color:#fff}
+.lv-concept-b.lv-page-membership .mc-join-grid article{min-width:0;gap:8px;padding:20px}
+.lv-concept-b.lv-page-membership .mc-join-grid article a.mc-primary{background:var(--lv-electric);color:var(--lv-navy);border:1px solid transparent}
+.lv-concept-b.lv-page-membership .mc-join-grid article a.mc-secondary{background:transparent;color:var(--lv-green);border:1px solid var(--lv-green)}
+.lv-concept-b.lv-page-members .mc-account,.lv-concept-b.lv-page-members .mc-account>div,.lv-concept-b.lv-page-members .mc-account form,.lv-concept-b.lv-page-members .mc-account fieldset,.lv-concept-b.lv-page-members .mc-account details{min-width:0;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box}
+.lv-concept-b.lv-page-members .mc-account input{box-sizing:border-box;max-width:100%}
+.lv-concept-b.lv-page-members .mc-member-banner>div{min-width:0}
+@media(max-width:720px){.lv-concept-b.lv-page-membership .mc-join-hero figure{inset:0}.lv-concept-b.lv-page-membership .mc-join-hero figure::after{background:linear-gradient(90deg,rgba(11,24,40,.94),rgba(11,24,40,.72))}.lv-concept-b.lv-page-membership .mc-join-hero>div{padding:24px}.lv-concept-b.lv-page-membership .mc-join-hero h1{font-size:clamp(2rem,8vw,3rem)}.lv-concept-b.lv-page-members .mc-account{grid-template-columns:minmax(0,1fr)}}

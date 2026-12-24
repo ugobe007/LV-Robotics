@@ -194,7 +194,10 @@ jobs:
                   assert page.locator(".mc-ces").bounding_box()["x"] >= 0
                   page.screenshot(path=f"ces-screenshots/member-center-{width}.png",full_page=True,animations="disabled")
                   page.goto("http://127.0.0.1:8080/membership.html")
-                  expect(page.get_by_role("link",name="Open Member Center")).to_be_visible()
+                  expect(page.get_by_role("link",name="Join LV Robotics",exact=True)).to_have_attribute("href","members.html#account")
+                  expect(page.get_by_role("link",name="Create your account")).to_be_visible()
+                  expect(page.locator(".lv-public-header .lv-public-brand img")).to_have_attribute("src","images/lv-robotics-mark.png?v=1")
+                  expect(page.locator(".lv-public-header .lv-public-brand span")).to_have_text("LV Robotics")
                   assert page.locator("form").count()==0
                   assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
                   page.screenshot(path=f"ces-screenshots/join-{width}.png",full_page=True,animations="disabled")
@@ -225,7 +228,7 @@ jobs:
                   expect(page.locator("#mc-dashboard")).to_be_visible()
                   expect(page.locator("#mc-member-name")).to_have_text("Welcome, Fixture.")
                   page.screenshot(path=f"ces-screenshots/member-dashboard-{width}.png",full_page=True,animations="disabled")
-                  assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+                  assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1"), (width,page.evaluate("Array.from(document.querySelectorAll('body *')).filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,12).map(e=>[e.tagName,e.id,e.className])"))
                   page.get_by_role("button",name="Sign out").click()
                   expect(page.locator("#mc-account-detail")).to_have_text("")
                   expect(page.locator("#mc-dashboard")).to_be_hidden()

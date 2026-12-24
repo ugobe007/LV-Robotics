@@ -150,7 +150,7 @@ try:
                 selector=".mc-account-hero img.mc-integrated-photo" if name=="members" else ".lv-collection-hero img"
                 photo=page.locator(selector)
                 expect(photo).to_have_count(1)
-                verify_photo(photo,width,"cover" if name in ("community","members") else "contain")
+                verify_photo(photo,width,"cover" if name in ("community","members","join") else "contain")
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(route,width)
                 if out: page.locator(".mc-account-hero" if name=="members" else ".lv-collection-hero").screenshot(path=f"{out}/photo-{name}-{width}.png")
                 if name=="community":
