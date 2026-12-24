@@ -15,14 +15,15 @@
     if(!session.data?.session)return {state:"signed_out"};
     let user;
     try{user=await verifiedUser(client);}catch{return {state:"unverified"};}
+    const admin=await client.from("admin_users").select("role").eq("user_id",user.id).limit(2);
+    const isAdmin=!admin.error&&Array.isArray(admin.data)&&admin.data.length===1&&admin.data[0].role==="super_admin";
     const profile=await client.from("members").select("user_id,first_name,last_name,created_at").eq("user_id",user.id).limit(2);
-    if(profile.error||!Array.isArray(profile.data)||profile.data.length>1||profile.data.some(r=>r.user_id!==user.id))return {state:"profile_unavailable",email:user.email};
+    if(profile.error||!Array.isArray(profile.data)||profile.data.length>1||profile.data.some(r=>r.user_id!==user.id))return {state:"profile_unavailable",email:user.email,isAdmin};
     const approval=await client.from("member_approvals").select("user_id,decision").eq("user_id",user.id).limit(2);
     const ready=!approval.error&&Array.isArray(approval.data)&&approval.data.length<=1&&approval.data.every(r=>r.user_id===user.id&&["approved","declined"].includes(r.decision));
     // Before activation or on a malformed result, fail closed.
-    if(!ready || (!profile.data.length && approval.data.length))return {state:"enrollment_unavailable",email:user.email};
-    const admin=await client.from("admin_users").select("role").eq("user_id",user.id).limit(2);
-    const isAdmin=!admin.error&&Array.isArray(admin.data)&&admin.data.length===1&&admin.data[0].role==="super_admin";
+    if(!ready || (!profile.data.length && approval.data.length))return {state:"enrollment_unavailable",email:user.email,isAdmin};
+
     const state=profile.data.length?(approval.data[0]?.decision||"pending"):"profile_missing";
     const row=profile.data[0];
     const ownProfile=row&&typeof row.first_name==="string"&&typeof row.last_name==="string"?{first:row.first_name,last:row.last_name,createdAt:row.created_at}:null;
@@ -212,6 +213,42 @@
       clearNewsletter();detail.textContent="";dashboard.hidden=true;memberName.textContent="";memberSince.textContent="";profileEdit.reset();profileFields.disabled=true;
       enrollment.hidden=true;enrollFields.disabled=true;reviewPanel.hidden=true;reviewList.replaceChildren();reviewStatus.textContent="";
       const signedOut=result.state==="signed_out";
+
+      const accountVerified =
+        !signedOut &&
+        result.state !== "unverified" &&
+        result.state !== "unavailable" &&
+        Boolean(result.email);
+
+      doc.body.classList.toggle(
+        "mc-signed-in", accountVerified
+      );
+
+      const accountTitle =
+        doc.getElementById("account-title");
+
+      if(accountTitle) {
+        accountTitle.textContent = accountVerified
+          ? "Welcome back."
+          : "Your account";
+      }
+
+      const accountNav = doc.querySelector(".lv-join");
+
+      if(accountNav) {
+        accountNav.textContent = accountVerified
+          ? "My Account"
+          : "Join";
+
+        accountNav.href = accountVerified
+          ? "members.html#account"
+          : "membership.html";
+      }
+
+      if(accountVerified && result.isAdmin) {
+        adminLink.textContent = "Open Command Center →";
+      }
+
       form.hidden=!signedOut;
       requestWrap.hidden=!signedOut;
       requestFields.disabled=!signedOut||busy;

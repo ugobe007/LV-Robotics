@@ -40,7 +40,7 @@ def main():
                     else:r.abort()
                 page.route('**/*',route)
                 page.goto(origin+'/admin.html')
-                page.get_by_role('button',name='Editorial Desk').click()
+                page.get_by_role('button',name='Editorial Desk',exact=True).click()
                 expect(page.get_by_role('heading',name='The Editor-in-Chief')).to_be_visible()
                 page.locator('#editorial-root input[type=file]').set_input_files(fixture)
                 expect(page.get_by_text('Fixture robot pilot',exact=True)).to_be_visible()
