@@ -147,7 +147,7 @@ try:
             if out: page.locator(".sponsorship-hero").screenshot(path=f"{out}/final-sponsor-hero-{width}.png")
             for name,route in (("community","community.html"),("join","membership.html"),("members","members.html"),("research","research/")):
                 page.goto(origin+"/"+route)
-                verify_photo(page.locator(".lv-collection-hero img"),width,"cover" if name=="community" else "contain")
+                verify_photo(page.locator(".lv-collection-hero img"),width,"cover" if name in ("community","research") else "contain")
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(route,width)
                 if out: page.locator(".lv-collection-hero").screenshot(path=f"{out}/photo-{name}-{width}.png")
                 if name=="community":

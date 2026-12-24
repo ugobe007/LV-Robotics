@@ -1,0 +1,151 @@
+/* Robot Intelligence and Research landing pages. Loaded last; other pages are not affected. */
+
+/* Robot Intelligence: hero */
+.lv-concept-b.lv-page-robots .ri-hero{display:grid;grid-template-columns:100%;justify-content:stretch;align-items:center;min-height:clamp(400px,34vw,500px);padding:0;position:relative;overflow:hidden;background:var(--lv-navy);text-align:left;}
+.lv-concept-b.lv-page-robots .ri-hero-photo{position:absolute;inset:0 0 0 auto;width:62%;margin:0;}
+.lv-concept-b.lv-page-robots .ri-hero-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 12%;}
+.lv-concept-b.lv-page-robots .ri-hero-photo::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0b1828 0%,#0b1828d9 22%,#0b182866 55%,#0b18281a 100%),linear-gradient(0deg,#0b1828b3,transparent 28%);}
+.lv-concept-b.lv-page-robots .ri-hero-photo figcaption{position:absolute;right:clamp(16px,4vw,56px);bottom:12px;z-index:2;color:#e2eaf0;font-size:.75rem;}
+.lv-concept-b.lv-page-robots .ri-hero-photo figcaption a{color:#fff;}
+.lv-concept-b.lv-page-robots .ri-hero::after{display:none;}
+.lv-concept-b.lv-page-robots .ri-hero .vv-hero-inner{position:relative;z-index:1;width:min(1180px,calc(100% - 48px));max-width:none;margin-inline:auto;padding-block:48px;text-align:left;}
+.lv-concept-b.lv-page-robots .ri-hero .vv-eyebrow{padding:0;margin:0 0 14px;background:none;border:0;border-radius:0;color:#9be1b3;font-size:.8rem;letter-spacing:.07em;}
+.lv-concept-b.lv-page-robots .ri-hero h1{margin:0 0 16px;font-size:clamp(2.5rem,5vw,4.4rem);line-height:1.02;text-shadow:none;}
+.lv-concept-b.lv-page-robots .ri-hero .vv-hero-tagline{max-width:34rem;margin:0 0 26px;color:#dbe6ee;font-size:clamp(1.02rem,1.4vw,1.2rem);line-height:1.55;}
+.lv-concept-b.lv-page-robots .ri-hero .vv-hero-buttons{justify-content:flex-start;gap:12px;}
+.lv-concept-b.lv-page-robots .ri-hero .btn{padding:.8rem 1.3rem;font-size:.95rem;}
+.lv-concept-b.lv-page-robots .ri-hero .btn-secondary{background:#0b1828b3;}
+
+/* Robot Intelligence: section rhythm */
+.lv-concept-b.lv-page-robots .vv-section{padding-block:clamp(40px,4.6vw,64px);background:#fff;border:0;}
+.lv-concept-b.lv-page-robots :is(.ri-lookup-section,#benchmark){background:var(--lv-soft);}
+.lv-concept-b.lv-page-robots .vv-section .container{width:min(1180px,calc(100% - 48px));max-width:none;padding-inline:0;}
+.lv-concept-b.lv-page-robots .section-header{max-width:none;margin:0 0 26px;text-align:left;}
+.lv-concept-b.lv-page-robots .section-title{margin:0 0 8px;padding:0;font-size:clamp(1.6rem,2.5vw,2.2rem);line-height:1.15;text-align:left;}
+.lv-concept-b.lv-page-robots .section-title::after{display:none;}
+.lv-concept-b.lv-page-robots .section-subtitle{max-width:72ch;margin:0;font-size:1.02rem;line-height:1.55;text-align:left;}
+.lv-concept-b.lv-page-robots .ri-stamp{display:block;width:fit-content;margin:10px 0 0;background:#e5f3eb;color:#14634a;}
+
+/* Robot Intelligence: lookup */
+.lv-concept-b.lv-page-robots .ri-lookup-box{max-width:none;margin:0;padding:clamp(16px,2vw,24px);background:#fff;color:var(--lv-ink);border:1px solid var(--lv-line);border-radius:8px;--text-light:var(--lv-muted);}
+.lv-concept-b.lv-page-robots .ri-input-group{padding:6px 6px 6px 16px;border-radius:6px;}
+.lv-concept-b.lv-page-robots .ri-input-group:focus-within{border-color:var(--lv-green);box-shadow:0 0 0 3px #126a3f2e;}
+.lv-concept-b.lv-page-robots .ri-lookup-input{min-width:0;min-height:44px;color:var(--lv-ink);}
+.lv-concept-b.lv-page-robots :is(.ri-lookup-input,.ri-search-input)::placeholder{color:#5d6b78;opacity:1;}
+.lv-concept-b.lv-page-robots :is(.ri-input-icon,.ri-search-icon,.ri-chip-btn i){color:var(--lv-green);}
+.lv-concept-b.lv-page-robots .ri-lookup-btn{border-radius:4px;}
+.lv-concept-b.lv-page-robots .ri-chip-list{gap:8px;margin-top:16px;}
+.lv-concept-b.lv-page-robots :is(.ri-chip-btn,.ri-pill){min-height:36px;border-color:#b9c5cd;}
+.lv-concept-b.lv-page-robots :is(.ri-chip-btn,.ri-pill:not(.active)):hover{background:#e5f3eb;border-color:var(--lv-green);color:var(--lv-green);transform:none;}
+.lv-concept-b.lv-page-robots .ri-lookup-results:not(:empty){margin-top:24px;}
+.lv-concept-b.lv-page-robots .ri-lookup-result-card{max-width:none;background:var(--lv-navy);border-radius:8px;box-shadow:none;--brand-green-bright:#37ee66;--brand-green-light:#37ee66;--accent-amber-bright:#37ee66;}
+
+/* Robot Intelligence: directory */
+.lv-concept-b.lv-page-robots .ri-directory-controls{gap:14px;margin-bottom:24px;}
+.lv-concept-b.lv-page-robots .ri-search-wrap{max-width:none;margin:0;border:0;}
+.lv-concept-b.lv-page-robots .ri-search-input{min-height:50px;border:1px solid #9ba9b5;border-radius:6px;box-shadow:none;text-overflow:ellipsis;}
+.lv-concept-b.lv-page-robots .ri-filter-pills{justify-content:flex-start;gap:8px;}
+.lv-concept-b.lv-page-robots .ri-catalog-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-bottom:28px;}
+.lv-concept-b.lv-page-robots .ri-catalog-card{--text-dark:var(--lv-ink);--text-light:var(--lv-muted);--brand-green:var(--lv-green);--brand-green-light:var(--lv-green);--brand-green-bright:var(--lv-green);background:#fff;color:var(--lv-ink);border:1px solid var(--lv-line);border-radius:8px;}
+.lv-concept-b.lv-page-robots .ri-catalog-card:hover{transform:none;border-color:var(--lv-green);box-shadow:0 8px 22px #0b18281f;}
+.lv-concept-b.lv-page-robots .ri-card-photo-box{height:210px;background:var(--lv-navy);border:0;}
+.lv-concept-b.lv-page-robots .ri-card-photo{max-width:100%;max-height:200px;}
+.lv-concept-b.lv-page-robots .ri-photo-placeholder{color:#6f8598;}
+.lv-concept-b.lv-page-robots .ri-card-content{padding:16px;}
+.lv-concept-b.lv-page-robots .ri-card-title{color:var(--lv-ink);font-size:1.08rem;overflow-wrap:anywhere;}
+.lv-concept-b.lv-page-robots :is(.ri-mini-tag,.ri-card-vendor){color:var(--lv-muted);}
+.lv-concept-b.lv-page-robots .ri-card-spec-row{padding:10px 12px;background:var(--lv-soft);color:var(--lv-ink);border-radius:6px;}
+.lv-concept-b.lv-page-robots .ri-card-spec-row i{color:var(--lv-green);}
+.lv-concept-b.lv-page-robots .ri-card-btn{min-height:42px;padding:.5rem;border:1px solid var(--lv-green);border-radius:4px;background:#fff;color:var(--lv-green);}
+.lv-concept-b.lv-page-robots .ri-catalog-card:hover .ri-card-btn{background:var(--lv-green);color:#fff;}
+.lv-concept-b.lv-page-robots .ri-catalog-pagination{margin:0;flex-wrap:wrap;}
+.lv-concept-b.lv-page-robots .ri-page-indicator{color:var(--lv-muted);}
+.lv-concept-b.lv-page-robots .ri-catalog-pagination .btn{padding:.65rem 1.1rem;}
+.lv-concept-b.lv-page-robots .ri-catalog-pagination .btn:disabled{opacity:.45;cursor:default;}
+
+/* Status labels: readable on white */
+.lv-concept-b.lv-page-robots :is(.ri-catalog-card,.ri-board) .ri-badge{background:#edf1f4;color:#43525f;}
+.lv-concept-b.lv-page-robots :is(.ri-catalog-card,.ri-board) .ri-badge.is-deployed{background:#dff3e7;color:#0f5c36;}
+.lv-concept-b.lv-page-robots :is(.ri-catalog-card,.ri-board) .ri-badge.is-pilot{background:#fdf0d2;color:#7a4b00;}
+
+/* Robot Intelligence: benchmark */
+.lv-concept-b.lv-page-robots .ri-board{--text-dark:var(--lv-ink);--text-light:var(--lv-muted);--brand-green:var(--lv-green);--brand-green-light:var(--lv-green);--brand-green-bright:#1f9d5b;max-width:none;background:#fff;color:var(--lv-ink);border:1px solid var(--lv-line);border-radius:8px;}
+.lv-concept-b.lv-page-robots .ri-board .ri-loading{color:var(--lv-muted);}
+.lv-concept-b.lv-page-robots .ri-row{grid-template-columns:44px minmax(0,1fr) 130px 260px;padding:12px 20px;border-color:#e5eaed;text-align:left;}
+.lv-concept-b.lv-page-robots .ri-row.ri-head .ri-robot{align-items:flex-start;}
+.lv-concept-b.lv-page-robots .ri-row.ri-head{background:var(--lv-navy);color:#dbe6ee;}
+.lv-concept-b.lv-page-robots .ri-row.ri-head :is(.ri-rank,.ri-robot,.ri-status,.ri-score){color:#dbe6ee;font-size:.75rem;}
+.lv-concept-b.lv-page-robots .ri-row:not(.ri-head) .ri-rank{color:var(--lv-green);}
+.lv-concept-b.lv-page-robots .ri-row:not(.ri-head) .ri-robot{flex-direction:row;align-items:center;gap:14px;text-align:left;}
+.lv-concept-b.lv-page-robots .ri-robot-info{display:flex;flex-direction:column;min-width:0;}
+.lv-concept-b.lv-page-robots :is(.ri-bench-thumb,.ri-bench-thumb-placeholder){flex:none;width:46px;height:46px;background:var(--lv-navy);}
+.lv-concept-b.lv-page-robots .ri-row:not(.ri-head) .ri-score{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:12px;}
+.lv-concept-b.lv-page-robots .ri-score-bar{background:#e3e9ec;}
+.lv-concept-b.lv-page-robots .ri-source{margin:14px 0 0;text-align:left;}
+.lv-concept-b.lv-page-robots .ri-brief-cta{margin-top:24px;text-align:left;}
+.lv-concept-b.lv-page-robots #brief .ri-brief-card{padding:18px;border-radius:8px;}
+.lv-concept-b.lv-page-robots #brief .ri-brief-grid{gap:18px;}
+
+/* Research: hero */
+.lv-concept-b.lv-page-research .research-hero{position:relative;display:flex;align-items:center;width:100%;max-width:none;min-height:clamp(360px,31vw,450px);margin:0;padding:48px max(24px,calc((100% - 1180px)/2));overflow:hidden;background:var(--lv-navy);}
+.lv-concept-b.lv-page-research .research-hero>div{position:relative;z-index:1;width:min(100%,560px);}
+.lv-concept-b.lv-page-research .research-hero .research-topic{color:#9be1b3;}
+.lv-concept-b.lv-page-research .research-hero h1{color:#fff;font-size:clamp(2.5rem,5vw,4.4rem);}
+.lv-concept-b.lv-page-research .research-hero h1 span{color:var(--lv-electric);}
+.lv-concept-b.lv-page-research .research-hero .research-lead{color:#dbe6ee;}
+.lv-concept-b.lv-page-research .research-hero .research-credit{margin:0;color:#c6d3df;}
+.lv-concept-b.lv-page-research .research-hero .research-credit a{color:#fff;}
+.lv-concept-b.lv-page-research .research-hero figure{position:absolute;inset:0 0 0 auto;width:56%;margin:0;}
+.lv-concept-b.lv-page-research .research-hero .lv-collection-hero img{width:100%;height:100%;border:0;border-radius:0;object-fit:cover;object-position:50% 22%;background:none;}
+.lv-concept-b.lv-page-research .research-hero figure::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0b1828 0%,#0b1828cc 20%,#0b182840 55%,transparent 100%),linear-gradient(0deg,#0b1828b3,transparent 28%);}
+.lv-concept-b.lv-page-research .research-hero figcaption{position:absolute;right:clamp(16px,4vw,56px);bottom:12px;z-index:1;margin:0;color:#e2eaf0;font-size:.75rem;}
+
+/* Research: library */
+.lv-concept-b.lv-page-research .research-wrap:not(.research-hero){width:min(1180px,calc(100% - 48px));max-width:none;}
+.lv-concept-b.lv-page-research .research-library{padding-block:clamp(40px,4.6vw,64px) clamp(28px,3vw,40px);}
+.lv-concept-b.lv-page-research .research-section-top{margin-bottom:20px;}
+.lv-concept-b.lv-page-research .research-grid{gap:22px;}
+.lv-concept-b.lv-page-research .research-card{gap:10px;padding:0 20px 20px;overflow:hidden;background:#fff;border:1px solid var(--lv-line);border-radius:8px;transition:border-color .2s,box-shadow .2s;}
+.lv-concept-b.lv-page-research .research-card:hover{border-color:var(--lv-green);box-shadow:0 8px 22px #0b18281f;}
+.lv-concept-b.lv-page-research .research-card figure{margin:0 -20px 6px;}
+.lv-concept-b.lv-page-research .research-card figure img{height:220px;object-fit:contain;background:#fff;border-radius:0;}
+.lv-concept-b.lv-page-research .research-card:first-child figure img{object-fit:cover;}
+.lv-concept-b.lv-page-research .research-card figcaption{padding:8px 20px;background:var(--lv-soft);border-block:1px solid var(--lv-line);}
+.lv-concept-b.lv-page-research .research-card h3{font-size:1.3rem;}
+.lv-concept-b.lv-page-research .research-card h3 a:hover{color:var(--lv-green);}
+.lv-concept-b.lv-page-research .research-policy{max-width:none;margin:24px 0 0;padding:14px 18px;background:var(--lv-soft);border-left:3px solid var(--lv-green);}
+
+/* Research: closing band */
+.lv-concept-b.lv-page-research .research-next{margin-bottom:24px;padding:clamp(24px,3vw,38px);background:var(--lv-navy);color:#dbe6ee;border:0;border-radius:8px;}
+.lv-concept-b.lv-page-research .research-next h2{color:#fff;}
+.lv-concept-b.lv-page-research .research-next .research-read{margin-top:8px;padding:.7rem 1.2rem;background:var(--lv-electric);color:var(--lv-navy);border-radius:4px;text-decoration:none;}
+.lv-concept-b.lv-page-research .lv-photo-credit-link{width:min(1180px,calc(100% - 48px));max-width:none;margin:0 auto 28px;padding:0;}
+
+@media(max-width:1080px){.lv-concept-b.lv-page-robots .ri-catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media(max-width:860px){
+ .lv-concept-b.lv-page-robots .ri-catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+ .lv-concept-b.lv-page-robots .ri-row{grid-template-columns:32px minmax(0,1fr) 110px;padding:14px 16px;gap:10px 12px;}
+ .lv-concept-b.lv-page-robots .ri-row .ri-score{grid-column:2/-1;}
+ .lv-concept-b.lv-page-robots .ri-row.ri-head .ri-score{display:none;}
+ .lv-concept-b.lv-page-robots .ri-hero,.lv-concept-b.lv-page-research .research-hero{display:block;min-height:0;}
+ .lv-concept-b.lv-page-research .research-hero{padding:0;}
+ .lv-concept-b.lv-page-robots .ri-hero-photo,.lv-concept-b.lv-page-research .research-hero figure{position:relative;inset:auto;width:100%;height:clamp(210px,48vw,360px);}
+ .lv-concept-b.lv-page-robots .ri-hero-photo::after,.lv-concept-b.lv-page-research .research-hero figure::after{background:linear-gradient(0deg,#0b1828 0%,#0b182859 34%,transparent 62%);}
+ .lv-concept-b.lv-page-robots .ri-hero .vv-hero-inner{width:auto;padding:18px 24px 34px;}
+ .lv-concept-b.lv-page-research .research-hero{display:flex;flex-direction:column-reverse;align-items:stretch;}
+ .lv-concept-b.lv-page-research .research-hero>div{width:auto;padding:18px 24px 34px;}
+ .lv-concept-b.lv-page-research .research-grid{grid-template-columns:1fr;}
+}
+@media(max-width:560px){
+ .lv-concept-b.lv-page-robots .vv-section .container,.lv-concept-b.lv-page-research .research-wrap:not(.research-hero),.lv-concept-b.lv-page-research .lv-photo-credit-link{width:calc(100% - 32px);}
+ .lv-concept-b.lv-page-robots .ri-hero .vv-hero-inner,.lv-concept-b.lv-page-research .research-hero>div{padding-inline:16px;}
+ .lv-concept-b.lv-page-robots .ri-hero .vv-hero-buttons{display:grid;}
+ .lv-concept-b.lv-page-robots .ri-input-group{align-items:stretch;padding:10px;}
+ .lv-concept-b.lv-page-robots .ri-input-icon{display:none;}
+ .lv-concept-b.lv-page-robots .ri-catalog-grid{grid-template-columns:1fr;}
+ .lv-concept-b.lv-page-robots .ri-catalog-pagination{gap:10px;}
+}
+@media(prefers-reduced-motion:reduce){.lv-concept-b.lv-page-robots .ri-catalog-card:hover .ri-card-photo{transform:none;}}
+
+/* Profile pop-up: keep the close button clear of the score. */
+.lv-concept-b.lv-page-robots .ri-modal-dialog .ri-result-header{padding-right:52px;}
