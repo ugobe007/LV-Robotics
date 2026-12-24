@@ -1,0 +1,8 @@
+/* THE PHOTO COLLECTION: in-page editorial figures. Heroes and carousel are styled elsewhere. */
+.research-collection-photo,.ri-collection-photo{margin:1.4rem auto;min-width:0}
+.research-collection-photo,.ri-collection-photo{max-width:820px}
+.research-collection-photo img,.ri-collection-photo img{display:block;width:100%;height:auto;border-radius:8px}
+.research-collection-photo figcaption,.ri-collection-photo figcaption{padding:6px 0;font-size:.8rem;line-height:1.4;color:#465b68}
+.lv-concept-b.lv-page-community .lv-editorial-photos.lv-collection-portraits .lv-photo-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1080px}
+@media(max-width:700px){.lv-concept-b.lv-page-community .lv-editorial-photos.lv-collection-portraits .lv-photo-grid{grid-template-columns:1fr}}
+.research-collection-photo figcaption a,.ri-collection-photo figcaption a{color:#146356;text-decoration:underline}

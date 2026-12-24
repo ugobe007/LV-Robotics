@@ -91,7 +91,7 @@ test('editorial photo library and compact CSS are present on the public pages',(
  const community=fs.readFileSync(path.join(root,'community.html'),'utf8');
  const gallery=community.match(/<section class="lv-editorial-photos"[^>]*>[\s\S]*?<\/section>/)[0];
  const urls=[...gallery.matchAll(/<img src="([^"]+)"/g)].map(m=>m[1]);
- assert.equal(urls.length,6);assert.equal(new Set(urls).size,6);
+ assert.equal(urls.length,8);assert.equal(new Set(urls).size,8);
  for(const p of ["images/editorial/unitree-g1.jpg","images/editorial/spot.jpg","images/editorial/first-robot.jpg","images/editorial/surgical-xi.jpg","images/editorial/atlas.jpg","images/editorial/perseverance.jpg","images/editorial/factory-palletizing.jpg","images/editorial/first-arena.jpg","images/editorial/mobile-manipulator.jpg","images/editorial/cobot.png"]) assert.ok(fs.statSync(path.join(root,p)).size>1000,p);
  assert.match(gallery,/not LV Robotics event photographs or member posts/);
 });
