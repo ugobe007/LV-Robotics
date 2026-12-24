@@ -34,6 +34,8 @@ on:
       - 'supabase/member-enrollment-activation.sql'
       - 'supabase/open-enrollment-activation.sql'
       - 'tests/member-center.test.cjs'
+      - 'tests/password-recovery.test.js'
+      - 'tests/member-review.test.cjs'
       - 'css/concept-b.css'
       - 'css/home-live.css'
       - 'js/home-live.js'
@@ -83,7 +85,7 @@ jobs:
           node --check js/membership.js
           node --check js/member-account.js
           node --check js/home-directory.js
-          node --test tests/member-center.test.cjs
+          node --test tests/member-center.test.cjs tests/password-recovery.test.js tests/member-review.test.cjs
           node --check js/home-live.js
           node --test tests/home-live.test.cjs
           python3 tests/test_news.py
