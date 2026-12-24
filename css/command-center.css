@@ -1,0 +1,462 @@
+/* LV ROBOTICS — THE EDITORIAL DESIGN SYSTEM */
+
+:root {
+    --cc-navy: #0d1927;
+    --cc-green: #165c47;
+    --cc-mint: #e7f2ed;
+    --cc-white: #ffffff;
+    --cc-ink: #20343a;
+    --cc-muted: #475569;
+    --cc-canvas: #e8edeb;
+    --cc-line: #d5e1dc;
+    --cc-gold: #fae6aa;
+
+    --admin-primary: var(--cc-green);
+    --admin-secondary: var(--cc-navy);
+    --admin-bg: var(--cc-canvas);
+    --admin-card: var(--cc-white);
+    --admin-border: var(--cc-line);
+    --admin-success: #165c47;
+    --admin-danger: #a12626;
+    --admin-warning: #805600;
+}
+
+body {
+    background: var(--cc-canvas) !important;
+    color: var(--cc-ink) !important;
+    font-family: Arial, Helvetica, sans-serif !important;
+    line-height: 1.55;
+}
+
+#adminWorkspace[hidden],
+#adminAccessStatus[hidden] {
+    display: none !important;
+}
+
+/* Shared editorial masthead */
+
+.cc-masthead {
+    background: var(--cc-navy);
+    color: white;
+    padding: 32px 40px;
+}
+
+.cc-eyebrow {
+    color: var(--cc-green);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+    margin-bottom: 10px;
+}
+
+.cc-masthead .cc-eyebrow {
+    color: #a1e6b9;
+}
+
+.cc-masthead h1 {
+    color: white !important;
+    font-size: clamp(28px, 3vw, 40px);
+    line-height: 1.15;
+    margin: 0 0 10px;
+}
+
+.cc-masthead p {
+    color: #dce7e4 !important;
+    font-size: 15px;
+}
+
+/* Administrator entrance */
+
+#adminAccessStatus.cc-access {
+    max-width: 520px;
+    width: calc(100% - 32px);
+    margin: 64px auto;
+    padding: 0;
+}
+
+.cc-access-card {
+    background: white;
+    border: 1px solid var(--cc-line);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 12px 36px rgba(13,25,39,.08);
+}
+
+.cc-access-body {
+    padding: 36px 40px;
+    color: var(--cc-ink);
+}
+
+.cc-security-mark {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    background: var(--cc-mint);
+    color: var(--cc-green);
+    border-radius: 50%;
+    font-size: 22px;
+    margin-bottom: 20px;
+}
+
+.cc-access-body h2 {
+    color: var(--cc-navy);
+    font-size: 28px;
+    margin-bottom: 12px;
+}
+
+.cc-access-body p {
+    color: var(--cc-ink);
+    margin-bottom: 16px;
+}
+
+#adminAccessMessage {
+    background: var(--cc-mint);
+    padding: 12px 16px;
+    border-radius: 4px;
+    font-size: 13px;
+}
+
+.cc-access-body .cc-primary {
+    display: block;
+    width: 100%;
+    text-align: center;
+}
+
+.cc-recovery {
+    display: block;
+    text-align: center;
+    margin: 18px 0 24px;
+    color: var(--cc-green) !important;
+    text-decoration: underline;
+}
+
+.cc-access-footer {
+    text-align: center;
+    border-top: 1px solid var(--cc-line);
+    padding-top: 20px;
+    font-size: 13px;
+}
+
+.cc-access-footer a {
+    color: var(--cc-green) !important;
+}
+
+.cc-footer {
+    color: var(--cc-muted);
+    text-align: center;
+    font-size: 12px;
+    margin: 24px 0;
+}
+
+/* Command Center layout */
+
+#adminWorkspace:not([hidden]) {
+    display: grid !important;
+    grid-template-columns: 240px minmax(0,1fr);
+    grid-template-rows: auto minmax(0,1fr);
+    min-height: 100vh;
+    height: auto;
+    overflow: visible;
+}
+
+.cc-workspace-masthead {
+    grid-column: 1 / -1;
+}
+
+#adminWorkspace .admin-sidebar {
+    width: auto;
+    background: white !important;
+    color: var(--cc-ink);
+    border-right: 1px solid var(--cc-line);
+    padding: 20px 12px;
+    overflow: visible;
+}
+
+.admin-logo {
+    color: var(--cc-navy) !important;
+    font-size: 17px;
+    border-color: var(--cc-line);
+}
+
+.admin-nav button.nav-btn {
+    background: transparent;
+    color: var(--cc-ink) !important;
+    border-radius: 4px;
+    padding: 12px 14px;
+    font-size: 14px;
+}
+
+.admin-nav button.nav-btn.active,
+.admin-nav button.nav-btn:hover {
+    background: var(--cc-mint) !important;
+    color: var(--cc-green) !important;
+    font-weight: 700;
+}
+
+#adminWorkspace .admin-main {
+    min-width: 0;
+    overflow: visible;
+    background: var(--cc-canvas);
+}
+
+#adminWorkspace .admin-header {
+    background: white;
+    border-bottom: 1px solid var(--cc-line);
+    padding: 18px 32px;
+    color: var(--cc-navy);
+}
+
+.admin-header a,
+.admin-header .admin-user-info div {
+    color: var(--cc-green) !important;
+}
+
+#sectionTitle {
+    color: var(--cc-navy);
+    font-size: 24px;
+}
+
+#adminWorkspace .admin-content {
+    display: block;
+    overflow: visible;
+    padding: 28px 32px;
+    min-width: 0;
+    background: var(--cc-canvas);
+}
+
+#adminWorkspace .admin-section {
+    display: none !important;
+    color: var(--cc-ink);
+}
+
+#adminWorkspace .admin-section.active {
+    display: block !important;
+    animation: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+#dashboard {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.cc-overview {
+    margin-bottom: 24px;
+}
+
+.cc-overview h2 {
+    font-size: 30px;
+    color: var(--cc-navy);
+    line-height: 1.2;
+    margin-bottom: 8px;
+}
+
+.cc-overview p {
+    color: var(--cc-muted);
+}
+
+#dashboard .cc-metrics {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+#dashboard .stat-card {
+    background: white;
+    border: 1px solid var(--cc-line);
+    border-radius: 5px;
+    padding: 24px;
+    box-shadow: none;
+    transform: none;
+}
+
+#dashboard .stat-label {
+    color: var(--cc-green);
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+#dashboard .stat-value {
+    color: var(--cc-navy);
+    font-size: 38px;
+    font-weight: 700;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+}
+
+.cc-panel,
+.cc-editorial {
+    background: white;
+    border: 1px solid var(--cc-line);
+    border-radius: 5px;
+    padding: 26px;
+    margin-bottom: 20px;
+}
+
+.cc-editorial {
+    background: var(--cc-mint);
+}
+
+.cc-panel h3,
+.cc-editorial h2 {
+    color: var(--cc-navy);
+    margin-bottom: 12px;
+}
+
+.cc-editorial h2 {
+    font-size: 27px;
+}
+
+.cc-panel p,
+.cc-editorial p {
+    color: var(--cc-ink);
+    margin-bottom: 18px;
+}
+
+.cc-review-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--cc-line);
+}
+
+.cc-panel .cc-note {
+    color: var(--cc-muted);
+    font-size: 12px;
+    margin: 16px 0;
+}
+
+.cc-actions,
+.cc-refresh {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.cc-refresh {
+    justify-content: space-between;
+}
+
+.cc-primary,
+.cc-secondary {
+    display: inline-block;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 12px 18px;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.cc-primary {
+    background: var(--cc-green);
+    color: white !important;
+    border: 1px solid var(--cc-green);
+}
+
+.cc-secondary {
+    background: white;
+    color: var(--cc-green) !important;
+    border: 1px solid var(--cc-green);
+}
+
+.cc-primary:hover {
+    background: #104735;
+}
+
+.cc-secondary:hover {
+    background: var(--cc-mint);
+}
+
+#ccStatus {
+    color: var(--cc-muted);
+    font-size: 13px;
+}
+
+/* Shared controls and content */
+
+.admin-section .section-header h2,
+.admin-section h3 {
+    color: var(--cc-navy);
+}
+
+.admin-table td {
+    color: var(--cc-ink);
+}
+
+.admin-section [style*="#a8e6a1"] {
+    color: var(--cc-green) !important;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid var(--cc-green);
+    outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+    #adminWorkspace:not([hidden]) {
+        grid-template-columns: minmax(0,1fr);
+    }
+
+    #adminWorkspace .admin-sidebar {
+        border-right: 0;
+        border-bottom: 1px solid var(--cc-line);
+    }
+
+    .admin-nav {
+        display: grid;
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+    #adminWorkspace .admin-content {
+        padding: 20px 16px;
+    }
+
+    #adminWorkspace .admin-header {
+        padding: 16px;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .cc-masthead,
+    .cc-access-body {
+        padding: 26px;
+    }
+}
+
+@media (max-width: 420px) {
+    #dashboard .cc-metrics {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Final editorial spacing */
+#adminWorkspace .admin-content {
+    padding-top: 28px;
+}
+
+#dashboard.admin-section.active {
+    margin-top: 0;
+    padding-top: 0;
+    align-self: start;
+}
+
+.cc-overview {
+    padding-top: 0;
+    margin-top: 0;
+}
+
+.cc-security-mark svg {
+    display: block;
+    flex-shrink: 0;
+}

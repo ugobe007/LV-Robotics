@@ -559,14 +559,61 @@
             }
         }
     </style>
+<link rel="stylesheet" href="css/command-center.css?v=3">
+<link rel="stylesheet" href="css/community-directory.css?v=1">
 </head>
 <body>
-    <section id="adminAccessStatus" role="status" aria-live="polite" style="padding:2rem;max-width:42rem;margin:2rem auto;">
-        <h1>Administrator access</h1>
-        <p id="adminAccessMessage">Verifying administrator access…</p>
-        <p><a href="members.html#account" style="color:var(--admin-primary);">Sign in or reset your password in Member Center</a></p>
-    </section>
+    
+<section id="adminAccessStatus"
+         class="cc-access"
+         role="status" aria-live="polite">
+    <div class="cc-access-card">
+        <div class="cc-masthead">
+            <div class="cc-eyebrow">LV ROBOTICS · LAS VEGAS</div>
+            <h1>The Command Center</h1>
+            <p>Secure administrator access</p>
+        </div>
+        <div class="cc-access-body">
+            <div class="cc-security-mark" aria-hidden="true">
+                <svg width="24" height="24"
+    viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+    <path d="m9 12 2 2 4-4"/>
+</svg>
+            </div>
+            <h2>Welcome back.</h2>
+            <p>Sign in with your authorized administrator
+               account to manage the LV Robotics community.</p>
+            <p id="adminAccessMessage">
+                Verifying administrator access…
+            </p>
+            <a class="cc-primary" href="members.html#account">
+                Sign in to Member Center
+            </a>
+            <a class="cc-recovery" href="members.html#account">
+                Forgot your password?
+            </a>
+            <div class="cc-access-footer">
+                <p>Restricted to verified administrators.</p>
+                <a href="index.html">Return to LV Robotics</a>
+            </div>
+        </div>
+    </div>
+    <p class="cc-footer">
+        LV Robotics · Community, Research &amp; Physical AI
+    </p>
+</section>
+
     <div class="admin-container" id="adminWorkspace" hidden style="display:none">
+<div class="cc-masthead cc-workspace-masthead">
+    <div class="cc-eyebrow">LV ROBOTICS · LAS VEGAS</div>
+    <h1>The Command Center</h1>
+    <p>Community / Events / Editorial / Operations</p>
+</div>
+
         <!-- Sidebar -->
         <aside class="admin-sidebar">
             <div class="admin-logo">
@@ -580,7 +627,8 @@
                 <li><button class="nav-btn" data-section="gallery"><i class="fas fa-images"></i> Gallery Curation</button></li>
                 <li><button class="nav-btn" data-section="moderator"><i class="fas fa-user-shield"></i> My Profile</button></li>
                 <li><button class="nav-btn" data-section="editorial"><i class="fas fa-newspaper"></i> Editorial Desk</button></li>
-                <li><button class="nav-btn" data-section="community-bridge"><i class="fas fa-users"></i> Community Bridge</button></li>
+                <li><button class="nav-btn" data-section="community-directory"><i class="fas fa-address-book"></i> Community Directory</button></li>
+<li><button class="nav-btn" data-section="community-bridge"><i class="fas fa-users"></i> Community Bridge</button></li>
                 <li><button class="nav-btn" data-section="settings"><i class="fas fa-cog"></i> Settings</button></li>
                 <li style="margin-top: 2rem; border-top: 2px solid var(--admin-border); padding-top: 1rem;">
                     <button class="nav-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
@@ -614,36 +662,102 @@
             <!-- Content -->
             <div class="admin-content">
                 <!-- Dashboard Section -->
-                <section class="admin-section active" id="dashboard">
-                    <div class="section-header">
-                        <h2>Dashboard Overview</h2>
-                    </div>
+                
+<section class="admin-section active" id="dashboard">
+    <div class="cc-overview">
+        <div class="cc-eyebrow">OPERATIONS OVERVIEW</div>
+        <h2>Community at a glance</h2>
+        <p>Manage your community, events and communications.</p>
+    </div>
 
-                    <div class="stats-grid">
-                        <div class="stat-card">
-                            <div class="stat-label">Total Users</div>
-                            <div class="stat-value" id="statUsers">0</div>
-                            <div class="stat-icon"><i class="fas fa-users"></i></div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-label">Total Posts</div>
-                            <div class="stat-value" id="statPosts">0</div>
-                            <div class="stat-icon"><i class="fas fa-images"></i></div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-label">Total Events</div>
-                            <div class="stat-value" id="statEvents">0</div>
-                            <div class="stat-icon"><i class="fas fa-calendar"></i></div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-label">Pending Moderation</div>
-                            <div class="stat-value" id="statModerations">0</div>
-                            <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
-                        </div>
-                    </div>
+    <div class="stats-grid cc-metrics">
 
-                    <div id="dashboardAlerts"></div>
-                </section>
+        <article class="stat-card">
+            <div class="stat-label">Website profiles</div>
+            <div class="stat-value"
+                 data-cc-metric="profiles">—</div>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-label">Approved members</div>
+            <div class="stat-value"
+                 data-cc-metric="approved">—</div>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-label">Website events</div>
+            <div class="stat-value"
+                 data-cc-metric="events">—</div>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-label">Website posts</div>
+            <div class="stat-value"
+                 data-cc-metric="posts">—</div>
+        </article>
+
+    </div>
+
+    <article class="cc-panel">
+        <h3>Community review</h3>
+        <div class="cc-review-row">
+            <span>Declined memberships</span>
+            <strong data-cc-metric="declined">—</strong>
+        </div>
+        <div class="cc-review-row">
+            <span>Newsletter totals</span>
+            <strong>Unverified</strong>
+        </div>
+        <span data-cc-metric="optIns" hidden>—</span>
+        <p class="cc-note">
+            Website counts reflect records visible to the
+            authorized account. Community-wide newsletter
+            totals require separate verification.
+        </p>
+        <div class="cc-actions">
+            <button type="button" class="cc-primary"
+                    data-cc-section="users">
+                Review membership
+            </button>
+            <button type="button" class="cc-secondary"
+                    data-cc-section="community-bridge">
+                Community Bridge
+            </button>
+        </div>
+    </article>
+
+    <article class="cc-editorial">
+        <div class="cc-eyebrow">EDITORIAL DESK</div>
+        <h2>The Weekly Brief</h2>
+        <p>Review robotics news, research and the next
+           newsletter edition.</p>
+        <button type="button" class="cc-primary"
+                data-cc-section="editorial">
+            Open Editorial Desk
+        </button>
+    </article>
+
+    <article class="cc-panel">
+        <div class="cc-eyebrow">COMMUNITY EVENTS</div>
+        <h3>Events &amp; Meetup</h3>
+        <p>Manage upcoming events and community programs.</p>
+        <button type="button" class="cc-secondary"
+                data-cc-section="events">
+            Manage events
+        </button>
+    </article>
+
+    <div class="cc-refresh">
+        <p id="ccStatus" role="status"
+           aria-live="polite"></p>
+        <button type="button" id="ccRefresh"
+                class="cc-secondary">
+            Refresh metrics
+        </button>
+    </div>
+    <div id="dashboardAlerts"></div>
+</section>
+
 
                 <!-- Analytics Section -->
                 <section class="admin-section" id="analytics">
@@ -1141,6 +1255,8 @@
         }
 
         function closeAdminAccess(message) {
+    window.LVCommunityDirectoryUI?.clear();
+        clearCommandCenter();
             currentUser = null;
             isAdmin = false;
             isSuperAdmin = false;
@@ -1202,6 +1318,17 @@
 
         // Setup event listeners
         function setupEventListeners() {
+        document.getElementById('ccRefresh')
+            .addEventListener('click', loadDashboard);
+
+        document.querySelectorAll('[data-cc-section]')
+            .forEach(button => {
+                button.addEventListener('click', () => {
+                    if (isSuperAdmin && currentUser)
+                        switchSection(button.dataset.ccSection);
+                });
+            });
+
             // Navigation
             document.querySelectorAll('.nav-btn').forEach(btn => {
                 btn.addEventListener('click', (e) => {
@@ -1242,6 +1369,16 @@
 
         // Switch section
         function switchSection(sectionId) {
+        window.LVCommunityDirectoryUI?.clear();
+
+        if (!document.getElementById('community-directory')) {
+            const directory = document.createElement('section');
+            directory.id = 'community-directory';
+            directory.className = 'admin-section';
+            document.getElementById('dashboard')
+                .parentElement.append(directory);
+        }
+
             // Hide all sections
             document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
             
@@ -1264,6 +1401,7 @@
                 gallery: 'Community Highlights',
                 moderator: 'Moderator Profile',
                 editorial: 'Editorial Desk',
+                'community-directory': 'Community Directory',
                 'community-bridge': 'Community Bridge',
                 settings: 'Site Settings'
             };
@@ -1272,6 +1410,23 @@
 
             // Load section data
             switch (sectionId) {
+                case 'community-directory':
+        window.LVCommunityDirectoryUI?.mount(
+            sbClient,
+            async () => {
+                const owner = currentUser?.id;
+                if (!owner || !isSuperAdmin) return false;
+                const verified = await resolveAdminUser(sbClient);
+                return isSuperAdmin &&
+                    currentUser?.id === owner &&
+                    verified?.id === owner;
+            }
+        );
+        break;
+
+    case 'dashboard':
+                    loadDashboard();
+                    break;
                 case 'users':
                     loadUsers();
                     break;
@@ -1297,21 +1452,66 @@
         }
 
         // Load Dashboard
+
+        let dashboardRevision = 0;
+
+        function clearCommandCenter() {
+            dashboardRevision++;
+            document.querySelectorAll('[data-cc-metric]')
+                .forEach(n => n.textContent = '—');
+            document.getElementById('ccStatus')
+                .textContent = '';
+        }
+
         async function loadDashboard() {
+            clearCommandCenter();
+
+            if (!isSuperAdmin || !currentUser) return;
+
+            const revision = dashboardRevision;
+            const owner = currentUser.id;
+            const status = document.getElementById('ccStatus');
+
+            const current = () =>
+                revision === dashboardRevision &&
+                isSuperAdmin &&
+                currentUser?.id === owner;
+
+            status.textContent = 'Checking operational metrics…';
+
             try {
-                // Get stats
-                const [postsRes] = await Promise.all([
-                    sbClient.from('posts').select('count', { count: 'exact' })
-                ]);
+                if (!window.LVCommandCenter)
+                    throw Error('dashboard_unavailable');
 
-                // Update stats
-                document.getElementById('statUsers').textContent = '-';
-                document.getElementById('statPosts').textContent = postsRes.count || '0';
-                document.getElementById('statEvents').textContent = '-';
-                document.getElementById('statModerations').textContent = '-';
+                const data = await window.LVCommandCenter.snapshot(
+                    sbClient,
+                    async () => {
+                        if (!current()) return false;
+                        const user = await resolveAdminUser(sbClient);
+                        return current() && user?.id === owner;
+                    }
+                );
 
-            } catch (err) {
-                console.error('Error loading dashboard:', err);
+                if (!current()) return;
+
+                document.querySelectorAll('[data-cc-metric]')
+                    .forEach(n => {
+                        const value = data[n.dataset.ccMetric];
+                        n.textContent = value == null
+                            ? '—'
+                            : value.toLocaleString();
+                    });
+
+                status.textContent =
+                    Object.values(data).some(v => v == null)
+                    ? 'Some metrics are unavailable.'
+                    : 'Visible-record counts refreshed.';
+            } catch {
+                if (current()) {
+                    clearCommandCenter();
+                    status.textContent =
+                        'Dashboard unavailable. Verify access.';
+                }
             }
         }
 
@@ -2094,6 +2294,9 @@
     </script>
     
     <!-- Event Management Functions -->
+    <script src="js/command-center.js?v=1" defer></script>
+<script src="js/community-directory.js?v=1" defer></script>
+<script src="js/community-directory-ui.js?v=1" defer></script>
     <script src="js/member-account.js?v=7" defer></script>
     <script src="js/admin-events.js?v=12" defer></script>
     <script src="js/editor-in-chief.js?v=1" defer></script>
