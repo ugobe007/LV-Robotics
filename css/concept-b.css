@@ -289,3 +289,16 @@ body.lv-concept-b {
 .lv-concept-b .lv-inquiry [data-inquiry-status]:not(:empty){margin-top:.75rem;}
 .lv-concept-b .lv-inquiry :is(input,textarea,select){box-sizing:border-box;min-width:0;max-width:100%;}
 .lv-concept-b .lv-inquiry .btn{white-space:normal;max-width:100%;box-sizing:border-box;}
+
+/* Shared narrow-screen header: reserve tracks for the original brand, Join and Menu. */
+@media(max-width:400px){
+ .lv-concept-b .lv-public-header .lv-public-nav{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;padding:9px 10px;box-sizing:border-box;width:100%;}
+ .lv-concept-b .lv-public-header .lv-public-brand{min-width:0;margin:0;gap:5px;}
+ .lv-concept-b .lv-public-header .lv-public-brand span{font-size:14px;white-space:nowrap;}
+ .lv-concept-b .lv-public-header .lv-public-brand img{width:28px;height:28px;}
+ .lv-concept-b .lv-public-header .lv-join{font-size:14px;padding:8px;}
+ .lv-concept-b .lv-public-header .lv-mobile-menu{min-width:0;margin:0;padding:0;}
+ .lv-concept-b .lv-public-header .lv-mobile-menu summary{font-size:14px;padding:8px;list-style:none;white-space:nowrap;}
+ .lv-concept-b .lv-public-header .lv-mobile-menu summary::-webkit-details-marker{display:none;}
+ .lv-concept-b .lv-public-header .lv-mobile-menu nav{box-sizing:border-box;max-width:calc(100vw - 20px);}
+}

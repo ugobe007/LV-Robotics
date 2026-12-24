@@ -189,6 +189,19 @@ jobs:
                   page.route("https://**/*", lambda route: route.abort())
                   page.goto("http://127.0.0.1:8080/members.html")
                   expect(page.locator("#mc-title")).to_have_text("Your robotics community.")
+                  if width<=400:
+                      header=page.locator(".lv-public-header")
+                      for selector in (".lv-public-brand",".lv-join",".lv-mobile-menu summary"):
+                          control=header.locator(selector)
+                          expect(control).to_be_visible()
+                          bounds=control.bounding_box()
+                          assert bounds["x"]>=0 and bounds["x"]+bounds["width"]<=width+1,(width,selector,bounds)
+                      header.locator(".lv-mobile-menu summary").click()
+                      menu=header.locator(".lv-mobile-menu nav")
+                      expect(menu).to_be_visible()
+                      bounds=menu.bounding_box()
+                      assert bounds["x"]>=-1 and bounds["x"]+bounds["width"]<=width+1,(width,bounds)
+                      header.locator(".lv-mobile-menu summary").click()
                   expect(page.get_by_role("link",name="Prepare an email request")).to_have_attribute("href",__import__('re').compile("^mailto:info@lvrobotics.org"))
                   assert page.locator("main").bounding_box()["width"] <= width
                   assert page.locator(".mc-ces").bounding_box()["x"] >= 0
