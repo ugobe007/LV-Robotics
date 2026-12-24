@@ -100,6 +100,19 @@
     const decisions=new Map(review.data.map(row=>[row.user_id,row.decision]));
     return result.data.map(row=>({...row,decision:decisions.get(row.user_id)||"pending"}));
   }
+  async function listApplicationsPage(client,offset=0) {
+    if(!Number.isSafeInteger(offset)||offset<0||offset%50!==0)throw Error("invalid_page");
+    await requireAdmin(client);
+    const result=await client.from("members").select("user_id,first_name,last_name,email,created_at").order("created_at",{ascending:false}).order("user_id",{ascending:true}).range(offset,offset+50);
+    if(result.error||!Array.isArray(result.data)||result.data.length>51||result.data.some(row=>typeof row.user_id!=="string"||!row.user_id)||new Set(result.data.map(row=>row.user_id)).size!==result.data.length)throw Error("applications_unavailable");
+    const page=result.data.slice(0,50);
+    if(!page.length)return {rows:[],hasNext:false};
+    const ids=page.map(row=>row.user_id);
+    const review=await client.from("member_approvals").select("user_id,decision,decision_source,reviewed_at").in("user_id",ids).limit(50);
+    if(review.error||!Array.isArray(review.data)||review.data.length>ids.length||new Set(review.data.map(row=>row.user_id)).size!==review.data.length||review.data.some(row=>!ids.includes(row.user_id)||!["approved","declined"].includes(row.decision)||!["automatic","administrator"].includes(row.decision_source)))throw Error("reviews_unavailable");
+    const decisions=new Map(review.data.map(row=>[row.user_id,row]));
+    return {rows:page.map(row=>({...row,decision:decisions.get(row.user_id)?.decision||"pending",source:decisions.get(row.user_id)?.decision_source||null,reviewedAt:decisions.get(row.user_id)?.reviewed_at||null})),hasNext:result.data.length===51};
+  }
   async function reviewApplication(client,userId,decision) {
     if(!["approved","declined"].includes(decision)||typeof userId!=="string"||!userId)throw Error("invalid_decision");
     const user=await requireAdmin(client);
@@ -135,6 +148,7 @@
     const status=doc.getElementById("mc-account-status");
     const detail=doc.getElementById("mc-account-detail");
     const logout=doc.getElementById("mc-sign-out");
+    const adminLink=doc.getElementById("mc-admin-link");
     const email=doc.getElementById("mc-email");
     const password=doc.getElementById("mc-password");
     const fieldset=form.querySelector("fieldset");
@@ -171,7 +185,7 @@
     const subscribeButton=doc.getElementById("mc-subscribe"), unsubscribeButton=doc.getElementById("mc-unsubscribe");
     let newsletterUser=null;
     function clearNewsletter(message="Sign in with a verified email to manage your subscription.") {
-      newsletterUser=null;newsletterControls.hidden=true;subscribeButton.disabled=true;unsubscribeButton.disabled=true;newsletterStatus.textContent=message;
+      newsletterUser=null;newsletterControls.hidden=true;subscribeButton.textContent="Subscribe to weekly emails";subscribeButton.disabled=true;unsubscribeButton.disabled=true;newsletterStatus.textContent=message;
     }
     async function loadNewsletter(id) {
       clearNewsletter("Checking newsletter preference…");
@@ -179,7 +193,7 @@
         const pref=await newsletterPreference(client);
         if(id!==revision||busy)return;
         newsletterUser=pref.userId;newsletterControls.hidden=false;
-        subscribeButton.disabled=pref.subscribed;unsubscribeButton.disabled=!pref.subscribed;
+        subscribeButton.textContent=pref.subscribed?"Subscribed":"Subscribe to weekly emails";subscribeButton.disabled=pref.subscribed;unsubscribeButton.disabled=!pref.subscribed;
         newsletterStatus.textContent=pref.subscribed?"Subscribed on LV Robotics. Delivery is subject to your email provider unsubscribe preferences.":"Not subscribed.";
       } catch {if(id===revision&&!busy)clearNewsletter("Newsletter preferences are not available yet. Please try again later.");}
     }
@@ -194,6 +208,7 @@
     });
     const render = (result,message) => {
       if(recovery)return;
+      adminLink.hidden=!result.isAdmin||busy;
       clearNewsletter();detail.textContent="";dashboard.hidden=true;memberName.textContent="";memberSince.textContent="";profileEdit.reset();profileFields.disabled=true;
       enrollment.hidden=true;enrollFields.disabled=true;reviewPanel.hidden=true;reviewList.replaceChildren();reviewStatus.textContent="";
       const signedOut=result.state==="signed_out";
@@ -237,6 +252,7 @@
       if(result.isAdmin&&!busy&&open){reviewPanel.hidden=false;void loadReviews(revision);}
     };
     function clearPrivate() {
+      adminLink.hidden=true;
       clearNewsletter();detail.textContent="";dashboard.hidden=true;memberName.textContent="";memberSince.textContent="";profileEdit.reset();profileFields.disabled=true;enrollment.hidden=true;enrollFields.disabled=true;reviewPanel.hidden=true;reviewList.replaceChildren();
     }
     async function loadReviews(id) {
@@ -387,7 +403,8 @@
     });
     refresh();
   }
-  if(typeof module==="object"&&module.exports)module.exports={inspectAccount,passwordSignIn,submitEnrollment,requireAdmin,listApplications,reviewApplication,enrollmentReady,registerAccount,updateOwnProfile,newsletterPreference,saveNewsletter,requestPasswordReset,completePasswordReset};
+  if(typeof module==="object"&&module.exports)module.exports={inspectAccount,passwordSignIn,submitEnrollment,requireAdmin,listApplications,reviewApplication,enrollmentReady,registerAccount,updateOwnProfile,newsletterPreference,saveNewsletter,listApplicationsPage,requestPasswordReset,completePasswordReset};
+  if(root.document)root.LVMemberReview=Object.freeze({listApplicationsPage,reviewApplication});
   if(root.document)root.document.addEventListener("DOMContentLoaded",()=>mount(root.document,root.supabase));
 })(typeof window==="undefined"?globalThis:window);
 
