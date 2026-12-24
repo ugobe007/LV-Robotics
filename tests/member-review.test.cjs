@@ -32,6 +32,6 @@ test("admin review uses ledger and member center displays subscribed state",()=>
  assert.match(admin,/data-section="users"[^>]*>[^\n]*Membership Review/);
  assert.match(admin,/window\.LVMemberReview\.listApplicationsPage/);
  assert.doesNotMatch(admin,/onclick="removeMember|id="addUserBtn"/);
- assert.match(member,/id="mc-admin-link"[^>]*href="admin.html#users"/);
+ assert.match(member,/id="mc-admin-link"[^>]*href="admin\.html"[^>]*hidden/);
  assert.match(script,/subscribeButton\.textContent=pref\.subscribed\?"Subscribed"/);
 });
