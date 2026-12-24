@@ -188,7 +188,7 @@ jobs:
                   page = browser.new_page(viewport={"width":width,"height":900}, reduced_motion="reduce")
                   page.route("https://**/*", lambda route: route.abort())
                   page.goto("http://127.0.0.1:8080/members.html")
-                  expect(page.get_by_role("heading",name="Member Center")).to_be_visible()
+                  expect(page.locator("#mc-title")).to_have_text("Your robotics community.")
                   expect(page.get_by_role("link",name="Prepare an email request")).to_have_attribute("href",__import__('re').compile("^mailto:info@lvrobotics.org"))
                   assert page.locator("main").bounding_box()["width"] <= width
                   assert page.locator(".mc-ces").bounding_box()["x"] >= 0
