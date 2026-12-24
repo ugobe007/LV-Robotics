@@ -3,10 +3,10 @@
  'use strict';
  const photos = [
    {src:'images/hero/robot-vegas.jpg',alt:'Robot against the illuminated Las Vegas Strip',caption:'Robotics in Las Vegas',position:'85% 25%',fit:'cover'},
-   {src:'images/community-collection/humanoid-demo.webp',alt:'Two people examining a humanoid robot with exposed components',caption:'Getting hands-on with humanoid robotics.',position:'center 30%',fit:'cover'},
-   {src:'images/hero/gxo-apollo-hero.png',alt:'A humanoid robot carrying a cardboard box in a warehouse',caption:'Robots at work: warehouse automation.',position:'center'},
-   {src:'images/hero/unitree-running.jpg',alt:'Two humanoid robots running across an outdoor crosswalk',caption:'Humanoid robots in motion.',position:'center'},
-   {src:'images/editorial/valkyrie.jpg',alt:'NASA Valkyrie humanoid robot in a dark blue studio',caption:'NASA Valkyrie · NASA / Stafford, Blair, Geeseman, 2013',position:'center 25%',fit:'cover'}
+   {src:'images/photo-collection/ubtech-fleet.webp',alt:'Rows of UBTECH humanoid robots standing in formation in an industrial hall',caption:'UBTECH humanoid robots in formation.',position:'62% center',fit:'cover'},
+   {src:'images/photo-collection/optimus-workstation.webp',alt:'Tesla Optimus humanoid robot holding a red parts tray in a workshop',caption:'Tesla Optimus at a workstation.',position:'45% 12%',fit:'cover'},
+   {src:'images/photo-collection/a07-kitchen.webp',alt:'White humanoid robot marked A07 packing a blue lunch bag at a kitchen counter',caption:'A humanoid robot packs a lunch bag.',position:'60% 0%',fit:'cover'},
+   {src:'images/photo-collection/engineai-ces.webp',alt:'A man and an EngineAI humanoid robot trading boxing poses at a CES booth',caption:'EngineAI at CES.',position:'50% 25%',fit:'cover'}
  ];
  const hosts={
   'The Robot Report':['therobotreport.com','www.therobotreport.com'],

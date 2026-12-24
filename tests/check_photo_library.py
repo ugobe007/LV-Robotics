@@ -21,7 +21,7 @@ class Images(HTMLParser):
         if tag=='img' and 'src' in x:
             src=urlsplit(x['src']).path
             if 'images/' in src:self.paths.append('images/'+src.split('images/',1)[1])
-pages=['index.html','community.html','events.html','news/index.html','research/index.html']
+pages=['index.html','community.html','events.html','news/index.html','research/index.html','robots.html','research/humanoid-readiness/index.html','research/robot-task-matching/index.html']
 seen=defaultdict(list)
 for page in pages:
     p=Images();p.feed((ROOT/page).read_text())
@@ -44,6 +44,7 @@ for _,p in mapped:
     assert (ROOT/p).is_file(),p
     assert all(x=='events.html' for x in seen.get(p,[])),p
 placements=set(seen)|{p for _,p in mapped}
+placements|=set(re.findall(r"src:'([^']+)'",(ROOT/'js/home-live.js').read_text().split('const photos = [',1)[1].split('];',1)[0]))
 assert all(a['path'] in placements for a in manifest if a.get('active',True)), 'Unused active photo'
 assert all(a['path'] not in placements for a in manifest if not a.get('active',True)), 'Retired photo reused'
 assert len({hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in placements|set(re.findall(r"src:'([^']+)'",(ROOT/'js/home-live.js').read_text().split('const photos = [',1)[1].split('];',1)[0]))})==len(placements|set(re.findall(r"src:'([^']+)'",(ROOT/'js/home-live.js').read_text().split('const photos = [',1)[1].split('];',1)[0]))), 'Duplicate image bytes'
