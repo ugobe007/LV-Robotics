@@ -147,9 +147,12 @@ try:
             if out: page.locator(".sponsorship-hero").screenshot(path=f"{out}/final-sponsor-hero-{width}.png")
             for name,route in (("community","community.html"),("join","membership.html"),("members","members.html"),("research","research/")):
                 page.goto(origin+"/"+route)
-                verify_photo(page.locator(".lv-collection-hero img"),width,"cover" if name=="community" else "contain")
+                selector=".mc-account-hero img.mc-integrated-photo" if name=="members" else ".lv-collection-hero img"
+                photo=page.locator(selector)
+                expect(photo).to_have_count(1)
+                verify_photo(photo,width,"cover" if name in ("community","members") else "contain")
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(route,width)
-                if out: page.locator(".lv-collection-hero").screenshot(path=f"{out}/photo-{name}-{width}.png")
+                if out: page.locator(".mc-account-hero" if name=="members" else ".lv-collection-hero").screenshot(path=f"{out}/photo-{name}-{width}.png")
                 if name=="community":
                     assert page.locator(".lv-community-hero img").get_attribute("src")=="images/hero/community.jpg"
                     hero_box=page.locator(".lv-community-hero").bounding_box()
