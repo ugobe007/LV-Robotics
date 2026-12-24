@@ -581,6 +581,7 @@
                 <li><button class="nav-btn" data-section="gallery"><i class="fas fa-images"></i> Gallery Curation</button></li>
                 <li><button class="nav-btn" data-section="moderator"><i class="fas fa-user-shield"></i> My Profile</button></li>
                 <li><button class="nav-btn" data-section="editorial"><i class="fas fa-newspaper"></i> Editorial Desk</button></li>
+                <li><button class="nav-btn" data-section="community-bridge"><i class="fas fa-users"></i> Community Bridge</button></li>
                 <li><button class="nav-btn" data-section="settings"><i class="fas fa-cog"></i> Settings</button></li>
                 <li style="margin-top: 2rem; border-top: 2px solid var(--admin-border); padding-top: 1rem;">
                     <button class="nav-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
@@ -1117,6 +1118,17 @@
                 <section class="admin-section" id="editorial">
                     <div id="editorial-root"></div>
                 </section>
+                <section class="admin-section" id="community-bridge">
+                    <div class="section-header"><h2>Community Bridge</h2></div>
+                    <div class="admin-form">
+                        <p>Compare the reviewed Meetup roster against website consent and Resend. Preview only; no enrollment or email sending.</p>
+                        <label for="cb-file">Original Meetup CSV</label>
+                        <input id="cb-file" type="file" accept=".csv,text/csv">
+                        <button id="cb-preview" class="btn-submit" type="button">Run reconciliation preview</button>
+                        <p id="cb-status" role="status" aria-live="polite"></p>
+                        <pre id="cb-result" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+                    </div>
+                </section>
                 <!-- Settings Section -->
                 <section class="admin-section" id="settings">
                     <div class="section-header">
@@ -1193,6 +1205,7 @@
             isSuperAdmin = false;
             const workspace = document.getElementById('adminWorkspace');
             window.LVEditor?.clear();
+            window.LVCommunityBridge?.clear();
             workspace.hidden = true;
             workspace.style.display = 'none';
             document.getElementById('adminAccessStatus').hidden = false;
@@ -1231,6 +1244,12 @@
                 window.LVEditor?.mount(document.getElementById('editorial-root'), async () => {
                     const verified = await resolveAdminUser(sbClient);
                     return !!verified && verified.id === currentUser?.id && isSuperAdmin;
+                });
+                window.LVCommunityBridge?.mount(async () => {
+                    const verified = await resolveAdminUser(sbClient);
+                    if (!verified || verified.id !== currentUser?.id || !isSuperAdmin) return null;
+                    const {data,error}=await sbClient.auth.getSession();
+                    return !error && data?.session?.user?.id===verified.id ? data.session : null;
                 });
                 loadDashboard();
             } catch {
@@ -1301,6 +1320,7 @@
                 gallery: 'Community Highlights',
                 moderator: 'Moderator Profile',
                 editorial: 'Editorial Desk',
+                'community-bridge': 'Community Bridge',
                 settings: 'Site Settings'
             };
             
@@ -2385,5 +2405,6 @@
     <!-- Event Management Functions -->
     <script src="js/admin-events.js?v=12" defer></script>
     <script src="js/editor-in-chief.js?v=1" defer></script>
+    <script src="js/community-bridge-admin.js?v=1" defer></script>
 </body>
 </html>
