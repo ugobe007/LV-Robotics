@@ -94,7 +94,7 @@ test("confirmed network identity required before member lookup",async()=>{
 test("owner profile presence is pending, only separate decision approves",async()=>{
   const x=account({rows:[{user_id:"u1"}]});
   assert.deepEqual(await inspectAccount(x.client),{state:"pending",email:confirmed.email,isAdmin:false});
-  assert.deepEqual(x.calls.slice(0,6),["session","verified_user","members","user_id,first_name,last_name,created_at",["user_id","u1"],2]);
+  assert.deepEqual(x.calls.slice(0,10),["session","verified_user","admin_users","role",["user_id","u1"],2,"members","user_id,first_name,last_name,created_at",["user_id","u1"],2]);
   assert.equal((await inspectAccount(account().client)).state,"profile_missing");
   for(const decision of ["approved","declined"])
     assert.equal((await inspectAccount(account({rows:[{user_id:"u1"}],approvals:[{user_id:"u1",decision}]}).client)).state,decision);
