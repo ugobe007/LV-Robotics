@@ -38,3 +38,9 @@ Nine owner-supplied photographs in `images/photo-collection/`. Bob Christopher c
 ## Page heroes — December 24, 2026
 
 Bob Christopher confirmed publication permission on December 24, 2026 for `images/hero/gxo-warehouse-box.png` (Partnerships), `images/hero/figure01.jpg` (Hack-a-thon) and `images/hero/apptronik-sorting.png` (Contact). Original photographers and sources were not independently verified.
+
+## Partner pages and About — December 25, 2026
+
+Bob Christopher confirmed publication permission on December 25, 2026 for `images/hero/neura-workshop.webp`, `images/hero/humanoid-visitors.webp`, `images/hero/humanoid-performance.webp`, `images/work/locus-picking.webp`, `images/work/locus-storage.webp` and `images/work/street-delivery.webp`. Original photographers and sources were not independently verified. `street-delivery.webp` shows signs of being computer-generated, so it is labelled an illustrative image, not a photograph.
+
+At his request the About page uses `images/hero/binary-runner-banner.webp`, an illustration labelled as such. The StageGate logo was removed from its lower-right corner and the tunnel behind it was rebuilt from the surrounding picture.
