@@ -3,12 +3,12 @@
     "use strict";
     const RECIPIENTS = Object.freeze({ contact: "info@lvrobotics.org", sponsorship: "partnerships@lvrobotics.org" });
     const TOPICS = Object.freeze({
-        "hack-2500": "Hack-a-thon — Supporting",
-        "hack-5000": "Hack-a-thon — Challenge",
-        "hack-10000": "Hack-a-thon — Presenting",
-        "hack-25000": "Hack-a-thon — Premier",
-        "lv-annual": "LV Robotics — Annual Partnership",
-        "lv-custom": "LV Robotics — Custom"
+        "lv-2500": "LV Robotics — Bronze ($2,500)",
+        "lv-5000": "LV Robotics — Silver ($5,000)",
+        "lv-10000": "LV Robotics — Gold ($10,000)",
+        "lv-25000": "LV Robotics — Platinum ($25,000)",
+        "lv-custom": "LV Robotics — Not sure yet",
+        "hackathon": "Hack-a-thon sponsorship"
     });
     function buildDraft(kind, data) {
         if (!Object.hasOwn(RECIPIENTS, kind)) throw new Error("Unknown inquiry type");
