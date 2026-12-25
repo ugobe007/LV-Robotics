@@ -163,7 +163,7 @@ try:
                     assert portraits.count()==3
                     for img in portraits.all(): verify_photo(img,width)
                     gallery=page.locator(".lv-editorial-photos:not(.lv-collection-portraits) .lv-photo-grid")
-                    assert len(gallery.evaluate("el=>getComputedStyle(el).gridTemplateColumns.split(' ')"))==(3 if width>560 else 2)
+                    assert len(gallery.evaluate("el=>getComputedStyle(el).gridTemplateColumns.split(' ')"))==(4 if width>1000 else 3 if width>560 else 2)
                     for img in gallery.locator("img").all():
                         verify_photo(img,width)
                         assert img.bounding_box()["height"]<=145.5
