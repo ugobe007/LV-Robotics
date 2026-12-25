@@ -333,3 +333,25 @@ body.lv-concept-b.lv-page-members .mc-grid a{background:#fff;border-radius:8px;}
 }
 
 body.lv-concept-b.lv-page-community .lv-editorial-photos.lv-collection-portraits .lv-photo-grid{width:100%;max-width:none;}
+
+/* Robot Intelligence: published specifications only */
+body.lv-concept-b.lv-page-robots .ri-card-spec-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin:auto 0 14px;}
+body.lv-concept-b.lv-page-robots .ri-card-spec-row dt{color:var(--lv-muted);font-size:.72rem;}
+body.lv-concept-b.lv-page-robots .ri-card-spec-row dd{margin:0;color:var(--lv-ink);font-size:.88rem;font-weight:700;}
+body.lv-concept-b.lv-page-robots .ri-card-spec-row dd.ri-unknown{color:var(--lv-muted);font-weight:400;}
+body.lv-concept-b.lv-page-robots .ri-card-title{margin-bottom:12px;}
+body.lv-concept-b.lv-page-robots .ri-lookup-answer h3{margin:0 0 8px;font-size:1.25rem;}
+body.lv-concept-b.lv-page-robots .ri-lookup-answer p{max-width:72ch;margin:0 0 14px;color:var(--lv-muted);}
+body.lv-concept-b.lv-page-robots .ri-lookup-answer .ri-catalog-grid{margin:16px 0 0;}
+body.lv-concept-b.lv-page-robots .ri-row-clickable:focus-visible{outline:3px solid #168649;outline-offset:-3px;}
+body.lv-concept-b.lv-page-robots .ri-modal-dialog .ri-result-title{margin:0 0 4px;color:#fff;}
+body.lv-concept-b.lv-page-robots .ri-modal-dialog .ri-result-vendor{margin:0 0 10px;}
+body.lv-concept-b.lv-page-robots .ri-modal-dialog .ri-badge{color:#e2eaf0;background:#2a4157;}
+body.lv-concept-b.lv-page-robots .ri-modal-dialog .ri-spec-grid{margin-bottom:14px;}
+body.lv-concept-b.lv-page-robots .ri-modal-dialog .ri-spec-label{color:#b8c7d4;text-transform:none;letter-spacing:0;}
+body.lv-concept-b.lv-page-robots .ri-modal-dialog .ri-spec-val{color:#fff;}
+body.lv-concept-b.lv-page-robots .ri-modal-dialog .ri-spec-text{grid-template-columns:minmax(0,1fr);}
+body.lv-concept-b.lv-page-robots .ri-modal-dialog .ri-spec-text .ri-spec-val{font-size:.95rem;font-weight:500;line-height:1.5;overflow-wrap:anywhere;}
+body.lv-concept-b.lv-page-robots .ri-modal-dialog .ri-spec-val.ri-unknown{color:#b8c7d4;font-weight:400;}
+body.lv-concept-b.lv-page-robots .ri-profile-source{margin:0;color:#c6d3df;font-size:.88rem;line-height:1.55;}
+body.lv-concept-b.lv-page-robots .ri-profile-source a{color:#fff;}
