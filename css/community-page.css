@@ -61,6 +61,14 @@ body.lv-concept-b.lv-page-community .lv-editorial-photos.lv-meetups:not(.lv-coll
 body.lv-concept-b.lv-page-community .lv-collection-portraits h2{font-size:1.35rem;margin-bottom:16px;}
 .lv-concept-b.lv-page-community :is(.lv-meetups,.lv-meetup-log,.lv-community-paths,.lv-community-hero) a:focus-visible{outline:3px solid #9be1b3;outline-offset:3px;}
 
+/* Older bulletin posts stay folded away until asked for */
+.lv-concept-b.lv-page-community .bulletin-page #bulletinPosts .bulletin-post.is-older{display:none;}
+.lv-concept-b.lv-page-community .gallery-section{scroll-margin-top:84px;}
+.lv-posts-toggle{display:block;margin:16px auto 6px;padding:11px 20px;background:#fff;border:1px solid #14634a;border-radius:5px;color:#14634a;font:inherit;font-size:.95rem;font-weight:700;cursor:pointer;}
+.lv-posts-toggle[hidden]{display:none;}
+.lv-posts-toggle:hover{background:#e5f3eb;}
+.lv-posts-toggle:focus-visible{outline:3px solid #14634a;outline-offset:3px;}
+
 @media(max-width:900px){
  .lv-meetup-years{grid-template-columns:1fr;gap:34px;}
  .lv-concept-b.lv-page-community .lv-meetups .lv-meetup-lead{grid-column:1/-1;grid-row:auto;}

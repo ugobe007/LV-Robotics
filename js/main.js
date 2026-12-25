@@ -1050,6 +1050,27 @@ function updatePostCounter() {
     if (galleryTitle) {
         galleryTitle.textContent = `Latest Community Posts (${totalPosts})`;
     }
+    limitVisiblePosts();
+}
+
+// Show the newest few posts until the visitor asks for the rest. Display only: nothing is deleted.
+const COMMUNITY_POSTS_SHOWN = 3;
+function limitVisiblePosts() {
+    const toggle = document.getElementById('bulletinToggle');
+    const posts = document.querySelectorAll('#bulletinPosts .bulletin-post:not(.empty-post)');
+    if (!toggle) return;
+    const expanded = toggle.getAttribute('aria-expanded') === 'true';
+    posts.forEach((post, index) => post.classList.toggle('is-older', !expanded && index >= COMMUNITY_POSTS_SHOWN));
+    toggle.hidden = posts.length <= COMMUNITY_POSTS_SHOWN;
+    toggle.textContent = expanded ? 'Show fewer posts' : `Show all ${posts.length} posts`;
+}
+function toggleCommunityPosts() {
+    const toggle = document.getElementById('bulletinToggle');
+    if (!toggle) return;
+    const expanded = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!expanded));
+    limitVisiblePosts();
+    if (expanded) document.querySelector('.gallery-section')?.scrollIntoView({ block: 'start' });
 }
 
 // Persistence helpers
@@ -1347,7 +1368,7 @@ async function renderPostsFromSupabase() {
                 // Add error handler for images that fail to load
                 mediaHTML = `<img src="${imageUrl}" alt="Post image">
                               <div class="media-error" style="display:none; padding:1rem; background:#fee; text-align:center; color:#c00;">⚠️ Image failed to load</div>`;
-                thumbnailHTML = `<img src="${imageUrl}" alt="Post thumbnail" class="post-thumbnail" style="background: #f0f0f0;">`;
+                thumbnailHTML = `<img src="${imageUrl}" alt="Post thumbnail" class="post-thumbnail" loading="lazy" style="background: #f0f0f0;">`;
                 debugLog('Image post - URL:', imageUrl); // Debug
             } else if (safeMedia && p.media_type === 'video') {
                 // Add error handler for videos that fail to load
@@ -1540,6 +1561,10 @@ function initDeclarativeActions() {
             case 'add-post':
                 e.preventDefault();
                 addPost();
+                break;
+            case 'toggle-posts':
+                e.preventDefault();
+                toggleCommunityPosts();
                 break;
             case 'clear-media':
                 e.preventDefault();
