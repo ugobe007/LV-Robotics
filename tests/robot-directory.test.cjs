@@ -38,3 +38,8 @@ test('a benchmark robot never borrows a different robot’s details',()=>{
 test('invented jobs and application messages stay out',()=>{
  for(const banned of [/matched_jobs/,/capex/i,/Autopilot/i,/Application Success/,/ISO 10218/,/Enterprise Operations Hub/,/Edge AI Compute/])assert.doesNotMatch(source,banned);
 });
+test('invented partner figures and testimonials stay out',()=>{
+ const pages=['partner-companies','partner-educators','partner-community','community','sponsorship','welcome','about','index','hackathon','membership'];
+ const banned=[/2,000\+/,/5,000\+/,/\$150K/,/\$50,000/,/\$100,000/,/500\+/,/Teachers Trained/,/Partner Schools/,/Student Satisfaction/,/already investing/i,/(leading organizations|industry leaders) investing/i,/High School Robotics Coach/,/STEM Department Head/,/Equipment Donor/,/Financial Donor/,/Community Volunteer & Mentor/];
+ for(const page of pages){const html=fs.readFileSync(path.join(root,page+'.html'),'utf8');for(const claim of banned)assert.doesNotMatch(html,claim,page);}
+});
