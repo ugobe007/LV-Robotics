@@ -43,3 +43,10 @@ test('invented partner figures and testimonials stay out',()=>{
  const banned=[/\b2,000\+/,/\b5,000\+/,/\$150K/,/\$50,000/,/\$100,000/,/500\+/,/Teachers Trained/,/Partner Schools/,/Student Satisfaction/,/already investing/i,/(leading organizations|industry leaders) investing/i,/High School Robotics Coach/,/STEM Department Head/,/Equipment Donor/,/Financial Donor/,/Community Volunteer & Mentor/];
  for(const page of pages){const html=fs.readFileSync(path.join(root,page+'.html'),'utf8');for(const claim of banned)assert.doesNotMatch(html,claim,page);}
 });
+test('sponsorship prices and school programs match what the owner confirmed',()=>{
+ const read=f=>fs.readFileSync(path.join(root,f),'utf8');const levels=['$2,500','$5,000','$10,000','$25,000'];
+ assert.deepEqual([...read('sponsorship.html').matchAll(/hack-tier-price">([^<]+)</g)].map(m=>m[1]),levels);
+ assert.deepEqual([...read('partner-companies.html').matchAll(/pp-level-price">([^<]+)</g)].map(m=>m[1]),levels);
+ assert.deepEqual([...read('hackathon.html').matchAll(/\$[\d,]+/g)].map(m=>m[0]),['$5,000','$2,500','$1,000']);
+ for(const page of ['partner-educators','partner-companies','partner-community','community','sponsorship'])for(const old of [/curriculum/i,/bootcamp/i,/summer camp/i,/lending library/i,/teacher workshop/i,/Most Popular|POPULAR/,/Bronze/])assert.doesNotMatch(read(page+'.html'),old,page);
+});
