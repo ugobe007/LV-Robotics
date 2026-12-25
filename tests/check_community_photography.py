@@ -150,7 +150,7 @@ try:
                 selector=".mc-account-hero img.mc-integrated-photo" if name=="members" else ".lv-collection-hero img"
                 photo=page.locator(selector)
                 expect(photo).to_have_count(1)
-                verify_photo(photo,width,"cover" if name in ("community","members","join") else "contain")
+                verify_photo(photo,width,"cover" if name in ("community","members","join","research") else "contain")
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(route,width)
                 if out: page.locator(".mc-account-hero" if name=="members" else ".lv-collection-hero").screenshot(path=f"{out}/photo-{name}-{width}.png")
                 if name=="community":
@@ -166,7 +166,7 @@ try:
                     assert portraits.count()==3
                     for img in portraits.all(): verify_photo(img,width)
                     gallery=page.locator(".lv-editorial-photos:not(.lv-collection-portraits) .lv-photo-grid")
-                    assert len(gallery.evaluate("el=>getComputedStyle(el).gridTemplateColumns.split(' ')"))==(3 if width>560 else 2)
+                    assert len(gallery.evaluate("el=>getComputedStyle(el).gridTemplateColumns.split(' ')"))==(4 if width>1000 else 3 if width>560 else 2)
                     for img in gallery.locator("img").all():
                         verify_photo(img,width)
                         assert img.bounding_box()["height"]<=145.5

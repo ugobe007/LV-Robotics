@@ -34,3 +34,13 @@ Eleven owner-supplied photographs have explicit LV Robotics publication permissi
 ## The Photo Collection — December 24, 2026
 
 Nine owner-supplied photographs in `images/photo-collection/`. Bob Christopher confirmed publication permission for LV Robotics on December 24, 2026. Original photographers and sources were not independently verified. The name badge in `engineai-ces.webp` is blurred for privacy. The dark humanoid fleet photograph is held pending authenticity verification and is not included. The local `humanoid-demo.webp` photograph moved from the homepage carousel to the Community page.
+
+## Page heroes — December 24, 2026
+
+Bob Christopher confirmed publication permission on December 24, 2026 for `images/hero/gxo-warehouse-box.png` (Partnerships), `images/hero/figure01.jpg` (Hack-a-thon) and `images/hero/apptronik-sorting.png` (Contact). Original photographers and sources were not independently verified.
+
+## Partner pages and About — December 25, 2026
+
+Bob Christopher confirmed publication permission on December 25, 2026 for `images/hero/neura-workshop.webp`, `images/hero/humanoid-visitors.webp`, `images/hero/humanoid-performance.webp`, `images/work/locus-picking.webp`, `images/work/locus-storage.webp` and `images/work/street-delivery.webp`. Original photographers and sources were not independently verified. `street-delivery.webp` shows signs of being computer-generated, so it is labelled an illustrative image, not a photograph.
+
+At his request the About page uses `images/hero/binary-runner-banner.webp`, an illustration labelled as such. The StageGate logo was removed from its lower-right corner and the tunnel behind it was rebuilt from the surrounding picture.

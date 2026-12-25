@@ -55,3 +55,20 @@ for p in re.findall(r"src:'([^']+)'",carousel):
     assert all(x=='index.html' for x in seen.get(p,[])),p
     if p!='images/hero/robot-vegas.jpg':assert p not in seen,p
 print(f'PASS: {len(manifest)} unique credited files; {len(placements)} distinct editorial image paths, event mappings, source credits and protected carousel')
+
+# Every photo has one home across the public site: page images, homepage slides and stylesheet backgrounds.
+site=defaultdict(set)
+SKIP=('logo','mark','icon','little_robot')
+public=[p for p in ROOT.rglob('*.html') if '.git' not in p.parts and p.name not in ('admin.html','bulletin.html','photo-credits.html','placeholder-generator.html')]
+for page in public:
+    p=Images();p.feed(page.read_text())
+    inline=re.findall(r"url\(['\"]?[^'\")]*?(images/[^'\")]+)",page.read_text())
+    for path in p.paths+inline:
+        if not any(s in path for s in SKIP):site[path].add(str(page.relative_to(ROOT)))
+for path in re.findall(r"src:'([^']+)'",carousel):site[path].add('index.html')
+for sheet in (ROOT/'css').glob('*.css'):
+    for path in re.findall(r"url\(['\"]?\.\./(images/[^'\")]+)",sheet.read_text()):
+        if not any(s in path for s in SKIP):site[path].add('css/'+sheet.name)
+repeats={k:sorted(v) for k,v in site.items() if len(v)>1}
+assert not repeats,('Photo used in more than one place',repeats)
+print(f'PASS: {len(site)} photos, each used in one place')
