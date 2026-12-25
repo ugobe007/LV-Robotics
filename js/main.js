@@ -2145,7 +2145,7 @@ function injectNavbar() {
     nav.innerHTML = `
         <div class="site-nav-inner">
             <a class="site-nav-brand" href="index.html#home">
-                <img src="images/lv-robot-icon-bright.svg" alt="LV Robotics">
+                <img src="images/lv-robot-icon-visor-dark.svg" alt="LV Robotics">
                 <span>LV Robotics</span>
             </a>
             <nav class="site-nav-links">${linksHtml}</nav>
