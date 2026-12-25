@@ -44,3 +44,7 @@ Bob Christopher confirmed publication permission on December 24, 2026 for `image
 Bob Christopher confirmed publication permission on December 25, 2026 for `images/hero/neura-workshop.webp`, `images/hero/humanoid-visitors.webp`, `images/hero/humanoid-performance.webp`, `images/work/locus-picking.webp`, `images/work/locus-storage.webp` and `images/work/street-delivery.webp`. Original photographers and sources were not independently verified. `street-delivery.webp` shows signs of being computer-generated, so it is labelled an illustrative image, not a photograph.
 
 At his request the About page uses `images/hero/binary-runner-banner.webp`, an illustration labelled as such. The StageGate logo was removed from its lower-right corner and the tunnel behind it was rebuilt from the surrounding picture.
+
+## Community page meetup photographs — December 25, 2026
+
+The eight images in `images/meetups/` are stills from LV Robotics meetup videos published by co-host Darius in the [LV Robotics showcase on Vimeo](https://vimeo.com/showcase/11210714): April 2024 (video 940929470), May 2024 (957360477), June 2024 (971099097) and August 2024 (1009260655). The April video was filmed by community members. Frames that feature the visiting high-school team were left out. Event dates and venues come from the group's Meetup pages. They replace nine stock and collection photographs and `images/hero/community.jpg` on the Community page; those files stay in the repository.

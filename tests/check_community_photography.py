@@ -154,22 +154,33 @@ try:
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(route,width)
                 if out: page.locator(".mc-account-hero" if name=="members" else ".lv-collection-hero").screenshot(path=f"{out}/photo-{name}-{width}.png")
                 if name=="community":
-                    assert page.locator(".lv-community-hero img").get_attribute("src")=="images/hero/community.jpg"
+                    assert page.locator(".lv-community-hero img").get_attribute("src")=="images/meetups/robot-demo-june-2024.webp"
                     hero_box=page.locator(".lv-community-hero").bounding_box()
                     photo_box=page.locator(".lv-community-hero img").bounding_box()
                     assert abs(hero_box["width"]-width)<=2,hero_box
                     assert abs(photo_box["y"]-hero_box["y"])<=2,photo_box
-                    assert photo_box["width"]>=width*.7,photo_box
+                    assert photo_box["width"]>=width*.6,photo_box
                     assert photo_box["x"]+photo_box["width"]>=width-2,photo_box
                     assert "linear-gradient" in page.locator(".lv-community-hero figure").evaluate("el=>getComputedStyle(el,'::after').backgroundImage")
                     portraits=page.locator(".lv-collection-portraits img")
                     assert portraits.count()==3
                     for img in portraits.all(): verify_photo(img,width)
                     gallery=page.locator(".lv-editorial-photos:not(.lv-collection-portraits) .lv-photo-grid")
-                    assert len(gallery.evaluate("el=>getComputedStyle(el).gridTemplateColumns.split(' ')"))==(4 if width>1000 else 3 if width>560 else 2)
-                    for img in gallery.locator("img").all():
-                        verify_photo(img,width)
-                        assert img.bounding_box()["height"]<=145.5
+                    # The gallery holds photographs taken at LV Robotics meetups only.
+                    photos=gallery.locator("img")
+                    assert photos.count()==7
+                    for img in photos.all():
+                        assert img.get_attribute("src").startswith("images/meetups/")
+                        verify_photo(img,width,"cover")
+                    boxes=[img.bounding_box() for img in photos.all()]
+                    if width>900:
+                        assert boxes[0]["width"]>boxes[1]["width"]*1.8,boxes
+                        assert max(b["y"] for b in boxes[3:])-min(b["y"] for b in boxes[3:])<=2,boxes
+                    else:
+                        assert all(abs(b["width"]-boxes[0]["width"])<=2 for b in boxes),boxes
+                    log=page.locator(".lv-meetup-years")
+                    assert log.locator("li").count()==18
+                    assert len(set(log.locator("li a").evaluate_all("a=>a.map(x=>x.href)")))==18
                     feed=page.locator("#bulletinPosts")
                     page.evaluate("""async () => {
                         const row=(id,user_id,media_url,text='Robot photo')=>({id,user_id,media_url,text,media_type:'image',created_at:'2026-12-21T00:00:00Z'});

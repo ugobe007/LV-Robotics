@@ -75,7 +75,7 @@
     "height": 641,
     "sha256": "11420a9e6b5acb3a4dd91dd662744d607d6a8e8b213691eea6e80faf1d9a150c",
     "license_url": "https://creativecommons.org/licenses/by/2.0/",
-    "active": true
+    "active": false
   },
   {
     "path": "images/photo-library/mobility-expo.jpg",
@@ -192,7 +192,7 @@
     "height": 617,
     "sha256": "e54a31ae69f8b36f98799ac2b676b69a682b4d23c890d5b5a3df5aeec48b535b",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
-    "active": true
+    "active": false
   },
   {
     "path": "images/photo-library/waymo.jpg",
@@ -205,7 +205,7 @@
     "height": 540,
     "sha256": "18c08a8474bfb8122238809ebfd4f171adb2d580e5e6b82fbb5cb60f6efa420b",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
-    "active": true
+    "active": false
   },
   {
     "path": "images/photo-library/precision-tool.jpg",
@@ -257,7 +257,7 @@
     "sha256": "6fac280b0fd8e444030b8564c6d5e6c6b643fcfcae09b1163917077c35273416",
     "license_url": "photo-credits.html#owner-supplied",
     "provenance": "Owner-supplied photograph; publication permission confirmed; original photographer not independently verified.",
-    "active": true
+    "active": false
   },
   {
     "path": "images/photo-library/mercedes-workstation.webp",
@@ -335,7 +335,7 @@
     "sha256": "17f7c6641b5400b5e0189fa985c2bcf8b2780c79949c0af193c30903e749d6e1",
     "license_url": "photo-credits.html#owner-supplied",
     "provenance": "Owner-supplied photograph; publication permission confirmed; original photographer not independently verified.",
-    "active": true
+    "active": false
   },
   {
     "path": "images/photo-library/carton-line.webp",
@@ -374,7 +374,7 @@
     "sha256": "941b1224eac10a5488eb5e9f083395494bdf660454d806671140685371a6284f",
     "license_url": "photo-credits.html#owner-supplied",
     "provenance": "Owner-supplied photograph; publication permission confirmed; original photographer not independently verified.",
-    "active": true
+    "active": false
   },
   {
     "path": "images/photo-library/packaging-arm.webp",
@@ -387,7 +387,7 @@
     "sha256": "f8aff0baa0a0941fa215bbdaaa9f5663a6225e007fd3297e0a54b2d3b624ca5c",
     "license_url": "photo-credits.html#owner-supplied",
     "provenance": "Owner-supplied photograph; publication permission confirmed; original photographer not independently verified.",
-    "active": true
+    "active": false
   },
   {
     "path": "images/photo-library/staubli.jpg",
@@ -504,7 +504,7 @@
     "sha256": "1a944b753950e81d13a1c3130cfa931b7179fcaa329bb4a684fa4452333909a4",
     "license_url": "photo-credits.html#owner-supplied",
     "provenance": "Owner-supplied photograph; publication permission confirmed; original photographer not independently verified.",
-    "active": true
+    "active": false
   },
   {
     "path": "images/photo-collection/humanlike-lab.webp",
@@ -517,7 +517,7 @@
     "sha256": "13870c14b004551de28e9d6d4fa843dbdfcc0db59c926ba6dd66a056ea8e76df",
     "license_url": "photo-credits.html#owner-supplied",
     "provenance": "Owner-supplied photograph; publication permission confirmed; original photographer not independently verified.",
-    "active": true
+    "active": false
   },
   {
     "path": "images/photo-collection/asimo-history.webp",
