@@ -29,7 +29,9 @@ test('the original community photo has one homepage placement, with distinct rep
  assert.equal(read('community.html').split(demo).length-1,1,'Local photo keeps one placement');
  const replacements=[demo];
  for(const p of pages.slice(1)){
-  const match=read(p).match(/class="lv-collection-hero"><img src="(?:\.\.\/)?([^"]+)"/);
+  const match=p==="members.html"
+   ? read(p).match(/<img\s+class="mc-integrated-photo"\s+src="([^"]+)"/)
+   : read(p).match(/class="lv-collection-hero"><img src="(?:\.\.\/)?([^"]+)"/);
   assert.ok(match,p); replacements.push(match[1]);
  }
  assert.equal(new Set(replacements).size,5);

@@ -18,6 +18,17 @@ After reviewing the report, checking PR CI for the selected commit, and explicit
 bash scripts/release_site.sh "$SHA" --deploy
 ```
 
+### Releasing a reviewed release branch instead of main
+
+Use this when `main` holds work that is not ready for the live site. Only branches named `release/NAME` are accepted. The script reads the live `/release.json` and refuses unless the branch contains that live commit, so it cannot roll the site back. It then lists the files that would change. Example, check only:
+```bash
+git fetch origin release/photos-only
+SHA="$(git rev-parse FETCH_HEAD)"
+bash scripts/release_site.sh "$SHA" --branch=release/photos-only
+```
+
+After the same review and explicit approval, add `--deploy` to the last command. Until that work also reaches `main` and `main` is released, a later `main` release will include everything else merged there.
+
 The script rejects a different repository or stale SHA, requires typed confirmation, exports only that tracked commit and deploys the existing app. The immutable image includes a non-secret release SHA at /release.json. Verification reads direct Fly, www and apex hosts and checks provenance plus key route content. A failed verification is not proof of rollback; stop and inspect Fly's release history, app, certificates, redirects and actual site. Do not blindly redeploy. Use the previously recorded healthy image/release for manual rollback only after explicit operator approval. Non-operator CI builds and tests locally; there is no production deployment workflow or new token.
 
 For manual cross-check:
