@@ -39,7 +39,7 @@
 .lv-story a {margin-top:auto;display:inline-block;font-weight:700;}
 .lv-news-footer {border-top:1px solid #294337;padding:1rem 0 2rem;display:flex;gap:1rem;flex-wrap:wrap;color:#b9cfc0;font-size:.9rem;}
 @media(max-width:1080px){.lv-desktop-links{display:none;}.lv-public-brand{margin-right:auto;}.lv-mobile-menu{display:block;position:relative;}.lv-mobile-menu summary{cursor:pointer;font-weight:700;padding:.55rem .7rem;border:1px solid #345246;border-radius:6px;color:#e4f0e8;}.lv-mobile-menu nav{position:absolute;right:0;top:calc(100% + 12px);width:min(280px,calc(100vw - 32px));display:grid;background:#111b16;border:1px solid #345246;border-radius:10px;padding:.65rem;box-shadow:0 12px 24px #0008;}.lv-mobile-menu nav a{padding:.6rem;border-radius:5px;}.lv-mobile-menu nav a:hover{background:#20382a;}}
-@media(max-width:560px){.lv-public-nav{padding:.75rem 16px;gap:.55rem;}.lv-public-brand{font-size:.94rem;gap:.4rem;}.lv-public-brand img{width:38px;height:32px;}.lv-join{padding:.5rem .7rem;}.lv-news main,.lv-news-footer{width:calc(100% - 32px);}.lv-news .lv-news-list{grid-template-columns:1fr;}.lv-news label{width:100%;}.lv-news label:first-child{min-width:0;}}
+@media(max-width:560px){.lv-public-nav{padding:.75rem 16px;gap:.55rem;}.lv-public-brand{font-size:.94rem;gap:.4rem;}.lv-public-brand img{width:32px;height:32px;}.lv-join{padding:.5rem .7rem;}.lv-news main,.lv-news-footer{width:calc(100% - 32px);}.lv-news .lv-news-list{grid-template-columns:1fr;}.lv-news label{width:100%;}.lv-news label:first-child{min-width:0;}}
 @media(prefers-reduced-motion:reduce){.lv-public-header *,.lv-news *{scroll-behavior:auto!important;transition:none!important;animation:none!important;}}
 
 /* Keep first paint readable despite the legacy window-load fade. */
@@ -48,7 +48,7 @@ body.lv-public-page {opacity:1!important;}
   .lv-public-nav{padding:.65rem 10px;gap:.4rem;}
   .lv-mobile-menu summary{white-space:nowrap;padding:.5rem .55rem;}
   .lv-public-brand{gap:.3rem;font-size:.88rem;}
-  .lv-public-brand img{width:34px;height:28px;}
+  .lv-public-brand img{width:28px;height:28px;}
   .lv-join{padding:.5rem .55rem;}
   .lv-public-page .hero-content{padding:.75rem;max-width:100%;}
   .lv-public-page .hero-copy-surface{padding:1.25rem .75rem;}

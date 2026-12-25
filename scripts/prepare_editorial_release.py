@@ -48,7 +48,7 @@ def shell(title,body,depth):
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(title)} | LV Robotics</title>
 <link rel="stylesheet" href="{pre}css/editorial-archive.css?v=1"></head>
-<body><header><a class="brand" href="{pre}index.html"><img src="{pre}images/lv-robot-icon-visor-dark.svg" width="46" height="38" alt="">LV Robotics</a><nav aria-label="Navigation"><a href="{pre}events.html">Events</a><a href="{pre}research/">Research</a><a href="{pre}news/">News</a><a href="{pre}community.html">Community</a><a href="{pre}vision.html">Vision 2040</a><a href="{pre}members.html#newsletter">Subscribe</a></nav></header>
+<body><header><a class="brand" href="{pre}index.html"><img src="{pre}images/lv-robotics-mark.png?v=1" width="38" height="38" alt="">LV Robotics</a><nav aria-label="Navigation"><a href="{pre}events.html">Events</a><a href="{pre}research/">Research</a><a href="{pre}news/">News</a><a href="{pre}community.html">Community</a><a href="{pre}vision.html">Vision 2040</a><a href="{pre}members.html#newsletter">Subscribe</a></nav></header>
 <main>{body}</main><footer>LV Robotics · The Weekly Brief</footer></body></html>
 """
 def issue_html(p):
