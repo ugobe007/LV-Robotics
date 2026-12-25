@@ -147,7 +147,7 @@ try:
             if out: page.locator(".sponsorship-hero").screenshot(path=f"{out}/final-sponsor-hero-{width}.png")
             for name,route in (("community","community.html"),("join","membership.html"),("members","members.html"),("research","research/")):
                 page.goto(origin+"/"+route)
-                verify_photo(page.locator(".lv-collection-hero img"),width,"cover" if name=="community" else "contain")
+                verify_photo(page.locator(".lv-collection-hero img"),width,"cover" if name in ("community","research") else "contain")
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(route,width)
                 if out: page.locator(".lv-collection-hero").screenshot(path=f"{out}/photo-{name}-{width}.png")
                 if name=="community":
@@ -163,7 +163,7 @@ try:
                     assert portraits.count()==3
                     for img in portraits.all(): verify_photo(img,width)
                     gallery=page.locator(".lv-editorial-photos:not(.lv-collection-portraits) .lv-photo-grid")
-                    assert len(gallery.evaluate("el=>getComputedStyle(el).gridTemplateColumns.split(' ')"))==(3 if width>560 else 2)
+                    assert len(gallery.evaluate("el=>getComputedStyle(el).gridTemplateColumns.split(' ')"))==(4 if width>1000 else 3 if width>560 else 2)
                     for img in gallery.locator("img").all():
                         verify_photo(img,width)
                         assert img.bounding_box()["height"]<=145.5

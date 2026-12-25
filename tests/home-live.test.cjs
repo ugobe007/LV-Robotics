@@ -36,3 +36,6 @@ test('the original community photo has one homepage placement, with distinct rep
  assert.ok(!photos.some(p=>p.src===replacements[1]),"Community hero must not be repeated in homepage gallery");
  for(const asset of replacements) assert.ok(fs.existsSync(path.join(__dirname,'..',asset)),asset);
 });
+
+// CI runs this file, so it also runs the robot directory checks.
+require('./robot-directory.test.cjs');

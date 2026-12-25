@@ -34,3 +34,7 @@ Eleven owner-supplied photographs have explicit LV Robotics publication permissi
 ## The Photo Collection — December 24, 2026
 
 Nine owner-supplied photographs in `images/photo-collection/`. Bob Christopher confirmed publication permission for LV Robotics on December 24, 2026. Original photographers and sources were not independently verified. The name badge in `engineai-ces.webp` is blurred for privacy. The dark humanoid fleet photograph is held pending authenticity verification and is not included. The local `humanoid-demo.webp` photograph moved from the homepage carousel to the Community page.
+
+## Page heroes — December 24, 2026
+
+Bob Christopher confirmed publication permission on December 24, 2026 for `images/hero/gxo-warehouse-box.png` (Partnerships), `images/hero/figure01.jpg` (Hack-a-thon) and `images/hero/apptronik-sorting.png` (Contact). Original photographers and sources were not independently verified.

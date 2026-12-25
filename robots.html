@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="css/first-edition.css?v=1">
 <link rel="stylesheet" href="css/compact-layout.css?v=1">
 <link rel="stylesheet" href="css/photo-collection.css?v=1">
+<link rel="stylesheet" href="css/page-polish.css?v=1">
 </head>
 <body class="lv-public-page lv-concept-b lv-page-robots">
 <header class="lv-public-header"><a class="lv-skip" href="#main-content">Skip to content</a><div class="lv-public-nav"><a class="lv-public-brand" href="index.html"><img src="images/lv-robotics-mark.png?v=1" width="38" height="38" alt=""><span>LV Robotics</span></a><nav class="lv-desktop-links" aria-label="Main navigation"><a href="events.html">Events</a><a href="research/">Research</a><a href="news/">News</a><a href="community.html">Community</a><a href="vision.html">Vision 2040</a><details class="lv-more"><summary>More</summary><div class="lv-more-panel"><a href="index.html">Home</a><a href="robots.html" aria-current="page">Robot Intelligence</a><a href="sponsorship.html">Partnerships</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="members.html">Member Center</a><a href="hackathon.html">Hack-a-thon</a></div></details></nav><a href="membership.html" class="lv-join">Join</a><details class="lv-mobile-menu"><summary>Menu</summary><nav aria-label="Mobile navigation"><a href="index.html">Home</a><a href="events.html">Events</a><a href="research/">Research</a><a href="news/">News</a><a href="community.html">Community</a><a href="vision.html">Vision 2040</a><a href="robots.html" aria-current="page">Robot Intelligence</a><a href="sponsorship.html">Partnerships</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="members.html">Member Center</a><a href="hackathon.html">Hack-a-thon</a></nav></details></div></header>
@@ -37,46 +38,46 @@
 
     <!-- Hero -->
     <section class="vv-hero ri-hero"><span id="main-content" tabindex="-1"></span>
+        <figure class="ri-hero-photo"><img src="images/photo-collection/gray-humanoid-fleet.webp" alt="Group of gray and black humanoid robots standing together indoors" width="1200" height="720" fetchpriority="high"><figcaption>Illustrative photo · Courtesy of LV Robotics · <a href="photo-credits.html#owner-supplied">Photo credit</a></figcaption></figure>
         <div class="vv-hero-inner">
             <span class="vv-eyebrow">Powered by ReadyForRobots</span>
             <h1>Robot <span class="highlight">Intelligence</span></h1>
             <p class="vv-hero-tagline">Humanoid benchmarks and automation-demand snapshots — so our community builds with the real state of the industry.</p>
             <div class="vv-hero-buttons">
-                <a href="#lookup" class="btn btn-primary"><i class="fas fa-search-location"></i> Lookup Robot URL</a>
+                <a href="#lookup" class="btn btn-primary"><i class="fas fa-search-location"></i> Find a robot</a>
                 <a href="#benchmark" class="btn btn-secondary">View the Benchmark</a>
                 <a href="#brief" class="btn btn-secondary">Latest available brief</a>
             </div>
         </div>
     </section>
 
-    <!-- Robot URL Lookup, Scraper & Capability Ontologies -->
+    <!-- Find a robot -->
     <section class="vv-section ri-lookup-section" id="lookup">
         <div class="container">
             <div class="section-header">
-                <h2 class="section-title"><i class="fas fa-search-location"></i> Robot URL Lookup & Capability Scraper</h2>
-                <p class="section-subtitle">Submit any manufacturer website or robot URL. Our scraper normalizes domain metadata, extracts hardware & capability ontologies, and matches verified customer jobs.</p>
+                <h2 class="section-title">Find a robot</h2>
+                <p class="section-subtitle">Enter a manufacturer’s website or a robot’s name to see the humanoid robots we have listed for it.</p>
             </div>
             
             <div class="ri-lookup-box">
                 <form id="robotLookupForm" class="ri-lookup-form">
                     <div class="ri-input-group">
                         <i class="fas fa-globe ri-input-icon"></i>
-                        <input type="text" id="robotUrlInput" class="ri-lookup-input" placeholder="Paste robot URL or manufacturer website (e.g. https://kinetix.tech/)" required>
+                        <input type="text" id="robotUrlInput" class="ri-lookup-input" aria-label="Robot or manufacturer website" placeholder="Website or robot name, such as unitree.com" required>
                         <button type="submit" class="btn btn-primary ri-lookup-btn">
-                            <i class="fas fa-bolt"></i> Lookup & Match Jobs
+                            Find robots
                         </button>
                     </div>
                 </form>
 
                 <div class="ri-chip-list">
-                    <span class="ri-chip-label">Quick Try:</span>
-                    <button type="button" class="ri-chip-btn" data-url="https://humanoid.guide/humanoid-robots-database/"><i class="fas fa-database"></i> humanoid.guide (Top 200 Index)</button>
-                    <button type="button" class="ri-chip-btn" data-url="https://kinetix.tech/"><i class="fas fa-robot"></i> kinetix.tech</button>
-                    <button type="button" class="ri-chip-btn" data-url="https://www.aparobot.com/robots/beomni"><i class="fas fa-hand-paper"></i> Beomni (aparobot.com)</button>
-                    <button type="button" class="ri-chip-btn" data-url="https://skild.ai/"><i class="fas fa-brain"></i> skild.ai</button>
-                    <button type="button" class="ri-chip-btn" data-url="https://figure.ai/"><i class="fas fa-walking"></i> figure.ai</button>
-                    <button type="button" class="ri-chip-btn" data-url="https://unitree.com/"><i class="fas fa-running"></i> unitree.com</button>
-                    <button type="button" class="ri-chip-btn" data-url="https://apptronik.com/"><i class="fas fa-boxes"></i> apptronik.com</button>
+                    <span class="ri-chip-label">Quick try:</span>
+                    <button type="button" class="ri-chip-btn" data-url="unitree.com">unitree.com</button>
+                    <button type="button" class="ri-chip-btn" data-url="figure.ai">figure.ai</button>
+                    <button type="button" class="ri-chip-btn" data-url="apptronik.com">apptronik.com</button>
+                    <button type="button" class="ri-chip-btn" data-url="1x.tech">1x.tech</button>
+                    <button type="button" class="ri-chip-btn" data-url="AgiBot">AgiBot</button>
+                    <button type="button" class="ri-chip-btn" data-url="Optimus">Optimus</button>
                 </div>
             </div>
 
@@ -88,19 +89,19 @@
     <section class="vv-section ri-directory-section" id="directory">
         <div class="container">
             <div class="section-header">
-                <h2 class="section-title"><i class="fas fa-robot"></i> Global Humanoid Directory & Photo Specs (211 Models)</h2>
-                <p class="section-subtitle">Explore photos, technical specifications, DoF, payload, battery life, and AI compute hardware across 200+ global humanoid robots.</p>
+                <h2 class="section-title">Global Humanoid Directory</h2>
+                <p class="section-subtitle">Photos and published specifications for 211 humanoid robots. Source: <a href="https://humanoid.guide/humanoid-robots-database/" target="_blank" rel="noopener">Humanoid.guide</a>. Where a maker has not published a figure, we say so.</p>
             </div>
             
             <div class="ri-directory-controls">
                 <div class="ri-search-wrap">
                     <i class="fas fa-search ri-search-icon"></i>
-                    <input type="text" id="catalogSearchInput" class="ri-search-input" placeholder="Search by model, OEM, country, or compute (e.g. Unitree, Optimus, Galaxea, China, US)...">
+                    <input type="text" id="catalogSearchInput" class="ri-search-input" aria-label="Search the humanoid directory" placeholder="Search by model, OEM, country, or compute (e.g. Unitree, Optimus, Galaxea, China, US)...">
                 </div>
                 <div class="ri-filter-pills" id="catalogFilterPills">
                     <button type="button" class="ri-pill active" data-filter="all">All Models (211)</button>
-                    <button type="button" class="ri-pill" data-filter="us">USA (45)</button>
-                    <button type="button" class="ri-pill" data-filter="china">China (142)</button>
+                    <button type="button" class="ri-pill" data-filter="us">USA (37)</button>
+                    <button type="button" class="ri-pill" data-filter="china">China (123)</button>
                     <button type="button" class="ri-pill" data-filter="korea">South Korea (11)</button>
                     <button type="button" class="ri-pill" data-filter="production">In Production</button>
                     <button type="button" class="ri-pill" data-filter="prototype">Prototypes</button>
@@ -119,7 +120,6 @@
                 <h2 class="section-title">Humanoid Robot Benchmark</h2>
                 <p class="section-subtitle">The HEIR index scores every major humanoid on mobility, manipulation, cognition, safety, data pipeline, and production readiness. Updated weekly.</p>
             </div>
-            <figure class="ri-collection-photo"><img src="images/photo-collection/gray-humanoid-fleet.webp" alt="Group of gray and black humanoid robots standing together indoors" width="1200" height="720" loading="lazy"><figcaption>Illustrative photo; not a benchmark result · Courtesy of LV Robotics · <a href="photo-credits.html#owner-supplied">Photo credit</a></figcaption></figure>
             <div id="benchmarkBoard" class="ri-board">
                 <div class="ri-loading"><i class="fas fa-spinner fa-spin"></i> Loading live benchmark…</div>
             </div>
@@ -190,7 +190,7 @@
         </div>
     </div>
 
-    <script src="js/main.js?v=104" defer></script>
+    <script src="js/main.js?v=105" defer></script>
 </body>
 </html>
 
