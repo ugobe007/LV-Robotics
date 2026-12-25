@@ -205,6 +205,27 @@ try:
                     feed.locator("[data-post-id=second]").click()
                     expect(page.locator(".modal-author")).to_have_text("Community post")
                     page.locator(".modal-close").click()
+                    # Only the newest three posts show until the visitor asks for the rest.
+                    toggle=page.locator("#bulletinToggle")
+                    expect(toggle).to_be_hidden()
+                    page.evaluate("""() => {
+                        const box=document.getElementById('bulletinPosts');
+                        for(let i=0;i<5;i++){const post=box.lastElementChild.cloneNode(true);post.dataset.testCopy='1';box.appendChild(post);}
+                        updatePostCounter();
+                    }""")
+                    expect(page.locator(".gallery-title")).to_have_text("Latest Community Posts (8)")
+                    expect(feed.locator(".bulletin-post:visible")).to_have_count(3)
+                    expect(toggle).to_have_text("Show all 8 posts")
+                    toggle.click()
+                    expect(feed.locator(".bulletin-post:visible")).to_have_count(8)
+                    expect(toggle).to_have_text("Show fewer posts")
+                    assert toggle.get_attribute("aria-expanded")=="true"
+                    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),width
+                    toggle.click()
+                    expect(feed.locator(".bulletin-post:visible")).to_have_count(3)
+                    assert feed.locator(".bulletin-post").count()==8
+                    page.evaluate("""() => {document.querySelectorAll('[data-test-copy]').forEach(p=>p.remove());updatePostCounter();window.scrollTo(0,0);}""")
+                    expect(toggle).to_be_hidden()
                     hero=page.locator(".lv-community-hero").bounding_box()
                     paths=page.locator(".lv-community-paths").bounding_box()
                     assert paths["y"]-hero["y"]-hero["height"]<=40,(hero,paths)
