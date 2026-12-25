@@ -395,3 +395,15 @@ body.lv-concept-b .pp-work article>p{margin:0 18px;color:var(--lv-muted);font-si
  body.lv-concept-b .pp-hero-wide h1{max-width:none;}
 }
 @media (max-width:700px){body.lv-concept-b .pp-work-grid{grid-template-columns:100%;}}
+
+/* Four sponsorship levels, and the two school programs */
+@media(min-width:1101px){body.lv-concept-b.lv-page-sponsorship .hack-tiers{grid-template-columns:repeat(4,minmax(0,1fr));}}
+@media(min-width:701px) and (max-width:1100px){body.lv-concept-b.lv-page-sponsorship .hack-tiers{grid-template-columns:repeat(2,minmax(0,1fr));}}
+body.lv-concept-b .pp-levels{padding:clamp(36px,4.4vw,60px) 0;background:#fff;}
+body.lv-concept-b .pp-level-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px;margin-top:30px;}
+body.lv-concept-b .pp-level-grid article{padding:22px;background:var(--lv-soft);border:1px solid var(--lv-line);border-radius:8px;}
+body.lv-concept-b .pp-level-grid h3{margin:0 0 4px;color:var(--lv-green);font-size:1.15rem;}
+body.lv-concept-b .pp-level-grid p{margin:0;color:var(--lv-muted);font-size:1rem;line-height:1.5;}
+body.lv-concept-b .pp-level-grid .pp-level-price{margin-bottom:8px;color:var(--lv-ink);font-size:1.9rem;font-weight:800;letter-spacing:-.02em;line-height:1.2;}
+body.lv-concept-b .pp-level-link{margin:28px 0 0;text-align:center;}
+body.lv-concept-b .pp-program-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px;max-width:860px;margin:32px auto 0;}

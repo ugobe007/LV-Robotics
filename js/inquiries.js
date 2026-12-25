@@ -6,6 +6,7 @@
         "hack-2500": "Hack-a-thon — Supporting",
         "hack-5000": "Hack-a-thon — Challenge",
         "hack-10000": "Hack-a-thon — Presenting",
+        "hack-25000": "Hack-a-thon — Premier",
         "lv-annual": "LV Robotics — Annual Partnership",
         "lv-custom": "LV Robotics — Custom"
     });
