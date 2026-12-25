@@ -15,9 +15,9 @@ test("subject cannot add headers or recipients",()=>{
  assert.doesNotMatch(u.searchParams.get("subject"),/[\r\n]/);
 });
 test("sponsorship uses fixed recipient and selected tier",()=>{
- const u=new URL(buildDraft("sponsorship",data({...contact,organization:"Fixture company",type:"hack-5000",phone:"123"})));
+ const u=new URL(buildDraft("sponsorship",data({...contact,organization:"Fixture company",type:"lv-5000",phone:"123"})));
  assert.equal(u.pathname,"partnerships@lvrobotics.org");
- assert.match(u.searchParams.get("body"),/Challenge/);
+ assert.match(u.searchParams.get("body"),/Silver/);
  assert.match(u.searchParams.get("body"),/Fixture company/);
 });
 test("reject incomplete, unknown, and excessively long drafts",()=>{

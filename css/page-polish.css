@@ -407,3 +407,14 @@ body.lv-concept-b .pp-level-grid p{margin:0;color:var(--lv-muted);font-size:1rem
 body.lv-concept-b .pp-level-grid .pp-level-price{margin-bottom:8px;color:var(--lv-ink);font-size:1.9rem;font-weight:800;letter-spacing:-.02em;line-height:1.2;}
 body.lv-concept-b .pp-level-link{margin:28px 0 0;text-align:center;}
 body.lv-concept-b .pp-program-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px;max-width:860px;margin:32px auto 0;}
+
+/* Sponsorship page: areas supported, and the separate Hack-a-thon note */
+body.lv-concept-b.lv-page-sponsorship .impact-section .impact-grid.sp-areas{grid-template-columns:repeat(3,minmax(0,1fr));}
+body.lv-concept-b.lv-page-sponsorship .sp-areas h3{margin:0 0 6px;color:var(--lv-ink);font-size:1.15rem;}
+body.lv-concept-b.lv-page-sponsorship .sp-areas a{display:inline-block;margin-top:10px;color:var(--lv-green);font-weight:700;}
+body.lv-concept-b .sp-hack-note{padding:clamp(24px,3vw,38px) 0;background:#e5f3eb;}
+body.lv-concept-b .sp-hack-note .container{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;}
+body.lv-concept-b .sp-hack-note h2{margin:0 0 4px;color:var(--lv-ink);font-size:1.5rem;}
+body.lv-concept-b .sp-hack-note p{margin:0;color:var(--lv-muted);font-size:1.02rem;}
+@media(max-width:860px){body.lv-concept-b.lv-page-sponsorship .impact-section .impact-grid.sp-areas{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:560px){body.lv-concept-b.lv-page-sponsorship .impact-section .impact-grid.sp-areas{grid-template-columns:minmax(0,1fr);}}

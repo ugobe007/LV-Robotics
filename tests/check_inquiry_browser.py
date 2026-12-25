@@ -25,7 +25,7 @@ with sync_playwright() as p:
             for key,value in fields.items():
                 form.locator('[name="'+key+'"]').fill(value)
             if kind == "sponsorship":
-                form.locator('[name="type"]').select_option("hack-5000")
+                form.locator('[name="type"]').select_option("lv-5000")
             submit.click()
             expect(draft).to_be_visible()
             expect(form.locator("[data-inquiry-status]")).to_contain_text("Nothing has been sent")
@@ -34,8 +34,8 @@ with sync_playwright() as p:
             body = parse_qs(url.query)["body"][0]
             assert fields["name"] in body and fields["email"] in body and fields["message"] in body
             if kind == "sponsorship":
-                assert "Challenge" in body
-                form.locator('[name="type"]').select_option("hack-2500")
+                assert "Silver" in body
+                form.locator('[name="type"]').select_option("lv-2500")
                 expect(draft).to_be_hidden()
                 submit.click()
                 expect(draft).to_be_visible()
